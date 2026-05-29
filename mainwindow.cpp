@@ -63,6 +63,30 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     // 隐藏 extraInfoTable 垂直表头（.ui 属性在 Qt 6.10 中不支持）
     ui->extraInfoTable->verticalHeader()->setVisible(false);
 
+    // 确保水平表头可见并设置样式
+    ui->extraInfoTable->horizontalHeader()->setVisible(true);
+    ui->extraInfoTable->horizontalHeader()->setStretchLastSection(true);
+    ui->extraInfoTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    // 设置表头标签
+    QStringList headers;
+    headers << "记录量名称" << "单位" << "数据";
+    ui->extraInfoTable->setHorizontalHeaderLabels(headers);
+
+    // 设置表格字体
+    QFont tableFont("Microsoft YaHei", 11);
+    ui->extraInfoTable->setFont(tableFont);
+
+    // 设置表头字体
+    QFont headerFont("Microsoft YaHei", 11);
+    headerFont.setBold(true);
+    ui->extraInfoTable->horizontalHeader()->setFont(headerFont);
+
+    // 调整数据监控区域布局：隐藏"电机状态"列
+    ui->dataHdrMotor->setVisible(false);
+    ui->dataM1MotorFrame->setVisible(false);
+    ui->dataM2MotorFrame->setVisible(false);
+
     setupUiConnections();
     applyModeGuard();
     updateAutoTestLabels();
@@ -268,7 +292,8 @@ void MainWindow::setupUiConnections()
     connect(m_runner, &ExperimentRunner::overloadAlarm, this, &MainWindow::onOverloadAlarm);
     connect(m_runner, &ExperimentRunner::autoProgressUpdated, this, &MainWindow::onAutoProgressUpdated);
     connect(m_runner, &ExperimentRunner::errorOccurred, this, [this](const QString &msg) {
-        ui->messageLabel->setText(msg);
+        // ui->messageLabel->setText(msg);  // 状态栏已隐藏
+        qDebug() << "Error:" << msg;
     });
 
     // 数据记录互斥 + 实时图表更新
@@ -293,7 +318,8 @@ void MainWindow::onStateChanged(ExperimentState state)
     case ExperimentState::AutoTest: modeText = "自动测试"; break;
     case ExperimentState::Error: modeText = "故障"; break;
     }
-    ui->modeLabel->setText("模式: " + modeText);
+    // ui->modeLabel->setText("模式: " + modeText);  // 状态栏已隐藏
+    qDebug() << "Mode changed to:" << modeText;
 
     // 状态变化时刷新保护机制
     updateManualZeroWarning();
@@ -319,14 +345,15 @@ void MainWindow::updateManualZeroWarning()
 
     if (inManual && notAtZero) {
         QString text = "结束手动实验前请先将电机位置归零";
-        ui->messageLabel->setText(text);
-        ui->messageLabel->setStyleSheet("color: #d32f2f; font-weight: bold;");
+        // ui->messageLabel->setText(text);  // 状态栏已隐藏
+        // ui->messageLabel->setStyleSheet("color: #d32f2f; font-weight: bold;");
+        qDebug() << "Warning:" << text;
     } else {
         // 只有当消息是我们的保护提示时才清空，避免干扰其他正常消息
-        if (ui->messageLabel->text().contains("归零")) {
-            ui->messageLabel->clear();
-            ui->messageLabel->setStyleSheet("");
-        }
+        // if (ui->messageLabel->text().contains("归零")) {
+        //     ui->messageLabel->clear();
+        //     ui->messageLabel->setStyleSheet("");
+        // }
     }
 }
 
@@ -360,7 +387,10 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     QLabel *statusLabel = (motorIndex == 0) ? ui->motor1StatusLabel : ui->motor2StatusLabel;
     statusLabel->setText(statusText);
 
-    // === 每bit独立“灯”更新（核心需求） ===
+    // 更新电机标签显示（包含状态信息）
+    updateMotorLabel(motorIndex);
+
+    // === 每bit独立灯更新（核心需求） ===
     if (motorIndex < 0 || motorIndex > 1) return;
 
     // 颜色定义（亮/灭）
@@ -368,11 +398,11 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
         if (!led) return;
         if (on) {
             led->setStyleSheet(QString(
-                "QLabel { background-color: %1; border: 1px solid %1; border-radius: 2px; }"
+                "QLabel { background-color: %1; border: none; border-radius: 3px; }"
             ).arg(onColor));
         } else {
             led->setStyleSheet(
-                "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 2px; }"
+                "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
             );
         }
     };
@@ -392,11 +422,31 @@ void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
     posLabel->setText(QString("位置: %1 mm").arg(pos_mm, 0, 'f', 4));
 
+    // 更新电机标签显示（包含位置信息）
+    updateMotorLabel(motorIndex);
+
     // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
     if (m_runner->state() == ExperimentState::ManualTest) {
         updateManualZeroWarning();
         applyModeGuard();  // 位置归零后允许切换
     }
+}
+
+void MainWindow::updateMotorLabel(int motorIndex)
+{
+    QLabel *motorLabel = (motorIndex == 0) ? ui->dataM1Label : ui->dataM2Label;
+    QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
+    QLabel *statusLabel = (motorIndex == 0) ? ui->motor1StatusLabel : ui->motor2StatusLabel;
+    QLabel *speedLabel = (motorIndex == 0) ? ui->motor1SpeedLabel : ui->motor2SpeedLabel;
+
+    QString text = QString("电机 %1\n%2\n%3\n%4")
+        .arg(motorIndex + 1)
+        .arg(posLabel->text())
+        .arg(statusLabel->text())
+        .arg(speedLabel->text());
+
+    motorLabel->setText(text);
+    motorLabel->setAlignment(Qt::AlignCenter);
 }
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
@@ -473,7 +523,8 @@ void MainWindow::onRecordingStarted(const QString &filePath)
     m_dataPointCount = 0;
 
     // 可以在这里显示当前记录文件名（可选）
-    ui->messageLabel->setText("新记录已开始: " + QFileInfo(filePath).fileName());
+    // ui->messageLabel->setText("新记录已开始: " + QFileInfo(filePath).fileName());  // 状态栏已隐藏
+    qDebug() << "New recording started:" << QFileInfo(filePath).fileName();
 }
 
 void MainWindow::onDataPointRecorded(const DataPoint &point)
@@ -586,12 +637,12 @@ void MainWindow::setupMotorStatusLights()
             QLabel *led = new QLabel();
             led->setFixedSize(28, 28);
             led->setStyleSheet(
-                "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 3px; }"
+                "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
             );
             m_motorStatusLeds[m][b] = led;
 
             QLabel *nameLabel = new QLabel(bitNames[b]);
-            nameLabel->setStyleSheet("font-size: 12px;");
+            nameLabel->setStyleSheet("font-size: 12px; border: none; background: transparent;");
 
             row->addWidget(led);
             row->addWidget(nameLabel);
@@ -614,12 +665,12 @@ void MainWindow::setupMotorStatusLights()
         QLabel *sled = new QLabel();
         sled->setFixedSize(28, 28);
         sled->setStyleSheet(
-            "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 3px; }"
+            "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
         );
         m_systemStatusLeds[i] = sled;
 
         QLabel *sname = new QLabel(sysBitNames[i]);
-        sname->setStyleSheet("font-size: 12px;");
+        sname->setStyleSheet("font-size: 12px; border: none; background: transparent;");
 
         sysRow->addWidget(sled);
         sysRow->addWidget(sname);
@@ -643,7 +694,8 @@ void MainWindow::onLoadConfig()
     ui->serialStatusLabel->setText(
         m_config->serialPortConfig().portName);
     ui->serialStatusLabel->setStyleSheet("color: #28a745;");
-    ui->messageLabel->setText("配置已加载: " + filePath);
+    // ui->messageLabel->setText("配置已加载: " + filePath);  // 状态栏已隐藏
+    qDebug() << "Config loaded:" << filePath;
     updateAutoTestLabels();
 }
 
@@ -665,5 +717,6 @@ void MainWindow::onConnectDevice()
         "border: 1px solid #28a745; border-radius: 3px;");
     updateInputLimits();
     applyModeGuard();
-    ui->messageLabel->setText("设备已连接，进入准备模式");
+    // ui->messageLabel->setText("设备已连接，进入准备模式");  // 状态栏已隐藏
+    qDebug() << "Device connected, entering ready mode";
 }

@@ -56,9 +56,10 @@ private:
     void lockExtraInfoTable();
     void unlockExtraInfoTable();
 
-    // 创建并布局电机状态位指示灯（每bit一个彩色“灯”）
+    // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
+    void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
 
     // 图表坐标轴动态更新（带10%边界）
     void updateChartRanges();
