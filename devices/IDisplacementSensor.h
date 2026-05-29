@@ -16,7 +16,7 @@ public:
     virtual void requestDisplacement() = 0;
 
 signals:
-    void displacementRead(qint32 value);
+    void displacementRead(double value_mm);  // 单位: mm
     void zeroComplete();
 };
 

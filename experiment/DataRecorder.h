@@ -11,7 +11,7 @@
 struct DataPoint {
     QTime time;
     double force1 = 0.0, force2 = 0.0;  // N
-    qint32 disp1 = 0, disp2 = 0;
+    double disp1 = 0.0, disp2 = 0.0;    // mm
     // 手动模式附加字段: {name, value}
     QVector<QPair<QString, QString>> extraFields;
 };

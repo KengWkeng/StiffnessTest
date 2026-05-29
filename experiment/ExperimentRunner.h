@@ -83,7 +83,7 @@ signals:
     void motorStatusUpdated(int motorIndex, MotorStatus status);
     void motorPositionUpdated(int motorIndex, double pos_mm);
     void loadCellUpdated(double raw1, double raw2, double disp1, double disp2);
-    void displacementUpdated(int sensorIndex, qint32 value);
+    void displacementUpdated(int sensorIndex, double value_mm);
     void overloadAlarm(int channel, double rawValue);
     void autoProgressUpdated(int round, int totalRounds, int step, int totalSteps);
     void autoStepCompleted(double pos_mm);
@@ -161,8 +161,8 @@ private:
     // 传感器数据流最新值缓存（由轮询信号持续更新，采集时即为当前时刻最新值）
     double m_cachedForce1 = 0.0;
     double m_cachedForce2 = 0.0;
-    qint32 m_cachedDispSensor1 = 0;
-    qint32 m_cachedDispSensor2 = 0;
+    double m_cachedDispSensor1 = 0.0;  // mm
+    double m_cachedDispSensor2 = 0.0;  // mm
 };
 
 #endif // EXPERIMENTRUNNER_H

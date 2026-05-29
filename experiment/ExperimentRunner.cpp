@@ -81,7 +81,7 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
         m_dispPtrs.append(disp);
         int idx = m_dispPtrs.size() - 1;
         connect(disp, &IDisplacementSensor::displacementRead, this,
-                [this, idx](qint32 v) {
+                [this, idx](double v) {
                     if (idx == 0)      m_cachedDispSensor1 = v;
                     else if (idx == 1) m_cachedDispSensor2 = v;
                     emit displacementUpdated(idx, v);

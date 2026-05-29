@@ -38,7 +38,7 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_stream << "# 说明: " << description << "\n";
 
     // 初始化固定列（表头在首次采集时写入）
-    m_headerColumns = {"时间", "力1", "位移1", "力2", "位移2"};
+    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)"};
     m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
@@ -75,14 +75,14 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
     for (const auto &col : m_headerColumns) {
         if (col == "时间") {
             row.append(point.time.toString("HH:mm:ss"));
-        } else if (col == "力1") {
-            row.append(QString::number(point.force1));
-        } else if (col == "位移1") {
-            row.append(QString::number(point.disp1));
-        } else if (col == "力2") {
-            row.append(QString::number(point.force2));
-        } else if (col == "位移2") {
-            row.append(QString::number(point.disp2));
+        } else if (col == "F1(N)") {
+            row.append(QString::number(point.force1, 'f', 3));
+        } else if (col == "D1(mm)") {
+            row.append(QString::number(point.disp1, 'f', 3));
+        } else if (col == "F2(N)") {
+            row.append(QString::number(point.force2, 'f', 3));
+        } else if (col == "D2(mm)") {
+            row.append(QString::number(point.disp2, 'f', 3));
         } else {
             // 附加字段：在 extraFields 中查找
             bool found = false;

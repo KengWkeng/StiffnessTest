@@ -269,36 +269,39 @@
               <number>8</number>
              </property>
              <item row="2" column="1">
-              <widget class="QFrame" name="dataM2ForceFrame">
+              <widget class="QGroupBox" name="dataM2ForceFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>力传感器 2</string>
                </property>
                <layout class="QVBoxLayout" name="dataM2ForceCol">
                 <property name="spacing">
                  <number>2</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <item>
                  <widget class="QLabel" name="lcDisp2Label">
                   <property name="font">
                    <font>
-                    <pointsize>14</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>力2: --</string>
+                   <string>--</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -309,7 +312,7 @@
                  <widget class="QLabel" name="lcRaw2Label">
                   <property name="font">
                    <font>
-                    <pointsize>9</pointsize>
+                    <pointsize>13</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
@@ -346,36 +349,39 @@
               </widget>
              </item>
              <item row="1" column="1">
-              <widget class="QFrame" name="dataM1ForceFrame">
+              <widget class="QGroupBox" name="dataM1ForceFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>力传感器 1</string>
                </property>
                <layout class="QVBoxLayout" name="dataM1ForceCol">
                 <property name="spacing">
                  <number>2</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <item>
                  <widget class="QLabel" name="lcDisp1Label">
                   <property name="font">
                    <font>
-                    <pointsize>14</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>力1: --</string>
+                   <string>--</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -386,7 +392,7 @@
                  <widget class="QLabel" name="lcRaw1Label">
                   <property name="font">
                    <font>
-                    <pointsize>9</pointsize>
+                    <pointsize>13</pointsize>
                    </font>
                   </property>
                   <property name="styleSheet">
@@ -404,22 +410,25 @@
               </widget>
              </item>
              <item row="1" column="2">
-              <widget class="QFrame" name="dataM1DispFrame">
+              <widget class="QGroupBox" name="dataM1DispFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>位移传感器 1</string>
                </property>
                <layout class="QVBoxLayout" name="dataM1DispCol">
                 <property name="spacing">
                  <number>0</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
                  <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
                  <number>8</number>
@@ -428,12 +437,12 @@
                  <widget class="QLabel" name="disp1ValueLabel">
                   <property name="font">
                    <font>
-                    <pointsize>12</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>位移1: --</string>
+                   <string>--</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -444,69 +453,39 @@
               </widget>
              </item>
              <item row="2" column="3">
-              <widget class="QFrame" name="dataM2MotorFrame">
+              <widget class="QGroupBox" name="dataM2MotorFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>电机 2</string>
                </property>
                <layout class="QVBoxLayout" name="dataM2MotorCol">
                 <property name="spacing">
-                 <number>2</number>
+                 <number>4</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <item>
                  <widget class="QLabel" name="motor2PosLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string>位置: 0.0000 mm</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="motor2StatusLabel">
-                  <property name="font">
-                   <font>
-                    <pointsize>11</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>停止</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="motor2SpeedLabel">
-                  <property name="font">
-                   <font>
-                    <pointsize>9</pointsize>
-                   </font>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">color:#666</string>
-                  </property>
-                  <property name="text">
-                   <string>速度: 0 r/min</string>
+                   <string>0.0000 mm</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -535,89 +514,40 @@
                </property>
               </widget>
              </item>
-             <item row="0" column="3">
-              <widget class="QLabel" name="dataHdrMotor">
-               <property name="font">
-                <font>
-                 <pointsize>10</pointsize>
-                 <bold>true</bold>
-                </font>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">color:#555;padding-bottom:4px</string>
-               </property>
-               <property name="text">
-                <string>电机状态</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignCenter</set>
-               </property>
-              </widget>
-             </item>
              <item row="1" column="3">
-              <widget class="QFrame" name="dataM1MotorFrame">
+              <widget class="QGroupBox" name="dataM1MotorFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>电机 1</string>
                </property>
                <layout class="QVBoxLayout" name="dataM1MotorCol">
                 <property name="spacing">
-                 <number>2</number>
+                 <number>4</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>4</number>
+                 <number>8</number>
                 </property>
                 <item>
                  <widget class="QLabel" name="motor1PosLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string>位置: 0.0000 mm</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="motor1StatusLabel">
-                  <property name="font">
-                   <font>
-                    <pointsize>11</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>停止</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="motor1SpeedLabel">
-                  <property name="font">
-                   <font>
-                    <pointsize>9</pointsize>
-                   </font>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">color:#666</string>
-                  </property>
-                  <property name="text">
-                   <string>速度: 0 r/min</string>
+                   <string>0.0000 mm</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -647,22 +577,25 @@
               </widget>
              </item>
              <item row="2" column="2">
-              <widget class="QFrame" name="dataM2DispFrame">
+              <widget class="QGroupBox" name="dataM2DispFrame">
                <property name="styleSheet">
-                <string notr="true">background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:4px</string>
+                <string notr="true">QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;margin-top:8px;padding-top:8px}QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 5px}</string>
+               </property>
+               <property name="title">
+                <string>位移传感器 2</string>
                </property>
                <layout class="QVBoxLayout" name="dataM2DispCol">
                 <property name="spacing">
                  <number>0</number>
                 </property>
                 <property name="leftMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="topMargin">
                  <number>8</number>
                 </property>
                 <property name="rightMargin">
-                 <number>6</number>
+                 <number>12</number>
                 </property>
                 <property name="bottomMargin">
                  <number>8</number>
@@ -671,12 +604,12 @@
                  <widget class="QLabel" name="disp2ValueLabel">
                   <property name="font">
                    <font>
-                    <pointsize>12</pointsize>
+                    <pointsize>16</pointsize>
                     <bold>true</bold>
                    </font>
                   </property>
                   <property name="text">
-                   <string>位移2: --</string>
+                   <string>--</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -711,7 +644,7 @@
                  <widget class="QLabel" name="zeroStatusLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
+                    <pointsize>14</pointsize>
                    </font>
                   </property>
                   <property name="text">
@@ -723,7 +656,7 @@
                  <widget class="QLabel" name="recordStatusLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
+                    <pointsize>14</pointsize>
                    </font>
                   </property>
                   <property name="text">
@@ -735,7 +668,7 @@
                  <widget class="QLabel" name="dataPointCountLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
+                    <pointsize>14</pointsize>
                    </font>
                   </property>
                   <property name="text">
@@ -747,7 +680,7 @@
                  <widget class="QLabel" name="lcAlarmLabel">
                   <property name="font">
                    <font>
-                    <pointsize>10</pointsize>
+                    <pointsize>14</pointsize>
                    </font>
                   </property>
                   <property name="text">
@@ -756,63 +689,6 @@
                  </widget>
                 </item>
                </layout>
-              </widget>
-             </item>
-             <item row="0" column="0">
-              <widget class="QLabel" name="dataHdrChannel">
-               <property name="font">
-                <font>
-                 <pointsize>10</pointsize>
-                 <bold>true</bold>
-                </font>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">color:#555;padding-bottom:4px</string>
-               </property>
-               <property name="text">
-                <string>通道</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignCenter</set>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="1">
-              <widget class="QLabel" name="dataHdrForce">
-               <property name="font">
-                <font>
-                 <pointsize>10</pointsize>
-                 <bold>true</bold>
-                </font>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">color:#555;padding-bottom:4px</string>
-               </property>
-               <property name="text">
-                <string>力传感器</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignCenter</set>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="2">
-              <widget class="QLabel" name="dataHdrDisp">
-               <property name="font">
-                <font>
-                 <pointsize>10</pointsize>
-                 <bold>true</bold>
-                </font>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">color:#555;padding-bottom:4px</string>
-               </property>
-               <property name="text">
-                <string>位移传感器</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignCenter</set>
-               </property>
               </widget>
              </item>
             </layout>
@@ -937,7 +813,7 @@
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -950,12 +826,12 @@
                    <property name="minimumSize">
                     <size>
                      <width>140</width>
-                     <height>32</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                     </font>
                    </property>
                    <property name="suffix">
@@ -980,17 +856,17 @@
                    <property name="minimumSize">
                     <size>
                      <width>110</width>
-                     <height>36</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{background:#2196f3;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#1976d2}QPushButton:pressed{background:#0d47a1}</string>
+                    <string notr="true">QPushButton{background:#4caf50;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                    </property>
                    <property name="text">
                     <string>移动 M1</string>
@@ -1002,17 +878,17 @@
                    <property name="minimumSize">
                     <size>
                      <width>110</width>
-                     <height>36</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{color:#856404;background-color:#fff3cd;border:1px solid #ffc107;border-radius:3px;font-weight:bold}QPushButton:hover{background:#ffe082}</string>
+                    <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                    </property>
                    <property name="text">
                     <string>停止 M1</string>
@@ -1069,7 +945,7 @@
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                     </font>
                    </property>
                    <property name="text">
@@ -1082,12 +958,12 @@
                    <property name="minimumSize">
                     <size>
                      <width>140</width>
-                     <height>32</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                     </font>
                    </property>
                    <property name="suffix">
@@ -1112,17 +988,17 @@
                    <property name="minimumSize">
                     <size>
                      <width>110</width>
-                     <height>36</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{background:#2196f3;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#1976d2}QPushButton:pressed{background:#0d47a1}</string>
+                    <string notr="true">QPushButton{background:#4caf50;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                    </property>
                    <property name="text">
                     <string>移动 M2</string>
@@ -1134,17 +1010,17 @@
                    <property name="minimumSize">
                     <size>
                      <width>110</width>
-                     <height>36</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{color:#856404;background-color:#fff3cd;border:1px solid #ffc107;border-radius:3px;font-weight:bold}QPushButton:hover{background:#ffe082}</string>
+                    <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                    </property>
                    <property name="text">
                     <string>停止 M2</string>
@@ -1230,7 +1106,7 @@
                   </font>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">QPushButton{background:#ff9800;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#f57c00}QPushButton:pressed{background:#e65100}</string>
+                  <string notr="true">QPushButton{background:#f44336;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                  </property>
                  <property name="text">
                   <string>力传感器置零</string>
@@ -1252,7 +1128,7 @@
                   </font>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">QPushButton{background:#ff9800;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#f57c00}QPushButton:pressed{background:#e65100}</string>
+                  <string notr="true">QPushButton{background:#f44336;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                  </property>
                  <property name="text">
                   <string>位移传感器清零</string>
@@ -1430,7 +1306,7 @@
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>11</pointsize>
+                     <pointsize>13</pointsize>
                     </font>
                    </property>
                    <property name="rowCount">
@@ -1479,8 +1355,11 @@
                 <property name="title">
                  <string>控制面板</string>
                 </property>
-                <layout class="QVBoxLayout" name="manualSyncCol">
-                 <property name="spacing">
+                <layout class="QGridLayout" name="manualControlGrid">
+                 <property name="horizontalSpacing">
+                  <number>8</number>
+                 </property>
+                 <property name="verticalSpacing">
                   <number>8</number>
                  </property>
                  <property name="leftMargin">
@@ -1495,30 +1374,17 @@
                  <property name="bottomMargin">
                   <number>8</number>
                  </property>
-                 <item>
-                  <widget class="QLabel" name="manualTargetLabel">
-                   <property name="font">
-                    <font>
-                     <pointsize>10</pointsize>
-                     <bold>true</bold>
-                    </font>
-                   </property>
-                   <property name="text">
-                    <string>目标位置:</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
+                 <item row="0" column="0">
                   <widget class="QDoubleSpinBox" name="syncTargetSpinBox">
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
-                     <height>32</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                     </font>
                    </property>
                    <property name="suffix">
@@ -1538,39 +1404,51 @@
                    </property>
                   </widget>
                  </item>
-                 <item>
+                 <item row="0" column="1">
                   <widget class="QPushButton" name="syncMoveBtn">
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
-                     <height>40</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{background:#2196f3;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#1976d2}QPushButton:pressed{background:#0d47a1}</string>
+                    <string notr="true">QPushButton{background:#4caf50;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                    </property>
                    <property name="text">
                     <string>同步移动</string>
                    </property>
                   </widget>
                  </item>
-                 <item>
-                  <widget class="Line" name="manualSep1">
-                   <property name="frameShadow">
-                    <enum>QFrame::Shadow::Sunken</enum>
+                 <item row="1" column="0">
+                  <widget class="QPushButton" name="saveHeaderBtn">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>44</height>
+                    </size>
                    </property>
-                   <property name="orientation">
-                    <enum>Qt::Orientation::Horizontal</enum>
+                   <property name="font">
+                    <font>
+                     <pointsize>13</pointsize>
+                     <bold>true</bold>
+                    </font>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton{background:#4caf50;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}QPushButton:disabled{color:#999;background:#cccccc}</string>
+                   </property>
+                   <property name="text">
+                    <string>保存表头</string>
                    </property>
                   </widget>
                  </item>
-                 <item>
+                 <item row="1" column="1">
                   <widget class="QPushButton" name="captureBtn">
                    <property name="minimumSize">
                     <size>
@@ -1580,74 +1458,64 @@
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>11</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{color:white;background-color:#1565c0;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#0d47a1}QPushButton:pressed{background:#01579b}</string>
+                    <string notr="true">QPushButton{color:white;background-color:#4caf50;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                    </property>
                    <property name="text">
                     <string>采集数据</string>
                    </property>
                   </widget>
                  </item>
-                 <item>
-                  <widget class="Line" name="manualSep2">
-                   <property name="frameShadow">
-                    <enum>QFrame::Shadow::Sunken</enum>
-                   </property>
-                   <property name="orientation">
-                    <enum>Qt::Orientation::Horizontal</enum>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
+                 <item row="2" column="0">
                   <widget class="QPushButton" name="returnToZeroBtn">
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
-                     <height>40</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>13</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{background:#9e9e9e;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#757575}QPushButton:pressed{background:#616161}</string>
+                    <string notr="true">QPushButton{background:#4caf50;color:white;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                    </property>
                    <property name="text">
                     <string>返回零点</string>
                    </property>
                   </widget>
                  </item>
-                 <item>
+                 <item row="2" column="1">
                   <widget class="QPushButton" name="manualStopAllBtn">
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
-                     <height>40</height>
+                     <height>44</height>
                     </size>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>10</pointsize>
+                     <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{color:#856404;background-color:#fff3cd;border:1px solid #ffc107;border-radius:3px;font-weight:bold}QPushButton:hover{background:#ffe082}</string>
+                    <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                    </property>
                    <property name="text">
                     <string>停止</string>
                    </property>
                   </widget>
                  </item>
-                 <item>
-                  <spacer name="manualSyncColSpacer">
+                 <item row="3" column="0" colspan="2">
+                  <spacer name="manualControlSpacer">
                    <property name="orientation">
                     <enum>Qt::Orientation::Vertical</enum>
                    </property>
@@ -1997,7 +1865,7 @@
                   </size>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">QPushButton{color:white;background-color:#2e7d32;border:none;border-radius:4px;font-weight:bold;font-size:12pt}QPushButton:hover{background:#1b5e20}QPushButton:pressed{background:#0d3d14}</string>
+                  <string notr="true">QPushButton{color:white;background-color:#4caf50;border:none;border-radius:4px;font-weight:bold;font-size:12pt}QPushButton:hover{background:#388e3c}QPushButton:pressed{background:#2e7d32}</string>
                  </property>
                  <property name="text">
                   <string>开始实验</string>
@@ -2013,7 +1881,7 @@
                   </size>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">QPushButton{color:white;background-color:#d32f2f;border:none;border-radius:4px;font-weight:bold;font-size:11pt}QPushButton:hover{background:#c62828}QPushButton:pressed{background:#b71c1c}</string>
+                  <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:4px;font-weight:bold;font-size:11pt}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
                  </property>
                  <property name="text">
                   <string>停止并回零</string>

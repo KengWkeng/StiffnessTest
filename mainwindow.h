@@ -35,7 +35,7 @@ private slots:
     void onMotorStatusUpdated(int motorIndex, MotorStatus status);
     void onMotorPositionUpdated(int motorIndex, double pos_mm);
     void onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2);
-    void onDisplacementUpdated(int sensorIndex, qint32 value);
+    void onDisplacementUpdated(int sensorIndex, double value_mm);
     void onOverloadAlarm(int channel, double rawValue);
     void onAutoProgressUpdated(int round, int total, int step, int totalSteps);
 
@@ -55,6 +55,8 @@ private:
     void clearCharts();
     void lockExtraInfoTable();
     void unlockExtraInfoTable();
+    void saveTableHeader();
+    void loadTableHeader();
 
     // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();

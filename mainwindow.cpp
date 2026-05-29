@@ -15,7 +15,10 @@
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QGridLayout>
 #include <QGroupBox>
+#include <QSettings>
+#include <QCoreApplication>
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
 // （上面的 #include <QLabel> 已提供完整定义）
@@ -27,6 +30,15 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 {
     ui->setupUi(this);
     setWindowTitle("刚度测试控制系统");
+
+    // 设置数据监控区域的列拉伸比例（列0最小，列1-3等宽）
+    QGridLayout *dataGrid = ui->dataDisplayGroup->findChild<QGridLayout*>("dataGrid");
+    if (dataGrid) {
+        dataGrid->setColumnStretch(0, 0);  // 通道标签列，最小宽度
+        dataGrid->setColumnStretch(1, 1);  // 力传感器列
+        dataGrid->setColumnStretch(2, 1);  // 位移传感器列
+        dataGrid->setColumnStretch(3, 1);  // 电机状态列
+    }
 
     // 默认全屏启动
     showMaximized();
@@ -82,15 +94,11 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     headerFont.setBold(true);
     ui->extraInfoTable->horizontalHeader()->setFont(headerFont);
 
-    // 调整数据监控区域布局：隐藏"电机状态"列
-    ui->dataHdrMotor->setVisible(false);
-    ui->dataM1MotorFrame->setVisible(false);
-    ui->dataM2MotorFrame->setVisible(false);
-
     setupUiConnections();
     applyModeGuard();
     updateAutoTestLabels();
     setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
+    loadTableHeader();          // 加载表头配置
 
     // 注册 DataPoint 以支持跨线程信号传递（QueuedConnection）
     qRegisterMetaType<DataPoint>("DataPoint");
@@ -176,12 +184,21 @@ void MainWindow::setupUiConnections()
         for (int row = 0; row < ui->extraInfoTable->rowCount(); ++row) {
             QString name = ui->extraInfoTable->item(row, 0) ?
                 ui->extraInfoTable->item(row, 0)->text() : "";
+            QString unit = ui->extraInfoTable->item(row, 1) ?
+                ui->extraInfoTable->item(row, 1)->text() : "";
             QString value = ui->extraInfoTable->item(row, 2) ?
                 ui->extraInfoTable->item(row, 2)->text() : "";
-            if (!name.isEmpty())
-                extras.append({name, value});
+            if (!name.isEmpty()) {
+                // 组合名称和单位作为表头：名称(单位)
+                QString header = unit.isEmpty() ? name : QString("%1(%2)").arg(name, unit);
+                extras.append({header, value});
+            }
         }
         m_runner->manualCapture(extras);
+    });
+    connect(ui->saveHeaderBtn, &QPushButton::clicked, this, [this]() {
+        saveTableHeader();
+        QMessageBox::information(this, "提示", "表头已保存到 tableHeader.ini");
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
         double speed = m_config->motorConfigs().first().defaultSpeed;
@@ -378,17 +395,8 @@ void MainWindow::updateInputLimits()
 
 void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 {
-    QString statusText;
-    if (status.fault) statusText = "故障";
-    else if (status.running) statusText = "运行中";
-    else if (status.targetReached) statusText = "到位";
-    else statusText = "停止";
-
-    QLabel *statusLabel = (motorIndex == 0) ? ui->motor1StatusLabel : ui->motor2StatusLabel;
-    statusLabel->setText(statusText);
-
-    // 更新电机标签显示（包含状态信息）
-    updateMotorLabel(motorIndex);
+    // 电机状态已简化，不再显示状态和速度标签
+    // 只保留每bit独立灯更新
 
     // === 每bit独立灯更新（核心需求） ===
     if (motorIndex < 0 || motorIndex > 1) return;
@@ -420,10 +428,7 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
-    posLabel->setText(QString("位置: %1 mm").arg(pos_mm, 0, 'f', 4));
-
-    // 更新电机标签显示（包含位置信息）
-    updateMotorLabel(motorIndex);
+    posLabel->setText(QString("%1 mm").arg(pos_mm, 0, 'f', 4));
 
     // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
     if (m_runner->state() == ExperimentState::ManualTest) {
@@ -434,35 +439,24 @@ void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 
 void MainWindow::updateMotorLabel(int motorIndex)
 {
-    QLabel *motorLabel = (motorIndex == 0) ? ui->dataM1Label : ui->dataM2Label;
-    QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
-    QLabel *statusLabel = (motorIndex == 0) ? ui->motor1StatusLabel : ui->motor2StatusLabel;
-    QLabel *speedLabel = (motorIndex == 0) ? ui->motor1SpeedLabel : ui->motor2SpeedLabel;
-
-    QString text = QString("电机 %1\n%2\n%3\n%4")
-        .arg(motorIndex + 1)
-        .arg(posLabel->text())
-        .arg(statusLabel->text())
-        .arg(speedLabel->text());
-
-    motorLabel->setText(text);
-    motorLabel->setAlignment(Qt::AlignCenter);
+    // 简化版本：只更新位置标签，不再需要组合多个标签
+    Q_UNUSED(motorIndex)
 }
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
     ui->lcRaw1Label->setText(QString("原始: %1 N").arg(raw1, 0, 'f', 3));
     ui->lcRaw2Label->setText(QString("原始: %1 N").arg(raw2, 0, 'f', 3));
-    ui->lcDisp1Label->setText(QString("力1: %1 N").arg(disp1, 0, 'f', 3));
-    ui->lcDisp2Label->setText(QString("力2: %1 N").arg(disp2, 0, 'f', 3));
+    ui->lcDisp1Label->setText(QString("%1 N").arg(disp1, 0, 'f', 3));
+    ui->lcDisp2Label->setText(QString("%1 N").arg(disp2, 0, 'f', 3));
 }
 
-void MainWindow::onDisplacementUpdated(int sensorIndex, qint32 value)
+void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 {
     if (sensorIndex == 0)
-        ui->disp1ValueLabel->setText(QString("位移1: %1").arg(value));
+        ui->disp1ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
     else if (sensorIndex == 1)
-        ui->disp2ValueLabel->setText(QString("位移2: %1").arg(value));
+        ui->disp2ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
 }
 
 void MainWindow::onOverloadAlarm(int channel, double rawValue)
@@ -521,6 +515,12 @@ void MainWindow::onRecordingStarted(const QString &filePath)
     clearCharts();
     ui->dataPointCountLabel->setText("数据点: 0");
     m_dataPointCount = 0;
+
+    // 解锁表头，允许新实验使用新的表头配置
+    if (m_extraTableLocked) {
+        unlockExtraInfoTable();
+        m_extraTableLocked = false;
+    }
 
     // 可以在这里显示当前记录文件名（可选）
     // ui->messageLabel->setText("新记录已开始: " + QFileInfo(filePath).fileName());  // 状态栏已隐藏
@@ -593,6 +593,8 @@ void MainWindow::lockExtraInfoTable()
             item->setFlags(item->flags() & ~Qt::ItemIsEditable);
         }
     }
+    // 锁定表头后禁用保存按钮
+    ui->saveHeaderBtn->setEnabled(false);
 }
 
 void MainWindow::unlockExtraInfoTable()
@@ -604,6 +606,8 @@ void MainWindow::unlockExtraInfoTable()
                 item->setFlags(item->flags() | Qt::ItemIsEditable);
         }
     }
+    // 解锁表头后启用保存按钮
+    ui->saveHeaderBtn->setEnabled(true);
 }
 
 // ==================== 电机+系统状态位指示灯（方框样式） ====================
@@ -720,3 +724,91 @@ void MainWindow::onConnectDevice()
     // ui->messageLabel->setText("设备已连接，进入准备模式");  // 状态栏已隐藏
     qDebug() << "Device connected, entering ready mode";
 }
+
+// ==================== 表头保存/加载 ====================
+
+void MainWindow::saveTableHeader()
+{
+    QString iniPath = QCoreApplication::applicationDirPath() + "/tableHeader.ini";
+    QSettings settings(iniPath, QSettings::IniFormat);
+
+    settings.beginWriteArray("ExtraFields");
+    int validRows = 0;
+    for (int row = 0; row < qMin(ui->extraInfoTable->rowCount(), 7); ++row) {
+        QString name = ui->extraInfoTable->item(row, 0) ?
+            ui->extraInfoTable->item(row, 0)->text().trimmed() : "";
+        QString unit = ui->extraInfoTable->item(row, 1) ?
+            ui->extraInfoTable->item(row, 1)->text().trimmed() : "";
+
+        // 只保存非空的记录量名称（最多7个）
+        if (!name.isEmpty() && validRows < 7) {
+            settings.setArrayIndex(validRows);
+            settings.setValue("name", name);
+            settings.setValue("unit", unit);
+            validRows++;
+        }
+    }
+    settings.endArray();
+
+    qDebug() << "Table header saved to" << iniPath << "with" << validRows << "entries (max 7)";
+}
+
+void MainWindow::loadTableHeader()
+{
+    QString iniPath = QCoreApplication::applicationDirPath() + "/tableHeader.ini";
+    QSettings settings(iniPath, QSettings::IniFormat);
+
+    int size = settings.beginReadArray("ExtraFields");
+
+    // 如果文件不存在或为空，创建默认表头
+    if (size == 0) {
+        settings.endArray();
+
+        // 创建默认表头
+        settings.beginWriteArray("ExtraFields");
+        settings.setArrayIndex(0);
+        settings.setValue("name", "记录量1");
+        settings.setValue("unit", "单位1");
+        settings.endArray();
+
+        qDebug() << "Created default table header in" << iniPath;
+
+        // 重新读取
+        size = settings.beginReadArray("ExtraFields");
+    }
+
+    // 固定表格为7行
+    ui->extraInfoTable->setRowCount(7);
+
+    // 加载保存的表头（最多7个）
+    int loadCount = qMin(size, 7);
+    for (int i = 0; i < loadCount; ++i) {
+        settings.setArrayIndex(i);
+        QString name = settings.value("name").toString();
+        QString unit = settings.value("unit").toString();
+
+        QTableWidgetItem *nameItem = new QTableWidgetItem(name);
+        QTableWidgetItem *unitItem = new QTableWidgetItem(unit);
+        QTableWidgetItem *dataItem = new QTableWidgetItem("");
+
+        ui->extraInfoTable->setItem(i, 0, nameItem);
+        ui->extraInfoTable->setItem(i, 1, unitItem);
+        ui->extraInfoTable->setItem(i, 2, dataItem);
+    }
+
+    // 填充剩余空行
+    for (int i = loadCount; i < 7; ++i) {
+        QTableWidgetItem *nameItem = new QTableWidgetItem("");
+        QTableWidgetItem *unitItem = new QTableWidgetItem("");
+        QTableWidgetItem *dataItem = new QTableWidgetItem("");
+
+        ui->extraInfoTable->setItem(i, 0, nameItem);
+        ui->extraInfoTable->setItem(i, 1, unitItem);
+        ui->extraInfoTable->setItem(i, 2, dataItem);
+    }
+
+    settings.endArray();
+
+    qDebug() << "Table header loaded from" << iniPath << "with" << loadCount << "entries, table set to 7 rows";
+}
+

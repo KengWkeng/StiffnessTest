@@ -47,8 +47,9 @@ void ModbusDisplacementSensor::onAdapterReply(quint8 slaveId, quint16 addr,
 
     // 读位移数据（addr=0, count=2）
     if (addr == 0x0000 && values.size() >= 2) {
-        qint32 val = (static_cast<qint32>(values[0]) << 16) | values[1];
-        if (m_config.reverseReading) val = -val;
-        emit displacementRead(val);
+        qint32 rawVal = (static_cast<qint32>(values[0]) << 16) | values[1];
+        if (m_config.reverseReading) rawVal = -rawVal;
+        double displacement_mm = rawVal * 0.001;  // 原始值 × 0.001 = mm
+        emit displacementRead(displacement_mm);
     }
 }
