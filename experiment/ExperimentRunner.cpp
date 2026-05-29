@@ -163,6 +163,12 @@ void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed
     m_motorPtrs[motorIndex]->moveToPosition(target_mm, speed);
 }
 
+void ExperimentRunner::stopMotor(int motorIndex)
+{
+    if (motorIndex < 0 || motorIndex >= m_motorPtrs.size()) return;
+    m_motorPtrs[motorIndex]->stop();
+}
+
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
     m_coordinator->syncMoveToPosition(target_mm, speed);
@@ -270,6 +276,26 @@ void ExperimentRunner::stopExperiment()
 {
     m_coordinator->syncStop();
     m_dwellTimer.stop();
+    setState(ExperimentState::Ready);
+}
+
+void ExperimentRunner::stopAllMotors()
+{
+    for (auto *motor : m_motorPtrs)
+        motor->stop();
+}
+
+void ExperimentRunner::stopAutoAndReturn()
+{
+    m_dwellTimer.stop();
+    for (auto *motor : m_motorPtrs)
+        motor->stop();
+    m_autoRound = 0;
+    m_autoStep = 0;
+    m_loading = true;
+    m_autoSubState = AutoSubState::Idle;
+    double speed = m_config->motorConfigs().first().defaultSpeed;
+    m_coordinator->syncMoveToPosition(0.0, speed);
     setState(ExperimentState::Ready);
 }
 

@@ -17,7 +17,6 @@
       "slaveId": 1,
       "defaultSpeed": 100,
       "defaultDirection": 0,
-      "pulsesPerRev": 2500,
       "travelPerRev_mm": 0.25,
       "debugInputLimit_mm": 60.0,
       "softLimitForward_mm": 50.0,
@@ -28,7 +27,6 @@
       "slaveId": 2,
       "defaultSpeed": 100,
       "defaultDirection": 0,
-      "pulsesPerRev": 2500,
       "travelPerRev_mm": 0.25,
       "debugInputLimit_mm": 60.0,
       "softLimitForward_mm": 50.0,
@@ -63,7 +61,7 @@
   },
   "dataRecording": {
     "format": "csv",
-    "outputDir": "./experiment_data",
+    "outputDir": "./result",
     "autoNameByTimestamp": true
   }
 }

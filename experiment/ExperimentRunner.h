@@ -40,6 +40,7 @@ public:
 
     // 运动命令（PREP模式：单电机独立控制）
     void moveMotor(int motorIndex, double target_mm, quint16 speed);
+    void stopMotor(int motorIndex);
     // 运动命令（MANUAL/AUTO模式：双电机同步）
     void syncMoveToPosition(double target_mm, quint16 speed);
 
@@ -51,6 +52,8 @@ public:
     // 实验控制
     void startAutoExperiment();
     void stopExperiment();
+    void stopAllMotors();
+    void stopAutoAndReturn();
     void emergencyStop();
 
     // 数据采集（手动模式）

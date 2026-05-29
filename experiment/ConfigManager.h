@@ -28,19 +28,19 @@ struct MotorConfig {
     int slaveId = 1;
     int defaultSpeed = 100;
     int defaultDirection = 0;
-    int pulsesPerRev = 2500;
     double travelPerRev_mm = 0.25;
     double debugInputLimit_mm = 60.0;
     double softLimitForward_mm = 50.0;
     double softLimitReverse_mm = -50.0;
 
-    // 距离换算：mm → pulses
+    // 脉冲常数：2500 pulses/rev / 0.25 mm/rev = 10000 pulses/mm（最小分度 0.0001mm）
+    static constexpr double kPulsesPerMm = 10000.0;
+
     double mmToPulses(double mm) const {
-        return mm * pulsesPerRev / travelPerRev_mm;
+        return mm * kPulsesPerMm;
     }
-    // 距离换算：pulses → mm
     double pulsesToMm(qint32 pulses) const {
-        return pulses * travelPerRev_mm / pulsesPerRev;
+        return pulses / kPulsesPerMm;
     }
 };
 
@@ -72,7 +72,7 @@ struct ExperimentConfig {
 // 数据记录配置
 struct DataRecordingConfig {
     QString format = "csv";
-    QString outputDir = "./experiment_data";
+    QString outputDir = "./result";
     bool autoNameByTimestamp = true;
 };
 

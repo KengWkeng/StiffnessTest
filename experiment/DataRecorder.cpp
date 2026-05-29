@@ -1,4 +1,5 @@
 #include "DataRecorder.h"
+#include <QCoreApplication>
 #include <QDir>
 
 DataRecorder::DataRecorder(QObject *parent) : QObject(parent) {}
@@ -15,7 +16,9 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
 {
     closeFile();
 
-    QDir d(dir);
+    // 相对于程序运行目录解析路径
+    QString absDir = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath(dir);
+    QDir d(absDir);
     if (!d.exists()) d.mkpath(".");
 
     QString timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss");

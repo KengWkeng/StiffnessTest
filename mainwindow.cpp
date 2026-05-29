@@ -85,10 +85,18 @@ void MainWindow::setupUiConnections()
 
     // --- PREP 模式 ---
     connect(ui->moveM1Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(), ui->m1SpeedSpinBox->value());
+        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(),
+                             m_config->motorConfigs().at(0).defaultSpeed);
     });
     connect(ui->moveM2Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(), ui->m2SpeedSpinBox->value());
+        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(),
+                             m_config->motorConfigs().at(1).defaultSpeed);
+    });
+    connect(ui->stopM1Btn, &QPushButton::clicked, this, [this]() {
+        m_runner->stopMotor(0);
+    });
+    connect(ui->stopM2Btn, &QPushButton::clicked, this, [this]() {
+        m_runner->stopMotor(1);
     });
     connect(ui->setZeroButton, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
     connect(ui->loadCellZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::setLoadCellZero);
@@ -96,7 +104,8 @@ void MainWindow::setupUiConnections()
 
     // --- MANUAL 模式 ---
     connect(ui->syncMoveBtn, &QPushButton::clicked, this, [this]() {
-        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(), ui->syncSpeedSpinBox->value());
+        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(),
+                                      m_config->motorConfigs().first().defaultSpeed);
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
         QVector<QPair<QString, QString>> extras;
@@ -117,13 +126,25 @@ void MainWindow::setupUiConnections()
         m_runner->syncMoveToPosition(0.0, speed);
     });
 
+    // --- MANUAL 模式: 停止所有电机 ---
+    connect(ui->manualStopAllBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAllMotors);
+
+    // --- MANUAL 模式: 新建实验 ---
+    connect(ui->manualNewExperimentBtn, &QPushButton::clicked, this, [this]() {
+        QString desc = ui->manualExperimentNameEdit->text();
+        if (desc.isEmpty()) desc = "未命名";
+        m_runner->newExperiment(desc);
+        clearCharts();
+        ui->dataPointCountLabel->setText("数据点: 0");
+    });
+
     // --- AUTO 模式 ---
     connect(ui->startAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::startAutoExperiment);
-    connect(ui->stopAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopExperiment);
+    connect(ui->stopAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAutoAndReturn);
 
-    // --- 新建实验（两个模式共用） ---
-    connect(ui->newExperimentBtn, &QPushButton::clicked, this, [this]() {
-        QString desc = ui->experimentNameEdit->text();
+    // --- AUTO 模式: 新建实验 ---
+    connect(ui->autoNewExperimentBtn, &QPushButton::clicked, this, [this]() {
+        QString desc = ui->autoExperimentNameEdit->text();
         if (desc.isEmpty()) desc = "未命名";
         m_runner->newExperiment(desc);
         clearCharts();

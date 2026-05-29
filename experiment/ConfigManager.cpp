@@ -51,7 +51,6 @@ bool ConfigManager::loadFromFile(const QString &filePath)
             cfg.slaveId = o.value("slaveId").toInt(1);
             cfg.defaultSpeed = o.value("defaultSpeed").toInt(100);
             cfg.defaultDirection = o.value("defaultDirection").toInt(0);
-            cfg.pulsesPerRev = o.value("pulsesPerRev").toInt(2500);
             cfg.travelPerRev_mm = o.value("travelPerRev_mm").toDouble(0.25);
             cfg.debugInputLimit_mm = o.value("debugInputLimit_mm").toDouble(60.0);
             cfg.softLimitForward_mm = o.value("softLimitForward_mm").toDouble(50.0);
@@ -96,7 +95,7 @@ bool ConfigManager::loadFromFile(const QString &filePath)
     if (root.contains("dataRecording")) {
         QJsonObject o = root["dataRecording"].toObject();
         m_dataRecording.format = o.value("format").toString("csv");
-        m_dataRecording.outputDir = o.value("outputDir").toString("./experiment_data");
+        m_dataRecording.outputDir = o.value("outputDir").toString("./result");
         m_dataRecording.autoNameByTimestamp = o.value("autoNameByTimestamp").toBool(true);
     }
 

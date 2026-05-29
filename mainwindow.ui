@@ -116,15 +116,6 @@
      </widget>
     </item>
 
-    <!-- ===== EXPERIMENT BAR ===== -->
-    <item>
-     <layout class="QHBoxLayout" name="experimentBarLayout">
-      <item><widget class="QLabel" name="experimentNameTitleLabel"><property name="text"><string>实验名称:</string></property></widget></item>
-      <item><widget class="QLineEdit" name="experimentNameEdit"><property name="placeholderText"><string>输入实验名称</string></property><property name="clearButtonEnabled"><bool>true</bool></property></widget></item>
-      <item><widget class="QPushButton" name="newExperimentBtn"><property name="text"><string>新建实验</string></property></widget></item>
-     </layout>
-    </item>
-
     <!-- ===== TAB WIDGET at BOTTOM ===== -->
     <item>
      <widget class="QTabWidget" name="tabWidget">
@@ -143,9 +134,8 @@
             <layout class="QHBoxLayout" name="prepM1Layout">
              <item><widget class="QLabel" name="prepM1TargetLabel"><property name="text"><string>目标(mm):</string></property></widget></item>
              <item><widget class="QDoubleSpinBox" name="m1TargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
-             <item><widget class="QLabel" name="prepM1SpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
-             <item><widget class="QSpinBox" name="m1SpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
              <item><widget class="QPushButton" name="moveM1Btn"><property name="text"><string>移动 M1</string></property></widget></item>
+             <item><widget class="QPushButton" name="stopM1Btn"><property name="text"><string>停止 M1</string></property><property name="styleSheet"><string notr="true">color:#856404;background-color:#fff3cd;border:1px solid #ffc107</string></property></widget></item>
             </layout>
            </widget>
           </item>
@@ -154,9 +144,8 @@
             <layout class="QHBoxLayout" name="prepM2Layout">
              <item><widget class="QLabel" name="prepM2TargetLabel"><property name="text"><string>目标(mm):</string></property></widget></item>
              <item><widget class="QDoubleSpinBox" name="m2TargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
-             <item><widget class="QLabel" name="prepM2SpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
-             <item><widget class="QSpinBox" name="m2SpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
              <item><widget class="QPushButton" name="moveM2Btn"><property name="text"><string>移动 M2</string></property></widget></item>
+             <item><widget class="QPushButton" name="stopM2Btn"><property name="text"><string>停止 M2</string></property><property name="styleSheet"><string notr="true">color:#856404;background-color:#fff3cd;border:1px solid #ffc107</string></property></widget></item>
             </layout>
            </widget>
           </item>
@@ -178,12 +167,18 @@
        <attribute name="title"><string>手动测试</string></attribute>
        <layout class="QVBoxLayout" name="manualLayout">
         <item>
+         <layout class="QHBoxLayout" name="manualExperimentRow">
+          <item><widget class="QLabel" name="manualExperimentNameLabel"><property name="text"><string>实验名称:</string></property></widget></item>
+          <item><widget class="QLineEdit" name="manualExperimentNameEdit"><property name="placeholderText"><string>输入实验名称</string></property><property name="clearButtonEnabled"><bool>true</bool></property></widget></item>
+          <item><widget class="QPushButton" name="manualNewExperimentBtn"><property name="text"><string>新建实验</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
          <layout class="QHBoxLayout" name="manualSyncRow">
           <item><widget class="QLabel" name="manualTargetLabel"><property name="text"><string>目标位置(mm):</string></property></widget></item>
           <item><widget class="QDoubleSpinBox" name="syncTargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
-          <item><widget class="QLabel" name="manualSpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
-          <item><widget class="QSpinBox" name="syncSpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
           <item><widget class="QPushButton" name="syncMoveBtn"><property name="text"><string>同步移动</string></property></widget></item>
+          <item><widget class="QPushButton" name="manualStopAllBtn"><property name="text"><string>停止</string></property><property name="styleSheet"><string notr="true">color:#856404;background-color:#fff3cd;border:1px solid #ffc107;font-weight:bold</string></property></widget></item>
           <item><widget class="QPushButton" name="captureBtn"><property name="text"><string>采集数据</string></property><property name="styleSheet"><string notr="true">color:white;background-color:#1565c0;font-weight:bold</string></property></widget></item>
           <item><widget class="QPushButton" name="returnToZeroBtn"><property name="text"><string>返回零点</string></property></widget></item>
          </layout>
@@ -203,6 +198,13 @@
        <attribute name="title"><string>自动测试</string></attribute>
        <layout class="QVBoxLayout" name="autoLayout">
         <item>
+         <layout class="QHBoxLayout" name="autoExperimentRow">
+          <item><widget class="QLabel" name="autoExperimentNameLabel"><property name="text"><string>实验名称:</string></property></widget></item>
+          <item><widget class="QLineEdit" name="autoExperimentNameEdit"><property name="placeholderText"><string>输入实验名称</string></property><property name="clearButtonEnabled"><bool>true</bool></property></widget></item>
+          <item><widget class="QPushButton" name="autoNewExperimentBtn"><property name="text"><string>新建实验</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
          <layout class="QHBoxLayout" name="autoParamRow">
           <item><widget class="QLabel" name="autoEndPosLabel"><property name="text"><string>终点(mm):</string></property></widget></item>
           <item><widget class="QDoubleSpinBox" name="autoEndPosSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>0.0001</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>5.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
@@ -217,7 +219,7 @@
         <item>
          <layout class="QHBoxLayout" name="autoBtnRow">
           <item><widget class="QPushButton" name="startAutoBtn"><property name="text"><string>开始实验</string></property><property name="styleSheet"><string notr="true">color:white;background-color:#2e7d32;font-weight:bold</string></property></widget></item>
-          <item><widget class="QPushButton" name="stopAutoBtn"><property name="text"><string>停止</string></property></widget></item>
+          <item><widget class="QPushButton" name="stopAutoBtn"><property name="text"><string>停止并回零</string></property></widget></item>
           <item><spacer name="autoBtnSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
           <item><widget class="QLabel" name="autoProgressLabel"><property name="text"><string>进度: 未开始</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
          </layout>
@@ -232,9 +234,33 @@
 
   <!-- ===== STATUS BAR ===== -->
   <widget class="QStatusBar" name="statusbar">
-   <widget class="QLabel" name="modeLabel"><property name="text"><string>模式: --</string></property></widget>
-   <widget class="QLabel" name="fileLabel"><property name="text"><string>文件: --</string></property></widget>
-   <widget class="QLabel" name="messageLabel"><property name="text"><string></string></property></widget>
+   <widget class="QWidget" name="statusBarWidget">
+    <layout class="QHBoxLayout" name="statusBarLayout">
+     <property name="spacing"><number>12</number></property>
+     <property name="leftMargin"><number>6</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>6</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item>
+      <widget class="QLabel" name="modeLabel">
+       <property name="minimumSize"><size><width>140</width><height>0</height></size></property>
+       <property name="text"><string>模式: --</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="fileLabel">
+       <property name="minimumSize"><size><width>220</width><height>0</height></size></property>
+       <property name="text"><string>文件: --</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="messageLabel">
+       <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+       <property name="text"><string></string></property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
   </widget>
 
  </widget>
