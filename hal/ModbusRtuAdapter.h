@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QModbusRtuSerialClient>
 #include <QModbusDataUnit>
+#include <QHash>
 #include "ModbusTypes.h"
 
 struct SerialPortConfig;
@@ -39,6 +40,8 @@ signals:
     // 异步回复，携带时间戳（Thread 2 发出时打戳）
     void replyReceived(quint8 slaveId, quint16 addr, QVector<quint16> values, qint64 timestampMs);
     void replyError(quint8 slaveId, quint16 addr, QString error);
+    void deviceTimeout(quint8 slaveId);   // 单设备连续超时（用于掉线告警）
+    void deviceRecovered(quint8 slaveId); // 单设备恢复
     void busFault();       // 连续超时≥5次
     void disconnected();   // 串口断开
 
@@ -50,6 +53,8 @@ private slots:
 private:
     void sendReadRequest(quint8 slaveId, quint16 startAddr, quint16 count);
     void sendWriteRequest(quint8 slaveId, quint16 startAddr, QVector<quint16> values);
+    void recordSlaveTimeout(quint8 slaveId);
+    void recordSlaveSuccess(quint8 slaveId);
 
     QModbusRtuSerialClient *m_client = nullptr;
 
@@ -67,12 +72,16 @@ private:
     // 全量 burst 轮询状态
     bool m_inFullPollBurst = false;
     int m_pollBurstIndex = 0;
+    quint8 m_currentRequestSlaveId = 0; // 当前在途请求的目标从机
 
     void sendNextPollInBurst();
 
-    // 超时统计
+    // 超时统计（全局 + 每从机）
     int m_consecutiveTimeouts = 0;
-    static constexpr int MAX_CONSECUTIVE_TIMEOUTS = 5;
+    QHash<quint8, int> m_slaveTimeouts;
+    QHash<quint8, bool> m_slaveOffline; // 当前是否已标记掉线
+    static constexpr int MAX_CONSECUTIVE_TIMEOUTS = 3;
+    static constexpr int SLAVE_TIMEOUT_THRESHOLD = 2; // 单设备2次连续超时即告警
 
     int m_timeoutMs = 500;
     int m_numberOfRetries = 3;

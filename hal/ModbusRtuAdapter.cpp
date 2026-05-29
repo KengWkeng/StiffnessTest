@@ -4,6 +4,9 @@
 #include <QSerialPort>
 #include <QDateTime>
 
+static const int ACTUAL_TIMEOUT_MS = 200;   // 单次请求超时（远小于配置的500ms）
+static const int ACTUAL_RETRIES = 1;         // 仅1次重试足够滤除噪声
+
 ModbusRtuAdapter::ModbusRtuAdapter(QObject *parent) : QObject(parent)
 {
     m_pollTimer = new QTimer(this);
@@ -28,8 +31,8 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
         return false;
     }
 
-    m_timeoutMs = modbusCfg.timeoutMs;
-    m_numberOfRetries = modbusCfg.numberOfRetries;
+    m_timeoutMs = ACTUAL_TIMEOUT_MS;
+    m_numberOfRetries = ACTUAL_RETRIES;
 
     // 直接在调用线程（主线程）中创建，QSerialPort 随之在此线程创建
     m_client = new QModbusRtuSerialClient();
@@ -44,8 +47,8 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
     else if (serialCfg.parity == "Odd") parity = QSerialPort::OddParity;
     m_client->setConnectionParameter(QModbusDevice::SerialParityParameter, parity);
 
-    m_client->setTimeout(m_timeoutMs);
-    m_client->setNumberOfRetries(m_numberOfRetries);
+    m_client->setTimeout(ACTUAL_TIMEOUT_MS);
+    m_client->setNumberOfRetries(ACTUAL_RETRIES);
 
     if (!m_client->connectDevice()) {
         emit replyError(0, 0, QString("串口连接失败: %1").arg(m_client->errorString()));
@@ -189,6 +192,7 @@ void ModbusRtuAdapter::processNextCommand()
 void ModbusRtuAdapter::sendReadRequest(quint8 slaveId, quint16 startAddr, quint16 count)
 {
     if (!m_client || m_client->state() != QModbusDevice::ConnectedState) { m_busy = false; return; }
+    m_currentRequestSlaveId = slaveId;
     QModbusDataUnit unit(QModbusDataUnit::HoldingRegisters, startAddr, count);
     QModbusReply *reply = m_client->sendReadRequest(unit, slaveId);
     if (reply) {
@@ -200,6 +204,7 @@ void ModbusRtuAdapter::sendReadRequest(quint8 slaveId, quint16 startAddr, quint1
 void ModbusRtuAdapter::sendWriteRequest(quint8 slaveId, quint16 startAddr, QVector<quint16> values)
 {
     if (!m_client || m_client->state() != QModbusDevice::ConnectedState) { m_busy = false; return; }
+    m_currentRequestSlaveId = slaveId;
     QModbusDataUnit unit(QModbusDataUnit::HoldingRegisters, startAddr, values.size());
     for (int i = 0; i < values.size(); ++i) unit.setValue(i, values[i]);
     QModbusReply *reply = m_client->sendWriteRequest(unit, slaveId);
@@ -209,6 +214,27 @@ void ModbusRtuAdapter::sendWriteRequest(quint8 slaveId, quint16 startAddr, QVect
     } else { m_busy = false; }
 }
 
+void ModbusRtuAdapter::recordSlaveTimeout(quint8 slaveId)
+{
+    int cnt = m_slaveTimeouts.value(slaveId, 0) + 1;
+    m_slaveTimeouts[slaveId] = cnt;
+    if (cnt >= SLAVE_TIMEOUT_THRESHOLD && !m_slaveOffline.value(slaveId, false)) {
+        m_slaveOffline[slaveId] = true;
+        emit deviceTimeout(slaveId);
+    }
+}
+
+void ModbusRtuAdapter::recordSlaveSuccess(quint8 slaveId)
+{
+    if (m_slaveTimeouts.value(slaveId, 0) > 0) {
+        m_slaveTimeouts[slaveId] = 0;
+        if (m_slaveOffline.value(slaveId, false)) {
+            m_slaveOffline[slaveId] = false;
+            emit deviceRecovered(slaveId);
+        }
+    }
+}
+
 void ModbusRtuAdapter::onModbusReplyFinished()
 {
     auto *reply = qobject_cast<QModbusReply *>(sender());
@@ -216,16 +242,19 @@ void ModbusRtuAdapter::onModbusReplyFinished()
     reply->deleteLater();
 
     qint64 ts = QDateTime::currentMSecsSinceEpoch();
+    quint8 slaveId = reply->serverAddress();
 
     if (reply->error() == QModbusDevice::NoError) {
         m_consecutiveTimeouts = 0;
+        recordSlaveSuccess(slaveId);
         const QModbusDataUnit unit = reply->result();
         QVector<quint16> values;
         for (uint i = 0; i < unit.valueCount(); ++i)
             values.append(unit.value(i));
-        emit replyReceived(reply->serverAddress(), unit.startAddress(), values, ts);
+        emit replyReceived(slaveId, unit.startAddress(), values, ts);
     } else if (reply->error() == QModbusDevice::TimeoutError) {
         m_consecutiveTimeouts++;
+        recordSlaveTimeout(slaveId);
         if (m_consecutiveTimeouts >= MAX_CONSECUTIVE_TIMEOUTS)
             emit busFault();
     }

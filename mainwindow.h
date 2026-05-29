@@ -39,6 +39,11 @@ private slots:
     void onOverloadAlarm(int channel, double rawValue);
     void onAutoProgressUpdated(int round, int total, int step, int totalSteps);
 
+    // 设备离线/恢复
+    void onDeviceOffline(const QString &deviceName, quint8 slaveId);
+    void onDeviceOnline(const QString &deviceName, quint8 slaveId);
+    void onAllDevicesOnlineChanged(bool allOnline);
+
     // 数据记录与图表
     void onRecordingStarted(const QString &filePath);
     void onDataPointRecorded(const DataPoint &point);
@@ -60,8 +65,10 @@ private:
 
     // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();
+    void setSystemStatusLed(int index, bool on, const QString &onColor);
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
+    void showOfflinePopup();         // 合并弹窗（去抖）
 
     // 图表坐标轴动态更新（带10%边界）
     void updateChartRanges();
@@ -88,11 +95,19 @@ private:
     // 0:到位, 1:回零完成, 2:运行中, 3:故障, 4:使能, 5:正软限位, 6:负软限位
     QLabel *m_motorStatusLeds[2][7] {};
 
-    // 系统状态指示灯（预留4个槽位供后续使用）
-    QLabel *m_systemStatusLeds[4] {};
+    // 系统状态指示灯：0=通信, 1=报警
+    QLabel *m_systemStatusLeds[2] {};
 
     // 手动模式保护提示（位置不为0时显示）
     QLabel *m_manualNotAtZeroWarningLabel = nullptr;
+
+    // 电机故障追踪（bit3，任一电机故障 → 系统报警灯亮）
+    bool m_motorFault[2] = {false, false};
+
+    // 离线设备追踪 + 弹出窗口去抖
+    QSet<QString> m_offlineDeviceNames;
+    QTimer *m_offlinePopupTimer = nullptr;
+    bool m_offlinePopupVisible = false;
 };
 
 #endif // MAINWINDOW_H

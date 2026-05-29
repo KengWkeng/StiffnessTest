@@ -129,11 +129,54 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
         emit errorOccurred("电机同步故障");
     });
 
+    // 构建设备名映射 + 连接离线信号
+    buildDeviceNameMap();
+    connect(m_adapter, &ModbusRtuAdapter::deviceTimeout,
+            this, &ExperimentRunner::onAdapterDeviceTimeout);
+    connect(m_adapter, &ModbusRtuAdapter::deviceRecovered,
+            this, &ExperimentRunner::onAdapterDeviceRecovered);
+
     // 构建轮询列表并启动
     buildPollingList();
     startPolling();
     setState(ExperimentState::Prep);
     return true;
+}
+
+void ExperimentRunner::buildDeviceNameMap()
+{
+    m_slaveToNames.clear();
+    for (const auto &cfg : m_config->motorConfigs())
+        m_slaveToNames[static_cast<quint8>(cfg.slaveId)].append(cfg.name);
+    if (m_config->devicePresence().hasLoadCell) {
+        auto id = static_cast<quint8>(m_config->loadCellConfig().slaveId);
+        m_slaveToNames[id].append("力传感器");
+    }
+    for (const auto &cfg : m_config->displacementSensorConfigs())
+        m_slaveToNames[static_cast<quint8>(cfg.slaveId)].append(cfg.name);
+}
+
+void ExperimentRunner::onAdapterDeviceTimeout(quint8 slaveId)
+{
+    m_offlineSlaves.insert(slaveId);
+    const auto &names = m_slaveToNames.value(slaveId);
+    QString label = names.isEmpty() ? QString("从机 %1").arg(slaveId) : names.join("/");
+    emit deviceOffline(label, slaveId);
+    emitAllOnlineState();
+}
+
+void ExperimentRunner::onAdapterDeviceRecovered(quint8 slaveId)
+{
+    m_offlineSlaves.remove(slaveId);
+    const auto &names = m_slaveToNames.value(slaveId);
+    QString label = names.isEmpty() ? QString("从机 %1").arg(slaveId) : names.join("/");
+    emit deviceOnline(label, slaveId);
+    emitAllOnlineState();
+}
+
+void ExperimentRunner::emitAllOnlineState()
+{
+    emit allDevicesOnlineChanged(m_offlineSlaves.isEmpty());
 }
 
 void ExperimentRunner::buildPollingList()

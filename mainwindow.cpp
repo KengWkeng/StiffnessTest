@@ -18,6 +18,7 @@
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QSettings>
+#include <QApplication>
 #include <QCoreApplication>
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
@@ -93,6 +94,11 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     QFont headerFont("Microsoft YaHei", 11);
     headerFont.setBold(true);
     ui->extraInfoTable->horizontalHeader()->setFont(headerFont);
+
+    // 离线弹窗去抖定时器（300ms内多个设备掉线合并为一个弹窗）
+    m_offlinePopupTimer = new QTimer(this);
+    m_offlinePopupTimer->setSingleShot(true);
+    connect(m_offlinePopupTimer, &QTimer::timeout, this, &MainWindow::showOfflinePopup);
 
     setupUiConnections();
     applyModeGuard();
@@ -313,6 +319,11 @@ void MainWindow::setupUiConnections()
         qDebug() << "Error:" << msg;
     });
 
+    // 设备离线/恢复
+    connect(m_runner, &ExperimentRunner::deviceOffline, this, &MainWindow::onDeviceOffline);
+    connect(m_runner, &ExperimentRunner::deviceOnline, this, &MainWindow::onDeviceOnline);
+    connect(m_runner, &ExperimentRunner::allDevicesOnlineChanged, this, &MainWindow::onAllDevicesOnlineChanged);
+
     // 数据记录互斥 + 实时图表更新
     auto *rec = m_runner->recorder();
     if (rec) {
@@ -423,6 +434,11 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     setLed(m_motorStatusLeds[motorIndex][4], status.enabled, "#00c853");         // 使能 - 绿
     setLed(m_motorStatusLeds[motorIndex][5], status.posLimit, "#ff9800");        // 正软限位 - 橙
     setLed(m_motorStatusLeds[motorIndex][6], status.negLimit, "#ff9800");        // 负软限位 - 橙
+
+    // 电机故障 bit3 → 系统报警灯联动
+    m_motorFault[motorIndex] = status.fault;
+    bool anyFault = m_motorFault[0] || m_motorFault[1];
+    setSystemStatusLed(1, anyFault, "#f44336");
 }
 
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
@@ -664,10 +680,10 @@ void MainWindow::setupMotorStatusLights()
     sysTitle->setFixedWidth(70);
     sysRow->addWidget(sysTitle);
 
-    const QStringList sysBitNames = {"通信", "报警", "备用1", "备用2"};
-    for (int i = 0; i < 4; ++i) {
+    const QStringList sysBitNames = {"通信", "报警"};
+    for (int i = 0; i < 2; ++i) {
         QLabel *sled = new QLabel();
-        sled->setFixedSize(36, 36);  // 放大灯的尺寸
+        sled->setFixedSize(36, 36);
         sled->setStyleSheet(
             "QLabel { background-color: #555555; border: none; border-radius: 4px; }"
         );
@@ -810,5 +826,88 @@ void MainWindow::loadTableHeader()
     settings.endArray();
 
     qDebug() << "Table header loaded from" << iniPath << "with" << loadCount << "entries, table set to 7 rows";
+}
+
+// ==================== 设备离线/恢复 + 状态灯联动 ====================
+
+void MainWindow::setSystemStatusLed(int index, bool on, const QString &onColor)
+{
+    if (index < 0 || index >= 2 || !m_systemStatusLeds[index]) return;
+    if (on) {
+        m_systemStatusLeds[index]->setStyleSheet(QString(
+            "QLabel { background-color: %1; border: none; border-radius: 4px; }"
+        ).arg(onColor));
+    } else {
+        m_systemStatusLeds[index]->setStyleSheet(
+            "QLabel { background-color: #555555; border: none; border-radius: 4px; }"
+        );
+    }
+}
+
+void MainWindow::onDeviceOffline(const QString &deviceName, quint8 slaveId)
+{
+    m_offlineDeviceNames.insert(deviceName);
+    qDebug() << "Device offline:" << deviceName << "slaveId:" << slaveId;
+
+    // 通信灯变红
+    setSystemStatusLed(0, true, "#f44336");
+    // 报警灯变红
+    setSystemStatusLed(1, true, "#f44336");
+
+    // 去抖：300ms内多个设备掉线合并为一个弹窗
+    if (!m_offlinePopupVisible) {
+        m_offlinePopupTimer->start(300);
+    }
+}
+
+void MainWindow::onDeviceOnline(const QString &deviceName, quint8 slaveId)
+{
+    m_offlineDeviceNames.remove(deviceName);
+    qDebug() << "Device online:" << deviceName << "slaveId:" << slaveId;
+
+    if (m_offlineDeviceNames.isEmpty()) {
+        // 所有设备恢复：关闭弹窗，状态灯恢复绿色
+        setSystemStatusLed(0, true, "#00c853");
+        setSystemStatusLed(1, false, "");
+        // 如果弹窗还在显示，关闭它（通过查找子窗口）
+        QWidgetList topLevels = QApplication::topLevelWidgets();
+        for (QWidget *w : topLevels) {
+            if (w->windowTitle() == "设备离线告警" && w->isVisible()) {
+                w->close();
+                m_offlinePopupVisible = false;
+                break;
+            }
+        }
+    }
+}
+
+void MainWindow::onAllDevicesOnlineChanged(bool allOnline)
+{
+    if (allOnline) {
+        setSystemStatusLed(0, true, "#00c853");  // 通信正常
+        setSystemStatusLed(1, false, "");        // 无报警
+    }
+}
+
+void MainWindow::showOfflinePopup()
+{
+    if (m_offlineDeviceNames.isEmpty()) return;
+
+    m_offlinePopupVisible = true;
+    QStringList sorted = m_offlineDeviceNames.values();
+    sorted.sort();
+    QString body = sorted.join("\n");
+
+    // 模态弹窗：用户必须确认
+    QMessageBox *box = new QMessageBox(this);
+    box->setWindowTitle("设备离线告警");
+    box->setIcon(QMessageBox::Critical);
+    box->setText(QString("以下设备通信超时，请检查硬件连接：\n\n%1").arg(body));
+    box->setStandardButtons(QMessageBox::Ok);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    connect(box, &QMessageBox::destroyed, this, [this]() {
+        m_offlinePopupVisible = false;
+    });
+    box->show();
 }
 

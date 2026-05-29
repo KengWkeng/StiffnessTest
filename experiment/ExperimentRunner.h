@@ -88,6 +88,9 @@ signals:
     void autoProgressUpdated(int round, int totalRounds, int step, int totalSteps);
     void autoStepCompleted(double pos_mm);
     void errorOccurred(const QString &msg);
+    void deviceOffline(const QString &deviceName, quint8 slaveId);
+    void deviceOnline(const QString &deviceName, quint8 slaveId);
+    void allDevicesOnlineChanged(bool allOnline); // 用于状态灯
 
 private slots:
     void onMotorTargetReached();
@@ -163,6 +166,15 @@ private:
     double m_cachedForce2 = 0.0;
     double m_cachedDispSensor1 = 0.0;  // mm
     double m_cachedDispSensor2 = 0.0;  // mm
+
+    // 设备名称映射（slaveId → 名称列表）和离线状态追踪
+    QHash<quint8, QStringList> m_slaveToNames;
+    QSet<quint8> m_offlineSlaves;
+
+    void buildDeviceNameMap();
+    void onAdapterDeviceTimeout(quint8 slaveId);
+    void onAdapterDeviceRecovered(quint8 slaveId);
+    void emitAllOnlineState();
 };
 
 #endif // EXPERIMENTRUNNER_H
