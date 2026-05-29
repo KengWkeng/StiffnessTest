@@ -634,18 +634,28 @@ void MainWindow::setupMotorStatusLights()
         "到位", "回零完成", "运行中", "故障", "使能", "正软限位", "负软限位"
     };
 
-    QVBoxLayout *layout = qobject_cast<QVBoxLayout*>(ui->statusLightsContainer->layout());
-    if (!layout) return;
+    // 动态创建容器（不在 .ui 中，避免 Designer 误删）
+    QWidget *container = new QWidget();
+    container->setObjectName("statusLightsContainer");
+    container->setStyleSheet("background:#f8f8f8;border:1px solid #e0e0e0;border-radius:3px");
+    QVBoxLayout *containerLayout = new QVBoxLayout(container);
+    containerLayout->setContentsMargins(8, 6, 8, 6);
+    containerLayout->setSpacing(4);
 
-    // ---- 标题 ----
+    // 插入到 dataDisplayLayout 末尾
+    QVBoxLayout *dataLayout = qobject_cast<QVBoxLayout*>(ui->dataDisplayGroup->layout());
+    if (dataLayout)
+        dataLayout->addWidget(container);
+
+    // 标题
     QLabel *sectionTitle = new QLabel("状态指示灯");
     sectionTitle->setStyleSheet("font-weight:bold; font-size:16px; padding:6px 0;");
-    layout->addWidget(sectionTitle);
+    containerLayout->addWidget(sectionTitle);
 
-    // ---- 每电机一行 ----
+    // 每电机一行
     for (int m = 0; m < 2; ++m) {
         QHBoxLayout *row = new QHBoxLayout();
-        row->setSpacing(12);  // 增加间距
+        row->setSpacing(12);
 
         QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
         title->setStyleSheet("font-weight:bold; font-size:15px;");
@@ -653,9 +663,8 @@ void MainWindow::setupMotorStatusLights()
         row->addWidget(title);
 
         for (int b = 0; b < 7; ++b) {
-            // 方框灯：空 QLabel 用 background-color 表示开关状态
             QLabel *led = new QLabel();
-            led->setFixedSize(36, 36);  // 放大灯的尺寸
+            led->setFixedSize(36, 36);
             led->setStyleSheet(
                 "QLabel { background-color: #555555; border: none; border-radius: 4px; }"
             );
@@ -668,12 +677,12 @@ void MainWindow::setupMotorStatusLights()
             row->addWidget(nameLabel);
         }
         row->addStretch();
-        layout->addLayout(row);
+        containerLayout->addLayout(row);
     }
 
-    // ---- 系统状态行（预留） ----
+    // 系统状态行
     QHBoxLayout *sysRow = new QHBoxLayout();
-    sysRow->setSpacing(12);  // 增加间距
+    sysRow->setSpacing(12);
 
     QLabel *sysTitle = new QLabel("系统:");
     sysTitle->setStyleSheet("font-weight:bold; font-size:15px;");
@@ -696,7 +705,7 @@ void MainWindow::setupMotorStatusLights()
         sysRow->addWidget(sname);
     }
     sysRow->addStretch();
-    layout->addLayout(sysRow);
+    containerLayout->addLayout(sysRow);
 }
 
 // ==================== 手动加载配置 / 连接设备 ====================
