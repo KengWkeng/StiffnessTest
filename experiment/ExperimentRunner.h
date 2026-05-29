@@ -66,6 +66,11 @@ public:
     // 访问器
     ExperimentState state() const { return m_state; }
     bool isZeroSet() const { return m_zeroSet; }
+    bool hasEverSetZero() const { return m_hasEverSetZero; }  // 程序运行期间是否设置过至少一次零点
+
+    // 保护机制相关
+    bool isAutoExperimentRunning() const;   // 自动实验是否正在运行中（不允许切页）
+    bool motorsAtZeroPosition(double toleranceMm = 0.05) const;  // 所有电机是否都在零点附近
     MotorCoordinator *coordinator() const { return m_coordinator; }
     QList<IMotor*> motors() const { return m_motorPtrs; }
     ILoadCell *loadCell() const { return m_loadCell; }
@@ -113,20 +118,16 @@ private:
 
     // 状态
     ExperimentState m_state = ExperimentState::Idle;
-    bool m_zeroSet = false;
+    bool m_zeroSet = false;           // 当前是否已设置零点
+    bool m_hasEverSetZero = false;    // 程序生命周期内是否曾经设置过零点（用于解除首次锁定）
 
     // ============================================================
     // 自动实验状态机（Auto Experiment State Machine）
     // ============================================================
     // 设计目标：
-    // 1. 任何打断（stopExperiment / stopAutoAndReturn / emergency）都必须
-    //    立即通过 resetAutoProgress() 清零 round/step/loading/subState，
-    //    并发射 autoProgressUpdated(0, N, 0, M) 让右边UI显示“进度: 未开始”。
-    // 2. 启动新自动实验前，如果物理位置不在0（容差0.05mm），必须先执行
-    //    一次安全回零（m_preStartReturnToZeroPending 标记），回零完成后
-    //    才真正进入正式的加载/卸载循环。
-    // 3. 所有路径最终都要保证：下一次点击“开始自动实验”时，是一个干净的、
-    //    从0开始的新会话。
+    // 1. 任何打断都必须通过 resetAutoProgress() 清进度状态。
+    // 2. 启动新自动实验前，如果物理位置不在0，必须先执行一次安全回零。
+    // 3. 硬件零点设置后不会失效，returnToPrep 仅切换控制模式，不强制清除零点状态。
     //
     // 当前子状态（可进一步演进为更显式的 AutoPhase 枚举）：
     //   Idle           - 等待 start
@@ -150,8 +151,8 @@ private:
     // 启动前安全检查：如果当前位置不是0，必须先回零后再开始正式实验
     bool m_preStartReturnToZeroPending = false;
 
-    // 最后已知电机位置（用于启动前安全检查）
-    double m_lastMotorPos_mm = 0.0;
+    // 最后已知各电机位置（用于零点保护和启动前检查）
+    QVector<double> m_lastMotorPositions;
 
     // 急停确认状态（等待轮询确认电机停止后再回零）
     bool m_emergencyStopPending = false;

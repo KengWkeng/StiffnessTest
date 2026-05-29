@@ -63,7 +63,16 @@ MainWindow::~MainWindow() { delete ui; }
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    // 安全退出序列（spec Section 14）
+    // 手动模式下电机未归零时禁止直接关闭程序
+    if (m_runner->state() == ExperimentState::ManualTest &&
+        !m_runner->motorsAtZeroPosition(0.05)) {
+        QMessageBox::warning(this, "操作受限",
+            "结束手动实验前请先将电机位置归零，否则无法关闭程序。");
+        event->ignore();
+        return;
+    }
+
+    // 安全退出序列
     if (m_runner->state() == ExperimentState::AutoTest ||
         m_runner->state() == ExperimentState::ManualTest) {
         m_runner->emergencyStop();
@@ -177,17 +186,50 @@ void MainWindow::setupUiConnections()
         ui->dataPointCountLabel->setText("数据点: 0");
     });
 
-    // --- Tab 切换：切换模式 ---
-    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this](int idx) {
-        switch (idx) {
-        case 0:  // PREP tab — 仅从 Ready 返回时弹窗确认
+    // --- Tab 切换保护 ---
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this](int newIdx) {
+        bool allowSwitch = true;
+        QString blockReason;
+
+        // 1. 自动实验运行中禁止切换（打断或结束后允许）
+        if (m_runner->isAutoExperimentRunning()) {
+            allowSwitch = false;
+            blockReason = "自动实验正在运行中，禁止切换页面。请先手动打断或等待实验结束。";
+        }
+
+        // 2. 手动实验模式下，电机未归零禁止切换
+        if (m_runner->state() == ExperimentState::ManualTest &&
+            !m_runner->motorsAtZeroPosition()) {
+            allowSwitch = false;
+            blockReason = "结束手动实验前请先将电机位置归零";
+        }
+
+        if (!allowSwitch) {
+            // 阻止切换，恢复到上一个有效标签
+            QMessageBox::warning(this, "操作受限", blockReason);
+            ui->tabWidget->blockSignals(true);
+            ui->tabWidget->setCurrentIndex(m_lastValidTabIndex);
+            ui->tabWidget->blockSignals(false);
+            return;
+        }
+
+        // 正常切换，更新记录
+        m_lastValidTabIndex = newIdx;
+
+        // 原有进入模式逻辑
+        switch (newIdx) {
+        case 0:  // PREP tab
             if (m_runner->state() == ExperimentState::Ready) {
                 auto r = QMessageBox::question(this, "确认返回准备模式",
-                    "确定返回准备模式？零点将失效，请确保已处于安全位置。",
+                    "确定返回准备模式？将切换回独立电机控制，高级测试模式暂停。",
                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
                 if (r == QMessageBox::Yes) {
                     m_runner->returnToPrep();
-                    ui->zeroStatusLabel->setText("零点: 未设置");
+                    if (m_runner->hasEverSetZero()) {
+                        ui->zeroStatusLabel->setText("零点: 已设置");
+                    } else {
+                        ui->zeroStatusLabel->setText("零点: 未设置");
+                    }
                     updateInputLimits();
                     applyModeGuard();
                 } else {
@@ -197,6 +239,7 @@ void MainWindow::setupUiConnections()
             break;
         case 1:  // MANUAL tab
             m_runner->enterManualTest();
+            updateManualZeroWarning();  // 更新保护提示
             break;
         case 2:  // AUTO tab
             m_runner->enterAutoTest();
@@ -231,13 +274,40 @@ void MainWindow::onStateChanged(ExperimentState state)
     case ExperimentState::Error: modeText = "故障"; break;
     }
     ui->modeLabel->setText("模式: " + modeText);
+
+    // 状态变化时刷新保护机制
+    updateManualZeroWarning();
+    applyModeGuard();
 }
 
 void MainWindow::applyModeGuard()
 {
-    bool zeroSet = m_runner->isZeroSet();
-    ui->tabWidget->setTabEnabled(1, zeroSet);  // MANUAL tab
-    ui->tabWidget->setTabEnabled(2, zeroSet);  // AUTO tab
+    // 逻辑：
+    // - 程序第一次运行且从未在硬件上设置过零点时，锁定 MANUAL/AUTO 标签（必须先在 PREP 完成设零）
+    // - 一旦硬件设置过一次零点（m_hasEverSetZero == true），后续不再锁定标签切换，
+    //   因为硬件零点不会因软件模式切换而失效。
+    bool canAccessAdvancedTabs = m_runner->hasEverSetZero() || m_runner->isZeroSet();
+
+    ui->tabWidget->setTabEnabled(1, canAccessAdvancedTabs);  // MANUAL tab
+    ui->tabWidget->setTabEnabled(2, canAccessAdvancedTabs);  // AUTO tab
+}
+
+void MainWindow::updateManualZeroWarning()
+{
+    bool inManual = (m_runner->state() == ExperimentState::ManualTest);
+    bool notAtZero = !m_runner->motorsAtZeroPosition(0.05);
+
+    if (inManual && notAtZero) {
+        QString text = "结束手动实验前请先将电机位置归零";
+        ui->messageLabel->setText(text);
+        ui->messageLabel->setStyleSheet("color: #d32f2f; font-weight: bold;");
+    } else {
+        // 只有当消息是我们的保护提示时才清空，避免干扰其他正常消息
+        if (ui->messageLabel->text().contains("归零")) {
+            ui->messageLabel->clear();
+            ui->messageLabel->setStyleSheet("");
+        }
+    }
 }
 
 void MainWindow::updateInputLimits()
@@ -297,6 +367,12 @@ void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
     posLabel->setText(QString("位置: %1 mm").arg(pos_mm, 0, 'f', 4));
+
+    // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
+    if (m_runner->state() == ExperimentState::ManualTest) {
+        updateManualZeroWarning();
+        applyModeGuard();  // 位置归零后允许切换
+    }
 }
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)

@@ -58,6 +58,10 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
     }
     m_coordinator->setMotors(m_motorPtrs);
 
+    // 初始化位置缓存
+    m_lastMotorPositions.resize(m_motorPtrs.size());
+    m_lastMotorPositions.fill(0.0);
+
     // === 创建力传感器实例 ===
     if (presence.hasLoadCell) {
         m_loadCell = new ModbusLoadCell(m_config->loadCellConfig(), adapter);
@@ -102,7 +106,9 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
                 });
         connect(motor, &IMotor::positionChanged, this,
                 [this, i](double p) {
-                    if (i == 0) m_lastMotorPos_mm = p;   // 以1号电机位置作为自动实验参考位置
+                    if (m_lastMotorPositions.size() <= i)
+                        m_lastMotorPositions.resize(i + 1);
+                    m_lastMotorPositions[i] = p;
                     emit motorPositionUpdated(i, p);
                 });
         connect(motor, &IMotor::faultOccurred, this,
@@ -116,6 +122,7 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
             this, &ExperimentRunner::onMotorTargetReached);
     connect(m_coordinator, &MotorCoordinator::zeroSetComplete, this, [this]() {
         m_zeroSet = true;
+        m_hasEverSetZero = true;   // 标记：程序运行期间至少设置过一次零点
         emit zeroSetComplete();
     });
     connect(m_coordinator, &MotorCoordinator::syncFault, this, [this]() {
@@ -172,9 +179,11 @@ void ExperimentRunner::enterAutoTest()
 void ExperimentRunner::returnToPrep()
 {
     if (m_state != ExperimentState::Ready) return;
-    m_zeroSet = false;
 
-    // 返回准备模式时也要清理移动状态 + 自动实验进度
+    // 硬件零点设置后不会失效，返回 Prep 仅切换控制模式，不清除零点状态。
+    // m_zeroSet 保持上次设置的结果（由 hasEverSetZero 辅助 UI 决策）。
+
+    // 清理移动状态 + 自动实验进度
     m_coordinator->resetMoveSession();
     resetAutoProgress();
 
@@ -234,7 +243,8 @@ void ExperimentRunner::startAutoExperiment()
 
     // 安全启动检查：如果当前位置不在0，必须先回零
     const double ZERO_TOLERANCE_MM = 0.05;
-    if (std::abs(m_lastMotorPos_mm) > ZERO_TOLERANCE_MM) {
+    double firstPos = m_lastMotorPositions.isEmpty() ? 0.0 : m_lastMotorPositions.first();
+    if (std::abs(firstPos) > ZERO_TOLERANCE_MM) {
         m_preStartReturnToZeroPending = true;
         double speed = m_config->motorConfigs().first().defaultSpeed;
         m_coordinator->syncMoveToPosition(0.0, speed);
@@ -257,6 +267,28 @@ void ExperimentRunner::resetAutoProgress()
     const auto &cfg = m_config->autoTestConfig();
     int totalSteps = static_cast<int>(cfg.endPosition_mm / cfg.stepInterval_mm);
     emit autoProgressUpdated(0, cfg.rounds, 0, totalSteps);
+}
+
+bool ExperimentRunner::isAutoExperimentRunning() const
+{
+    if (m_state != ExperimentState::AutoTest)
+        return false;
+
+    // 运行中的状态：正在移动或停留等待（不允许切出页面）
+    return m_autoSubState == AutoSubState::MovingToTarget ||
+           m_autoSubState == AutoSubState::DwellWaiting;
+}
+
+bool ExperimentRunner::motorsAtZeroPosition(double toleranceMm) const
+{
+    if (m_lastMotorPositions.isEmpty())
+        return true; // 还没有位置数据，视为安全
+
+    for (double pos : m_lastMotorPositions) {
+        if (std::abs(pos) > toleranceMm)
+            return false;
+    }
+    return true;
 }
 
 void ExperimentRunner::advanceAutoSequence()
