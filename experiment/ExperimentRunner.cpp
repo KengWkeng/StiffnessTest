@@ -61,7 +61,7 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
     if (presence.hasLoadCell) {
         m_loadCell = new ModbusLoadCell(m_config->loadCellConfig(), adapter);
         connect(m_loadCell, &ILoadCell::forceRead, this,
-                [this](qint32 r1, qint32 r2, qint32 d1, qint32 d2) {
+                [this](double r1, double r2, double d1, double d2) {
                     emit loadCellUpdated(r1, r2, d1, d2);
                 });
         connect(m_loadCell, &ILoadCell::overloadAlarm, this,
@@ -204,7 +204,7 @@ void ExperimentRunner::startAutoExperiment()
 
 void ExperimentRunner::advanceAutoSequence()
 {
-    const auto &cfg = m_config->experimentConfig();
+    const auto &cfg = m_config->autoTestConfig();
     int totalSteps = static_cast<int>(cfg.endPosition_mm / cfg.stepInterval_mm);
 
     if (m_loading) {
@@ -264,7 +264,7 @@ void ExperimentRunner::onDwellTimerTimeout()
     advanceAutoSequence();
 }
 
-void ExperimentRunner::onLoadCellOverload(int channel, qint32 rawValue)
+void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 {
     emit overloadAlarm(channel, rawValue);
     emergencyStop();  // 过载 → 急停+回零
@@ -335,5 +335,5 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
 
 bool ExperimentRunner::newExperiment(const QString &description)
 {
-    return m_recorder->openNewFile(m_config->dataRecordingConfig().outputDir, description);
+    return m_recorder->openNewFile("./result", description);
 }

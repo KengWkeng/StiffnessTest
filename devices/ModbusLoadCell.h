@@ -14,7 +14,7 @@ public:
 
     void setZero() override;
     void requestForce() override;
-    qint32 rawAlarmLimit() const override { return m_config.rawAlarmLimit; }
+    double rawAlarmLimit() const override { return m_config.rawAlarmLimit; }
 
 private slots:
     void onAdapterReply(quint8 slaveId, quint16 addr, QVector<quint16> values, qint64 timestampMs);
@@ -22,8 +22,8 @@ private slots:
 private:
     LoadCellConfig m_config;
     ModbusRtuAdapter *m_adapter;
-    qint32 m_zeroCh1 = 0;   // 通道1偏移量
-    qint32 m_zeroCh2 = 0;   // 通道2偏移量
+    double m_zeroCh1 = 0.0;   // 通道1偏移量(N)
+    double m_zeroCh2 = 0.0;   // 通道2偏移量(N)
     bool m_pendingZero = false;  // 等待置零读数
 };
 

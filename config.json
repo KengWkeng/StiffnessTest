@@ -9,7 +9,7 @@
   "modbus": {
     "timeoutMs": 500,
     "numberOfRetries": 3,
-    "pollingIntervalMs": 50
+    "pollingIntervalMs": 100
   },
   "motors": [
     {
@@ -17,17 +17,6 @@
       "slaveId": 1,
       "defaultSpeed": 100,
       "defaultDirection": 0,
-      "travelPerRev_mm": 0.25,
-      "debugInputLimit_mm": 60.0,
-      "softLimitForward_mm": 50.0,
-      "softLimitReverse_mm": -50.0
-    },
-    {
-      "name": "Motor_Right",
-      "slaveId": 2,
-      "defaultSpeed": 100,
-      "defaultDirection": 0,
-      "travelPerRev_mm": 0.25,
       "debugInputLimit_mm": 60.0,
       "softLimitForward_mm": 50.0,
       "softLimitReverse_mm": -50.0
@@ -37,31 +26,12 @@
     "slaveId": 3,
     "reverseCh1": false,
     "reverseCh2": false,
-    "rawAlarmLimit": 1000000
+    "rawAlarmLimit": 9800.0
   },
-  "displacementSensors": [
-    {
-      "name": "Disp_1",
-      "slaveId": 4,
-      "reverseReading": false
-    },
-    {
-      "name": "Disp_2",
-      "slaveId": 5,
-      "reverseReading": false
-    }
-  ],
-  "experiment": {
+  "autoTest": {
     "endPosition_mm": 5.0,
     "stepInterval_mm": 1.0,
     "rounds": 3,
-    "dwellTimeMs": 2000,
-    "sampleIntervalMs": 50,
-    "homingBeforeStart": true
-  },
-  "dataRecording": {
-    "format": "csv",
-    "outputDir": "./result",
-    "autoNameByTimestamp": true
+    "dwellTimeMs": 2000
   }
 }

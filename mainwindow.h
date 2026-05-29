@@ -29,9 +29,9 @@ private slots:
     void onStateChanged(ExperimentState state);
     void onMotorStatusUpdated(int motorIndex, MotorStatus status);
     void onMotorPositionUpdated(int motorIndex, double pos_mm);
-    void onLoadCellUpdated(qint32 raw1, qint32 raw2, qint32 disp1, qint32 disp2);
+    void onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2);
     void onDisplacementUpdated(int sensorIndex, qint32 value);
-    void onOverloadAlarm(int channel, qint32 rawValue);
+    void onOverloadAlarm(int channel, double rawValue);
     void onAutoProgressUpdated(int round, int total, int step, int totalSteps);
 
     // 手动加载/连接
@@ -42,6 +42,7 @@ private:
     void setupUiConnections();
     void applyModeGuard();
     void updateInputLimits();
+    void updateAutoTestLabels();
     void clearCharts();
 
     Ui::MainWindow *ui;

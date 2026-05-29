@@ -51,7 +51,6 @@ bool ConfigManager::loadFromFile(const QString &filePath)
             cfg.slaveId = o.value("slaveId").toInt(1);
             cfg.defaultSpeed = o.value("defaultSpeed").toInt(100);
             cfg.defaultDirection = o.value("defaultDirection").toInt(0);
-            cfg.travelPerRev_mm = o.value("travelPerRev_mm").toDouble(0.25);
             cfg.debugInputLimit_mm = o.value("debugInputLimit_mm").toDouble(60.0);
             cfg.softLimitForward_mm = o.value("softLimitForward_mm").toDouble(50.0);
             cfg.softLimitReverse_mm = o.value("softLimitReverse_mm").toDouble(-50.0);
@@ -65,7 +64,7 @@ bool ConfigManager::loadFromFile(const QString &filePath)
         m_loadCell.slaveId = o.value("slaveId").toInt(3);
         m_loadCell.reverseCh1 = o.value("reverseCh1").toBool(false);
         m_loadCell.reverseCh2 = o.value("reverseCh2").toBool(false);
-        m_loadCell.rawAlarmLimit = static_cast<qint32>(o.value("rawAlarmLimit").toInt(1000000));
+        m_loadCell.rawAlarmLimit = o.value("rawAlarmLimit").toDouble(9800.0);
     }
 
     // --- 位移传感器配置（数组） ---
@@ -81,22 +80,12 @@ bool ConfigManager::loadFromFile(const QString &filePath)
     }
 
     // --- 实验配置 ---
-    if (root.contains("experiment")) {
-        QJsonObject o = root["experiment"].toObject();
+    if (root.contains("autoTest")) {
+        QJsonObject o = root["autoTest"].toObject();
         m_experiment.endPosition_mm = o.value("endPosition_mm").toDouble(5.0);
         m_experiment.stepInterval_mm = o.value("stepInterval_mm").toDouble(1.0);
         m_experiment.rounds = o.value("rounds").toInt(3);
         m_experiment.dwellTimeMs = o.value("dwellTimeMs").toInt(2000);
-        m_experiment.sampleIntervalMs = o.value("sampleIntervalMs").toInt(50);
-        m_experiment.homingBeforeStart = o.value("homingBeforeStart").toBool(true);
-    }
-
-    // --- 数据记录配置 ---
-    if (root.contains("dataRecording")) {
-        QJsonObject o = root["dataRecording"].toObject();
-        m_dataRecording.format = o.value("format").toString("csv");
-        m_dataRecording.outputDir = o.value("outputDir").toString("./result");
-        m_dataRecording.autoNameByTimestamp = o.value("autoNameByTimestamp").toBool(true);
     }
 
     parseDevicePresence();

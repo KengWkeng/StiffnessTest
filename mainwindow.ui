@@ -206,14 +206,14 @@
         </item>
         <item>
          <layout class="QHBoxLayout" name="autoParamRow">
-          <item><widget class="QLabel" name="autoEndPosLabel"><property name="text"><string>终点(mm):</string></property></widget></item>
-          <item><widget class="QDoubleSpinBox" name="autoEndPosSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>0.0001</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>5.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
-          <item><widget class="QLabel" name="autoStepLabel"><property name="text"><string>分度(mm):</string></property></widget></item>
-          <item><widget class="QDoubleSpinBox" name="autoStepSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>0.0001</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>1.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+          <item><widget class="QLabel" name="autoEndPosLabel"><property name="text"><string>终点:</string></property></widget></item>
+          <item><widget class="QLabel" name="autoEndPosValueLabel"><property name="text"><string>-- mm</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
+          <item><widget class="QLabel" name="autoStepLabel"><property name="text"><string>分度:</string></property></widget></item>
+          <item><widget class="QLabel" name="autoStepValueLabel"><property name="text"><string>-- mm</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
           <item><widget class="QLabel" name="autoRoundsLabel"><property name="text"><string>轮数:</string></property></widget></item>
-          <item><widget class="QSpinBox" name="autoRoundsSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>999</number></property><property name="value"><number>3</number></property></widget></item>
-          <item><widget class="QLabel" name="autoDwellLabel"><property name="text"><string>停留(ms):</string></property></widget></item>
-          <item><widget class="QSpinBox" name="autoDwellSpinBox"><property name="minimum"><number>100</number></property><property name="maximum"><number>60000</number></property><property name="value"><number>2000</number></property><property name="suffix"><string> ms</string></property></widget></item>
+          <item><widget class="QLabel" name="autoRoundsValueLabel"><property name="text"><string>--</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
+          <item><widget class="QLabel" name="autoDwellLabel"><property name="text"><string>停留:</string></property></widget></item>
+          <item><widget class="QLabel" name="autoDwellValueLabel"><property name="text"><string>-- ms</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
          </layout>
         </item>
         <item>

@@ -47,7 +47,7 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 
     setupUiConnections();
     applyModeGuard();
-    // 启动时不自动连接，等待用户操作
+    updateAutoTestLabels();
 }
 
 MainWindow::~MainWindow() { delete ui; }
@@ -229,8 +229,6 @@ void MainWindow::updateInputLimits()
     ui->m1TargetSpinBox->setRange(minMm, maxMm);
     ui->m2TargetSpinBox->setRange(minMm, maxMm);
     ui->syncTargetSpinBox->setRange(minMm, maxMm);
-    ui->autoEndPosSpinBox->setRange(0.0, maxMm);
-    ui->autoStepSpinBox->setRange(0.0001, maxMm);
 }
 
 // ==================== 监控更新 ====================
@@ -253,15 +251,12 @@ void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
     posLabel->setText(QString("位置: %1 mm").arg(pos_mm, 0, 'f', 4));
 }
 
-void MainWindow::onLoadCellUpdated(qint32 raw1, qint32 raw2, qint32 disp1, qint32 disp2)
+void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
-    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1));
-    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2));
-    ui->lcDisp1Label->setText(QString("力1: %1").arg(disp1));
-    ui->lcDisp2Label->setText(QString("力2: %1").arg(disp2));
-
-    // 更新图表（当有位移数据时添加散点）
-    // 散点更新由 displacementUpdated 与 loadCellUpdated 协同处理
+    ui->lcRaw1Label->setText(QString("原始: %1 N").arg(raw1, 0, 'f', 3));
+    ui->lcRaw2Label->setText(QString("原始: %1 N").arg(raw2, 0, 'f', 3));
+    ui->lcDisp1Label->setText(QString("力1: %1 N").arg(disp1, 0, 'f', 3));
+    ui->lcDisp2Label->setText(QString("力2: %1 N").arg(disp2, 0, 'f', 3));
 }
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, qint32 value)
@@ -272,10 +267,11 @@ void MainWindow::onDisplacementUpdated(int sensorIndex, qint32 value)
         ui->disp2ValueLabel->setText(QString("位移2: %1").arg(value));
 }
 
-void MainWindow::onOverloadAlarm(int channel, qint32 rawValue)
+void MainWindow::onOverloadAlarm(int channel, double rawValue)
 {
     QMessageBox::critical(this, "过载报警",
-        QString("力传感器通道%1过载！原始值: %2，已触发急停+回零").arg(channel).arg(rawValue));
+        QString("力传感器通道%1过载！值: %2 N，已触发急停+回零")
+            .arg(channel).arg(rawValue, 0, 'f', 3));
 }
 
 void MainWindow::onAutoProgressUpdated(int round, int total, int step, int totalSteps)
@@ -283,6 +279,16 @@ void MainWindow::onAutoProgressUpdated(int round, int total, int step, int total
     ui->autoProgressLabel->setText(
         QString("进度: Round %1/%2 | Step %3/%4")
             .arg(round).arg(total).arg(step).arg(totalSteps));
+}
+
+void MainWindow::updateAutoTestLabels()
+{
+    const auto &cfg = m_config->autoTestConfig();
+    ui->autoEndPosValueLabel->setText(QString("%1 mm").arg(cfg.endPosition_mm, 0, 'f', 4));
+    ui->autoStepValueLabel->setText(QString("%1 mm").arg(cfg.stepInterval_mm, 0, 'f', 4));
+    ui->autoRoundsValueLabel->setText(QString::number(cfg.rounds));
+    ui->autoDwellValueLabel->setText(QString("%1 ms").arg(cfg.dwellTimeMs));
+    ui->lcAlarmLabel->setText(QString("报警限: %1 N").arg(m_config->loadCellConfig().rawAlarmLimit, 0, 'f', 1));
 }
 
 void MainWindow::clearCharts()
@@ -307,6 +313,7 @@ void MainWindow::onLoadConfig()
         m_config->serialPortConfig().portName);
     ui->serialStatusLabel->setStyleSheet("color: #28a745;");
     ui->messageLabel->setText("配置已加载: " + filePath);
+    updateAutoTestLabels();
 }
 
 void MainWindow::onConnectDevice()

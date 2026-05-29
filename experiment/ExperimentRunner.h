@@ -76,16 +76,16 @@ signals:
     void zeroSetComplete();
     void motorStatusUpdated(int motorIndex, MotorStatus status);
     void motorPositionUpdated(int motorIndex, double pos_mm);
-    void loadCellUpdated(qint32 raw1, qint32 raw2, qint32 disp1, qint32 disp2);
+    void loadCellUpdated(double raw1, double raw2, double disp1, double disp2);
     void displacementUpdated(int sensorIndex, qint32 value);
-    void overloadAlarm(int channel, qint32 rawValue);
+    void overloadAlarm(int channel, double rawValue);
     void autoProgressUpdated(int round, int totalRounds, int step, int totalSteps);
     void autoStepCompleted(double pos_mm);
     void errorOccurred(const QString &msg);
 
 private slots:
     void onMotorTargetReached();
-    void onLoadCellOverload(int channel, qint32 rawValue);
+    void onLoadCellOverload(int channel, double rawValue);
     void onDwellTimerTimeout();
 
 private:

@@ -15,13 +15,13 @@ public:
     // 异步查询
     virtual void requestForce() = 0;
     // 配置访问
-    virtual qint32 rawAlarmLimit() const = 0;
+    virtual double rawAlarmLimit() const = 0;
 
 signals:
-    // rawCh: 原始值（过载保护用） dispCh: 显示值（减去偏移后）
-    void forceRead(qint32 rawCh1, qint32 rawCh2,
-                   qint32 dispCh1, qint32 dispCh2);
-    void overloadAlarm(int channel, qint32 rawValue);
+    // 力值单位：牛顿(N)，寄存器原始值(克)已转换为 N
+    void forceRead(double rawCh1, double rawCh2,
+                   double dispCh1, double dispCh2);
+    void overloadAlarm(int channel, double rawValue);
 };
 
 #endif // ILOADCELL_H

@@ -28,7 +28,6 @@ struct MotorConfig {
     int slaveId = 1;
     int defaultSpeed = 100;
     int defaultDirection = 0;
-    double travelPerRev_mm = 0.25;
     double debugInputLimit_mm = 60.0;
     double softLimitForward_mm = 50.0;
     double softLimitReverse_mm = -50.0;
@@ -49,7 +48,7 @@ struct LoadCellConfig {
     int slaveId = 3;
     bool reverseCh1 = false;
     bool reverseCh2 = false;
-    qint32 rawAlarmLimit = 1000000;
+    double rawAlarmLimit = 9800.0;  // N (原始寄存器值 g/1000*9.8)
 };
 
 // 位移传感器配置
@@ -65,15 +64,6 @@ struct ExperimentConfig {
     double stepInterval_mm = 1.0;
     int rounds = 3;
     int dwellTimeMs = 2000;
-    int sampleIntervalMs = 50;
-    bool homingBeforeStart = true;
-};
-
-// 数据记录配置
-struct DataRecordingConfig {
-    QString format = "csv";
-    QString outputDir = "./result";
-    bool autoNameByTimestamp = true;
 };
 
 // 硬件存在性标志（部分硬件加载）
@@ -98,8 +88,7 @@ public:
     QVector<MotorConfig> motorConfigs() const { return m_motors; }
     LoadCellConfig loadCellConfig() const { return m_loadCell; }
     QVector<DisplacementSensorConfig> displacementSensorConfigs() const { return m_dispSensors; }
-    ExperimentConfig experimentConfig() const { return m_experiment; }
-    DataRecordingConfig dataRecordingConfig() const { return m_dataRecording; }
+    ExperimentConfig autoTestConfig() const { return m_experiment; }
     DevicePresence devicePresence() const { return m_presence; }
 
     // 校验：停留时间 ≥ 2×轮询周期
@@ -114,7 +103,6 @@ private:
     LoadCellConfig m_loadCell;
     QVector<DisplacementSensorConfig> m_dispSensors;
     ExperimentConfig m_experiment;
-    DataRecordingConfig m_dataRecording;
     DevicePresence m_presence;
     QString m_lastError;
 };
