@@ -1,0 +1,107 @@
+<h2>部分硬件加载 — JSON 驱动检测 & 优雅降级</h2>
+<p class="subtitle">config.json 中存在的设备才加载，不存在的不轮询不操作</p>
+
+<!-- 检测流程 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">启动时硬件检测流程（在 ExperimentRunner::init 中）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.8;">
+
+<strong>// Step 1: 解析 config.json → DevicePresence 结构</strong><br>
+<div style="margin-left:16px;">
+  presence.motorCount = config["motors"].size() &nbsp;<span style="color:#888;">// 0, 1, 或 2</span><br>
+  presence.hasLoadCell = config.contains("loadCell")<br>
+  presence.dispCount = config["displacementSensors"].size() &nbsp;<span style="color:#888;">// 0, 1, 或 2</span>
+</div>
+<br>
+<strong>// Step 2: 仅创建存在的设备实例</strong><br>
+<div style="margin-left:16px;">
+  for (auto& m : config.motors) → <span style="color:#388e3c;">new ModbusMotor(adapter, m)</span><br>
+  if (hasLoadCell) → <span style="color:#388e3c;">new ModbusLoadCell(adapter, config.loadCell)</span><br>
+  for (auto& d : config.dispSensors) → <span style="color:#388e3c;">new ModbusDisplacementSensor(adapter, d)</span>
+</div>
+<br>
+<strong>// Step 3: 动态构建轮询列表（仅已创建设备）</strong><br>
+<div style="margin-left:16px;">
+  pollList = []<br>
+  for (motor in motors) &nbsp;pollList.append({motor.status, motor.pos})<br>
+  if (loadCell) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pollList.append({loadCell.data})<br>
+  for (disp in disps) &nbsp;&nbsp;pollList.append({disp.data})<br>
+  <span style="color:#888;">// 缺失设备不在列表中，零轮询开销</span>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 优雅降级矩阵 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">各组件降级行为</div>
+  <div class="mockup-body">
+    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+      <tr style="background:#f5f5f5;">
+        <th style="padding:8px;">缺失设备</th>
+        <th style="padding:8px;">MotorCoordinator</th>
+        <th style="padding:8px;">轮询列表</th>
+        <th style="padding:8px;">数据记录列</th>
+      </tr>
+      <tr>
+        <td style="padding:8px;">电机1 缺失</td>
+        <td style="padding:8px;">syncMove 仅操作电机2<br>到位判断仅等电机2</td>
+        <td style="padding:8px;">仅电机2 的 2 个任务</td>
+        <td style="padding:8px;">仅电机2 位置列</td>
+      </tr>
+      <tr style="background:#f5f5f5;">
+        <td style="padding:8px;">力传感器 缺失</td>
+        <td style="padding:8px;">无影响</td>
+        <td style="padding:8px;">跳过 LC 任务</td>
+        <td style="padding:8px;">无力传感器列</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;">位移传感器1 缺失</td>
+        <td style="padding:8px;">无影响</td>
+        <td style="padding:8px;">仅位移2 任务</td>
+        <td style="padding:8px;">仅位移2 列</td>
+      </tr>
+      <tr style="background:#f5f5f5;">
+        <td style="padding:8px;">全部传感器缺失</td>
+        <td style="padding:8px;">正常运动控制</td>
+        <td style="padding:8px;">仅电机状态+位置</td>
+        <td style="padding:8px;">仅电机数据列</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;">全部缺失（空 JSON）</td>
+        <td style="padding:8px;">无操作</td>
+        <td style="padding:8px;">空轮询，定时器闲置</td>
+        <td style="padding:8px;">无记录</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 配置示例 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">config.json 示例：仅有 1 电机 + 力传感器（位移传感器未到）</div>
+  <div class="mockup-body">
+<pre style="font-size:11px; line-height:1.5; margin:0;">
+{
+  "serialPort": { "portName": "COM3", ... },
+  "modbus": { ... },
+  "motors": [
+    { "name": "Motor_Left", "slaveId": 1, ... }
+    <span style="color:#888;">// 仅 1 台电机，Motor_Right 未连接</span>
+  ],
+  "loadCell": { "slaveId": 3, ... },
+  <span style="color:#888;">// "displacementSensors" 字段不存在 → 不加载</span>
+  "experiment": { ... },
+  "dataRecording": { ... }
+}
+</pre>
+    <div style="font-size:11px; margin-top:6px;">
+      <strong>解析结果：</strong>motorCount=1, hasLoadCell=true, dispCount=0<br>
+      <strong>轮询任务数：</strong>4（M1.status + M1.pos ×1 + LC ×1）vs 全量 7 = <strong>43% 总线节省</strong>
+    </div>
+  </div>
+</div>
+
+<h3>这个基于 JSON 的局部硬件检测方案是否满足过渡需求？</h3>

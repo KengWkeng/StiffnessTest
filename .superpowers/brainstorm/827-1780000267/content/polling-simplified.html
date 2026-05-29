@@ -1,0 +1,98 @@
+<h2>轮询策略 v2 — 固定周期 + 20Hz 保护上限</h2>
+<p class="subtitle">简化设计：统一周期轮询，仅保留 P0/P1 优先级抢占</p>
+
+<!-- 简化后的轮询 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">固定周期轮询模型</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.8;">
+
+<strong>核心计时器：</strong><br>
+&nbsp;&nbsp;interval = <strong>max(config.pollingIntervalMs, 50)</strong> &nbsp;<span style="color:#888;">// 50ms = 20Hz 保护上限</span><br>
+<br>
+<strong>每个周期：</strong><br>
+
+<div style="background:#e8f5e9; border-radius:6px; padding:10px; margin:4px 0;">
+  for (task in [M1.status, M1.pos, M2.status, M2.pos, LC, D1, D2]) {<br>
+  &nbsp;&nbsp;<span style="color:#d32f2f;">if (P0/P1 pending) → serve P0/P1 first</span><br>
+  &nbsp;&nbsp;sendReadRequest(task) → await reply → emit data<br>
+  }<br>
+  → 本轮结束，等待下次定时器触发
+</div>
+
+<br>
+<strong>周期保护：</strong>若本轮未完成时定时器触发 → 跳过，等下一轮<br>
+<strong>有效轮询率：</strong>min(实际周期耗时, 定时器间隔) ≤ 20Hz
+    </div>
+  </div>
+</div>
+
+<!-- 数据流简化 -->
+<div class="split" style="margin-top: 16px;">
+  <div class="mockup">
+    <div class="mockup-header">数据流（简化版）</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.8;">
+<strong>每次 poll reply 到达时：</strong><br>
+<br>
+T2 Adapter::replyReceived(slave, addr, values, timestamp)<br>
+&nbsp;&nbsp;↓ DirectConnection<br>
+T2 ModbusMotor / ModbusLoadCell 等<br>
+&nbsp;&nbsp;解析 → emit 带数据的 signal<br>
+&nbsp;&nbsp;↓ QueuedConnection<br>
+<strong>├→ T1 UI:</strong> 直接刷新显示（不再节流）<br>
+<strong>└→ T3 DataRecorder:</strong> 仅在实验运行中记录<br>
+<br>
+<span style="color:#888;">数据率 ≤20Hz，UI 直接随数据事件刷新即可</span>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">命令抢占（不变）</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.8;">
+<strong>P0 急停:</strong><br>
+&nbsp;&nbsp;任意时刻中断当前轮询请求<br>
+&nbsp;&nbsp;清空队列 → 发送急停 → 回零<br>
+<br>
+<strong>P1 用户命令:</strong><br>
+&nbsp;&nbsp;在下一次循环检查点插入<br>
+&nbsp;&nbsp;即：当前轮询请求完成后<br>
+&nbsp;&nbsp;先执行 P1 命令，再继续轮询<br>
+<br>
+<strong>P2 轮询:</strong><br>
+&nbsp;&nbsp;固定顺序，定时器驱动
+    </div>
+  </div>
+</div>
+
+<!-- 时序线 -->
+<div class="mockup" style="margin-top: 16px;">
+  <div class="mockup-header">时序示意（interval=50ms，7个轮询任务×~16ms=~112ms周期）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:10px; line-height:1.6; overflow-x:auto;">
+<pre style="margin:0;">
+时间轴 →
+[===== 周期1 (~112ms) =====][pause][===== 周期2 (~112ms) =====][pause]...
+ M1s  M1p  M2s  M2p  LC   D1   D2    M1s  M1p  M2s  M2p  LC   D1   D2
+  ↑ P0急停可打断任意位置            ↑ P1用户命令插入在任务间隙
+
+定时器:  X (skip,仍在轮询)    X (skip,仍在轮询)
+实际触发间隔 ≈ 112ms (由轮询耗时决定，受 50ms 定时器兜底)
+</pre>
+    </div>
+  </div>
+</div>
+
+<!-- 更新配置 -->
+<div class="mockup" style="margin-top: 16px;">
+  <div class="mockup-header">config.json 轮询参数（更新）</div>
+  <div class="mockup-body">
+<pre style="font-size:12px; margin:0;">
+"modbus": {
+    "timeoutMs": 500,
+    "numberOfRetries": 3,
+    <strong>"pollingIntervalMs": 50</strong>    <span style="color:#888;">// 目标轮询间隔，内置 ≥50ms 保护</span>
+}
+</pre>
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">简化后的固定周期轮询方案是否满足需求？</h3>

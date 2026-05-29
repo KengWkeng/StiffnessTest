@@ -1,0 +1,120 @@
+<h2>UI 布局方案</h2>
+<p class="subtitle">三模式切换 + 实时监控 + 安全按钮 + 状态栏</p>
+
+<!-- 布局方案对比 -->
+<h3>两种布局方案对比</h3>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>三栏式 + 顶部模式切换（推荐）</h3>
+      <div style="background:#fafafa; border:1px solid #ddd; border-radius:4px; padding:10px; margin-top:8px; font-family:monospace; font-size:9px; line-height:1.5;">
+┌──────────────────────────────────────────────┐
+│ 🔴急停    [调试] [手动测试] [自动测试]    COM3 ✓ │
+├────────────┬─────────────────┬───────────────┤
+│ 设备状态    │  模式控制面板    │  实时数据      │
+│            │                 │               │
+│ ● M1 运行  │ [DEBUG 模式]    │ 位置1:  5000  │
+│ ● M2 停止  │ 目标: [____]    │ 位置2:  5000  │
+│ ● LC  正常 │ 速度: [____]    │ 速度1:  100   │
+│ ● D1  正常 │ [移动M1] [移M2] │ 速度2:  100   │
+│ ● D2  正常 │                 │ 力1:    1234  │
+│            │ [设置零点]      │ 力2:    1256  │
+│ 连接状态    │ [传感器清零]    │ 位移1: 0.500  │
+│ 已连接 ✓   │                 │ 位移2: 0.502  │
+│ 零点已设 ✓ │                 │               │
+├────────────┴─────────────────┴───────────────┤
+│ 状态: 调试模式 | 请将电机移至期望零点位置       │
+└──────────────────────────────────────────────┘
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>两栏式 + 侧边模式导航</h3>
+      <div style="background:#fafafa; border:1px solid #ddd; border-radius:4px; padding:10px; margin-top:8px; font-family:monospace; font-size:9px; line-height:1.5;">
+┌──────────────────────────────────────────────┐
+│ 🔴急停                    刚度测试控制系统   COM3 ✓ │
+├──────────┬───────────────────────────────────┤
+│ 导航      │  主内容区                          │
+│          │                                   │
+│ ○ 调试   │  [根据左侧选择显示对应面板]          │
+│ ○ 手动   │                                   │
+│ ○ 自动   │  设备状态栏:                       │
+│          │  M1 ● M2 ● LC ● D1 ● D2 ●         │
+│ ──────── │                                   │
+│ 实时数据  │  实时数据栏:                       │
+│ 位置1:.. │  位置1:5000 力1:1234 位移1:0.500   │
+│ 位置2:.. │  位置2:5000 力2:1256 位移2:0.502   │
+│ 力1: ..  │                                   │
+│ 位移1:.. │                                   │
+├──────────┴───────────────────────────────────┤
+│ 状态: 调试模式 | 零点未设置                     │
+└──────────────────────────────────────────────┘
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 三个模式面板内容 -->
+<h3 style="margin-top: 24px;">三个模式面板的具体控件</h3>
+
+<div class="mockup" style="margin-bottom: 12px;">
+  <div class="mockup-header">DEBUG 面板 — 电机独立控制 + 设零点</div>
+  <div class="mockup-body">
+    <div style="display:flex; gap:16px; font-size:12px;">
+      <div style="flex:1; background:#f5f5f5; border-radius:6px; padding:10px;">
+        <strong>电机 1 (Left)</strong><br>
+        目标位置: <input class="mock-input" style="width:100px;" placeholder="脉冲数"><br>
+        速度: <input class="mock-input" style="width:80px;" placeholder="r/min"><br>
+        <button class="mock-button">移动 M1</button>
+        <span style="font-size:10px;color:#888;">当前位置: 0</span>
+      </div>
+      <div style="flex:1; background:#f5f5f5; border-radius:6px; padding:10px;">
+        <strong>电机 2 (Right)</strong><br>
+        目标位置: <input class="mock-input" style="width:100px;" placeholder="脉冲数"><br>
+        速度: <input class="mock-input" style="width:80px;" placeholder="r/min"><br>
+        <button class="mock-button">移动 M2</button>
+        <span style="font-size:10px;color:#888;">当前位置: 0</span>
+      </div>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button class="mock-button" style="background:#f57c00;color:#fff;font-weight:bold;">设置零点</button>
+      <button class="mock-button">位移传感器清零</button>
+    </div>
+  </div>
+</div>
+
+<div class="split" style="margin-top: 12px;">
+  <div class="mockup">
+    <div class="mockup-header">MANUAL_TEST 面板</div>
+    <div class="mockup-body" style="font-size:12px;">
+      目标位置: <input class="mock-input" style="width:120px;" placeholder="脉冲数"><br>
+      速度: <input class="mock-input" style="width:80px;" placeholder="r/min (默认电机配置)"><br>
+      <button class="mock-button" style="margin-top:6px;">同步移动</button><br>
+      <button class="mock-button" style="background:#1565c0;color:#fff;margin-top:4px;">采集数据</button><br>
+      <button class="mock-button" style="margin-top:4px;">返回零点</button>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">AUTO_TEST 面板</div>
+    <div class="mockup-body" style="font-size:12px;">
+      终点位置: <input class="mock-input" style="width:100px;" value="5000"><br>
+      分度间隔: <input class="mock-input" style="width:100px;" value="1000"><br>
+      轮数: <input class="mock-input" style="width:60px;" value="3"><br>
+      停留时间: <input class="mock-input" style="width:80px;" value="2000"> ms<br>
+      <br>
+      文件名: <input class="mock-input" style="width:180px;" placeholder="试样说明"><br>
+      <br>
+      <button class="mock-button" style="background:#2e7d32;color:#fff;">开始实验</button>
+      <button class="mock-button">暂停</button>
+      <button class="mock-button">停止</button>
+      <br>
+      <span style="font-size:10px;color:#888;">进度: Round 2/3 | Step 3/10</span>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top: 24px;">你倾向哪种布局方案？</h3>

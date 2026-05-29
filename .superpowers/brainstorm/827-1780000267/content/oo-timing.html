@@ -1,0 +1,158 @@
+<h2>面向对象设计 & Modbus 吞吐策略</h2>
+<p class="subtitle">类层次结构 + 单总线优先级调度</p>
+
+<!-- OO 设计 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">类层次结构 & 依赖关系</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:11px; line-height:1.5;">
+
+<div style="background:#f3e5f5; border-left:3px solid #7b1fa2; padding:6px 10px; margin:3px 0;">
+<strong>Layer 5: UI</strong><br>
+MainWindow → ConfigDialog, MonitorWidget, ChartWidget
+</div>
+
+<div style="background:#fff3e0; border-left:3px solid #f57c00; padding:6px 10px; margin:3px 0;">
+<strong>Layer 4: Experiment</strong><br>
+<span style="color:#e65100;">ExperimentRunner</span> : QObject &nbsp;<span style="color:#888;">// FSM + 编排</span><br>
+&nbsp;&nbsp;├─ MotorCoordinator* &nbsp;<span style="color:#888;">// 双电机同步</span><br>
+&nbsp;&nbsp;├─ ILoadCell*<br>
+&nbsp;&nbsp;├─ QList&lt;IDisplacementSensor*&gt;<br>
+&nbsp;&nbsp;└─ DataRecorder* &nbsp;<span style="color:#888;">// 独立线程</span><br>
+<span style="color:#e65100;">DataRecorder</span> : QObject &nbsp;<span style="color:#888;">// 缓冲 CSV 写入, 运行在 Thread 3</span>
+</div>
+
+<div style="background:#fce4ec; border-left:3px solid #c62828; padding:6px 10px; margin:3px 0;">
+<strong>Layer 3: Device</strong><br>
+<span style="color:#b71c1c;">IMotor</span> &nbsp;<span style="color:#888;">// 纯虚接口 + signals: targetReached, faultOccurred, statusChanged</span><br>
+&nbsp;&nbsp;└─ <span style="color:#c62828;">ModbusMotor</span> : IMotor &nbsp;<span style="color:#888;">// 持有 ModbusRtuAdapter*, slaveId, config</span><br>
+<span style="color:#b71c1c;">ILoadCell</span> &nbsp;<span style="color:#888;">// signals: forceRead(qint32 ch1, qint32 ch2)</span><br>
+&nbsp;&nbsp;└─ <span style="color:#c62828;">ModbusLoadCell</span> : ILoadCell<br>
+<span style="color:#b71c1c;">IDisplacementSensor</span> &nbsp;<span style="color:#888;">// signals: displacementRead(qint32), zeroComplete()</span><br>
+&nbsp;&nbsp;└─ <span style="color:#c62828;">ModbusDisplacementSensor</span> : IDisplacementSensor<br>
+<span style="color:#c62828;">MotorCoordinator</span> : QObject &nbsp;<span style="color:#888;">// 聚合 2×IMotor, 同步控制</span>
+</div>
+
+<div style="background:#e8f5e9; border-left:3px solid #388e3c; padding:6px 10px; margin:3px 0;">
+<strong>Layer 2: HAL</strong><br>
+<span style="color:#1b5e20;">ModbusRtuAdapter</span> : QObject &nbsp;<span style="color:#888;">// 运行在 Thread 2 (event loop)</span><br>
+&nbsp;&nbsp;├─ QModbusRtuSerialClient* &nbsp;<span style="color:#888;">// Qt 原生 Modbus</span><br>
+&nbsp;&nbsp;└─ CommandQueue (3级优先级) &nbsp;<span style="color:#888;">// P0:急停 P1:命令 P2:轮询</span><br>
+&nbsp;&nbsp;<span style="color:#888;">// 所有 ModbusXxx 设备共享同一个 Adapter 实例</span>
+</div>
+
+<div style="background:#e3f2fd; border-left:3px solid #1976d2; padding:6px 10px; margin:3px 0;">
+<strong>Layer 1: Physical</strong><br>
+RS-485 总线: 电机1(slave=1) 电机2(slave=2) 力传感器(slave=3) 位移1(slave=4) 位移2(slave=5)
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 关键设计模式 -->
+<div class="split" style="margin-top: 16px;">
+  <div class="mockup">
+    <div class="mockup-header">关键设计模式</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.8;">
+      <strong>依赖注入:</strong><br>
+      &nbsp;&nbsp;ModbusMotor(ModbusRtuAdapter*, MotorConfig)<br>
+      &nbsp;&nbsp;上层通过构造函数注入，不自己创建<br>
+      <br>
+      <strong>接口隔离:</strong><br>
+      &nbsp;&nbsp;IMotor / ILoadCell / IDisplacementSensor<br>
+      &nbsp;&nbsp;纯虚，不含任何 Modbus 细节<br>
+      <br>
+      <strong>共享 Adapter:</strong><br>
+      &nbsp;&nbsp;所有 ModbusXxx 设备共享同一个<br>
+      &nbsp;&nbsp;ModbusRtuAdapter 实例（单总线）<br>
+      <br>
+      <strong>信号驱动的异步模型:</strong><br>
+      &nbsp;&nbsp;调用 moveToPosition() 返回 void<br>
+      &nbsp;&nbsp;结果通过 signal targetReached() 异步通知<br>
+      <br>
+      <strong>所有设备接口继承 QObject:</strong><br>
+      &nbsp;&nbsp;支持跨线程 signal/slot<br>
+      &nbsp;&nbsp;支持 moveToThread()
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">生命周期 & 线程归属</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.8;">
+      <strong>Thread 1 (GUI):</strong><br>
+      &nbsp;&nbsp;MainWindow, ExperimentRunner, MotorCoordinator<br>
+      &nbsp;&nbsp;IMotor*, ILoadCell*, IDispSensor* (指针)<br>
+      <br>
+      <strong>Thread 2 (Modbus):</strong><br>
+      &nbsp;&nbsp;ModbusRtuAdapter (moveToThread)<br>
+      &nbsp;&nbsp;QModbusRtuSerialClient (Adapter 创建)<br>
+      &nbsp;&nbsp;ModbusMotor/ModbusLoadCell 等<br>
+      &nbsp;&nbsp;<span style="color:#888;">// 实现类也在此线程，信号直接操作寄存器</span><br>
+      <br>
+      <strong>Thread 3 (Recording):</strong><br>
+      &nbsp;&nbsp;DataRecorder (moveToThread)<br>
+      <br>
+      <strong>跨线程信号:</strong> 自动 QueuedConnection
+    </div>
+  </div>
+</div>
+
+<!-- Modbus 时序策略 -->
+<div class="mockup" style="margin-top: 16px; margin-bottom: 20px;">
+  <div class="mockup-header">Modbus 总线调度策略（单 RS-485 总线，5 从站）</div>
+  <div class="mockup-body">
+    <div style="font-size:12px; line-height:1.7;">
+
+<div style="background:#ffebee; border:1px solid #ef9a9a; border-radius:4px; padding:8px 12px; margin-bottom:12px;">
+<strong>三级优先级命令队列:</strong><br>
+<span style="background:#d32f2f;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;">P0 急停</span> 绕过队列，中止当前请求，立即发送 &nbsp;|&nbsp;
+<span style="background:#f57c00;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;">P1 用户命令</span> 移动/停止/设零/清零，插入队首 &nbsp;|&nbsp;
+<span style="background:#1976d2;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;">P2 轮询</span> 后台状态采集，队尾循环
+</div>
+
+<strong>时序估算（115200 baud，单次请求 ~15-25ms）：</strong><br>
+<div style="margin-left:16px; margin-top:4px;">
+  写单寄存器 (06): ~15ms &nbsp;|&nbsp; 写双寄存器 (10,4B): ~20ms &nbsp;|&nbsp; 读2寄存器 (03,2B): ~15ms &nbsp;|&nbsp; 读4寄存器 (03,4B): ~18ms<br>
+  一个完整轮询周期（5从站 × 各1次读）: <strong>~75-90ms</strong>
+</div>
+
+<br>
+<strong>自适应轮询策略:</strong>
+
+<div style="display:flex; gap:12px; margin-top:8px;">
+  <div style="flex:1; background:#e8f5e9; border-radius:6px; padding:10px;">
+    <strong>MOVING 阶段</strong><br>
+    <span style="font-size:10px;">
+    电机状态双倍频率（快速检测到位）<br>
+    传感器降频（移动中读数无意义）<br>
+    周期内: M1→M2→M1→M2→传感器×1
+    </span>
+  </div>
+  <div style="flex:1; background:#e3f2fd; border-radius:6px; padding:10px;">
+    <strong>MEASURING 阶段</strong><br>
+    <span style="font-size:10px;">
+    传感器全速采集<br>
+    电机仅采集状态字（故障监测）<br>
+    周期内: LC→D1→D2→M1.status→M2.status
+    </span>
+  </div>
+  <div style="flex:1; background:#f5f5f5; border-radius:6px; padding:10px;">
+    <strong>IDLE/DEBUG 阶段</strong><br>
+    <span style="font-size:10px;">
+    放松轮询，降低总线占用<br>
+    每 200ms 轮询一轮<br>
+    给用户命令留出最大响应空间
+    </span>
+  </div>
+</div>
+
+<br>
+<strong>命令响应延迟保证:</strong><br>
+&nbsp;&nbsp;P1 用户命令: 最坏 = 当前轮询请求完成 (~25ms) + 命令自身 (~20ms) ≈ <strong>&lt;50ms</strong><br>
+&nbsp;&nbsp;P0 急停: 中止当前请求 + 写寄存器 (~15ms) ≈ <strong>&lt;15ms</strong>
+
+    </div>
+  </div>
+</div>
+
+<h3>OO 结构和 Modbus 调度策略是否合理？</h3>

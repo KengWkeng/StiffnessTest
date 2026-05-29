@@ -1,0 +1,49 @@
+#ifndef DATARECORDER_H
+#define DATARECORDER_H
+
+#include <QObject>
+#include <QFile>
+#include <QTextStream>
+#include <QDateTime>
+#include <QVector>
+
+// 单次采集数据点
+struct DataPoint {
+    QTime time;
+    qint32 force1 = 0, force2 = 0;
+    qint32 disp1 = 0, disp2 = 0;
+    // 手动模式附加字段: {name, value}
+    QVector<QPair<QString, QString>> extraFields;
+};
+
+// CSV 数据记录器，运行在 Thread 3
+class DataRecorder : public QObject {
+    Q_OBJECT
+public:
+    explicit DataRecorder(QObject *parent = nullptr);
+    ~DataRecorder() override;
+
+    // 新建实验文件（关闭旧文件，创建新文件）
+    bool openNewFile(const QString &dir, const QString &description);
+    void closeFile();
+    bool isRecording() const { return m_file.isOpen(); }
+
+public slots:
+    void recordSnapshot(const DataPoint &point);
+    void flush();
+
+signals:
+    void fileSaved(const QString &path);
+    void errorOccurred(const QString &msg);
+
+private:
+    void ensureHeader(const DataPoint &point);
+    void writeHeader();
+
+    QFile m_file;
+    QTextStream m_stream;
+    QStringList m_headerColumns;  // 已建立的表头列名
+    QString m_currentFilePath;
+};
+
+#endif // DATARECORDER_H

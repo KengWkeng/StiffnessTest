@@ -1,0 +1,140 @@
+<h2>组件拆解 & 线程分配方案</h2>
+<p class="subtitle">每个层的具体类/接口 + 线程模型 + 跨层信号流</p>
+
+<!-- 线程模型总览 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">线程分配总览（3 线程模型）</div>
+  <div class="mockup-body">
+    <div style="display:flex; gap:12px; font-family:monospace; font-size:12px;">
+      <div style="flex:1; background:#e3f2fd; border:2px solid #1976d2; border-radius:6px; padding:10px;">
+        <strong>Thread 1: GUI 主线程</strong>
+        <div style="margin-top:6px; font-size:11px;">
+          MainWindow<br>
+          ConfigPanel / MonitorPanel<br>
+          ChartView<br>
+          <span style="color:#1976d2;">ExperimentRunner</span><br>
+          <span style="color:#1976d2;">MotorCoordinator</span><br>
+          <span style="color:#888;">(编排逻辑，无阻塞调用)</span>
+        </div>
+      </div>
+      <div style="flex:1; background:#e8f5e9; border:2px solid #388e3c; border-radius:6px; padding:10px;">
+        <strong>Thread 2: Modbus 通信线程</strong>
+        <div style="margin-top:6px; font-size:11px;">
+          QThread + event loop<br>
+          ModbusRtuAdapter<br>
+          QModbusRtuSerialClient<br>
+          <span style="color:#888;">(每个串口一个实例)</span><br>
+          CommandQueue + PollingTimer<br>
+          ModbusMotor / ModbusSensor<br>
+        </div>
+      </div>
+      <div style="flex:1; background:#fff3e0; border:2px solid #f57c00; border-radius:6px; padding:10px;">
+        <strong>Thread 3: 数据记录线程</strong>
+        <div style="margin-top:6px; font-size:11px;">
+          QThread + event loop<br>
+          DataRecorder<br>
+          <span style="color:#888;">缓冲写入 CSV/JSON</span><br>
+          <span style="color:#888;">大文件 I/O 不阻塞 GUI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 组件树 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">每层组件 & 接口清单</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.7;">
+
+<div style="background:#f3e5f5; border-left:3px solid #7b1fa2; padding:6px 10px; margin:3px 0;">
+<strong>Layer 5: UI</strong><br>
+MainWindow, ConfigDialog, MonitorWidget, ChartWidget, LogWidget
+</div>
+
+<div style="background:#fff3e0; border-left:3px solid #f57c00; padding:6px 10px; margin:3px 0;">
+<strong>Layer 4: Experiment</strong><br>
+<span style="color:#e65100;">ExperimentRunner</span> (状态机: Idle→Homing→Moving→Measuring→Done/Error)<br>
+<span style="color:#e65100;">TestSequence</span> (实验步骤配置)<br>
+<span style="color:#e65100;">DataRecorder</span> (时间戳 + 力/位移/位置 数据记录)
+</div>
+
+<div style="background:#fce4ec; border-left:3px solid #c62828; padding:6px 10px; margin:3px 0;">
+<strong>Layer 3: Device Abstraction</strong><br>
+<span style="color:#b71c1c;">IMotor</span> (纯虚: moveToPosition, stop, emergencyStop, homing, jog, readStatus, readPosition, readSpeed)<br>
+<span style="color:#b71c1c;">ILoadCell</span> (纯虚: readForce)<br>
+<span style="color:#b71c1c;">IDisplacementSensor</span> (纯虚: readDisplacement, zero)<br>
+<span style="color:#b71c1c;">MotorCoordinator</span> (同步双电机: syncMove, syncStop, waitBothDone)<br>
+<span style="color:#888;">实现类: ModbusMotor, ModbusLoadCell, ModbusDisplacementSensor</span>
+</div>
+
+<div style="background:#e8f5e9; border-left:3px solid #388e3c; padding:6px 10px; margin:3px 0;">
+<strong>Layer 2: HAL / Transport</strong><br>
+<span style="color:#1b5e20;">ModbusRtuAdapter</span> (封装 QModbusRtuSerialClient)<br>
+<span style="color:#888;">接口: connectToBus, disconnectBus, readRegisters, writeRegister, writeRegisters</span><br>
+<span style="color:#888;">内部: CommandQueue (FIFO, 逐条执行), Timeout + Retry, CRC 由 Qt 处理</span>
+</div>
+
+<div style="background:#e3f2fd; border-left:3px solid #1976d2; padding:6px 10px; margin:3px 0;">
+<strong>Layer 1: Physical</strong><br>
+电机驱动 x2 | 力传感器 x2 | 位移传感器 x2 (RS-485)
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 信号流 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">跨线程信号流（Queued Connections）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.8;">
+      <strong>UI → ExperimentRunner:</strong><br>
+      &nbsp;&nbsp;startClicked() → ExperimentRunner::start()<br>
+      &nbsp;&nbsp;stopClicked() → ExperimentRunner::stop()<br>
+      &nbsp;&nbsp;emergencyStopClicked() → ExperimentRunner::emergencyStop()<br>
+      <br>
+      <strong>ExperimentRunner → ModbusMotor (跨线程 QueuedConnection):</strong><br>
+      &nbsp;&nbsp;MotorCoordinator::syncMoveToPosition(target, speed) → ModbusMotor::moveToPosition()<br>
+      <br>
+      <strong>ModbusMotor → ModbusRtuAdapter (同线程 DirectConnection):</strong><br>
+      &nbsp;&nbsp;writeRegister(slaveId, addr, value) → QModbusRtuSerialClient::sendWriteRequest()<br>
+      <br>
+      <strong>ModbusRtuAdapter → ModbusMotor (同线程, 异步回调):</strong><br>
+      &nbsp;&nbsp;QModbusReply::finished() → parse → emit readCompleted(value)<br>
+      <br>
+      <strong>ModbusMotor → ExperimentRunner (跨线程 QueuedConnection):</strong><br>
+      &nbsp;&nbsp;targetReached() → ExperimentRunner::onMotorTargetReached()<br>
+      &nbsp;&nbsp;faultOccurred() → ExperimentRunner::onMotorFault()<br>
+      <br>
+      <strong>ExperimentRunner → DataRecorder (跨线程 QueuedConnection):</strong><br>
+      &nbsp;&nbsp;recordDataPoint(timestamp, forces[], displacements[], positions[]) → DataRecorder::write()
+    </div>
+  </div>
+</div>
+
+<h3>线程模型的权衡</h3>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>三线程（推荐）</h3>
+      <p>GUI + Modbus Worker + DataRecorder。Modbus 通信完全隔离在独立线程，串行化 Modbus 命令避免总线冲突。文件 I/O 独立线程。这是实时性和可靠性最佳平衡的方案。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>双线程</h3>
+      <p>GUI + Modbus Worker（DataRecorder 合并到 GUI 线程）。文件写入用 QBuffer 异步处理，代码更简单。适合数据速率不高（&lt;100Hz 采样）的场景。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>多 Modbus 线程</h3>
+      <p>每个串口独立线程 + GUI + DataRecorder。如果电机、力传感器、位移传感器分布在不同串口，各自拥有独立通信线程可并行读写，最大化吞吐。</p>
+    </div>
+  </div>
+</div>

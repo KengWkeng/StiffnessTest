@@ -1,0 +1,151 @@
+<h2>错误处理策略</h2>
+<p class="subtitle">分层检测 + 统一响应 + 用户通知 + 安全优先</p>
+
+<!-- 错误分类 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">错误分类 & 响应级别</div>
+  <div class="mockup-body">
+    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+      <tr style="background:#f5f5f5;">
+        <th style="padding:8px;">级别</th>
+        <th style="padding:8px;">错误类型</th>
+        <th style="padding:8px;">检测位置</th>
+        <th style="padding:8px;">响应动作</th>
+        <th style="padding:8px;">恢复方式</th>
+      </tr>
+      <tr>
+        <td style="padding:8px; background:#ffebee; text-align:center;"><strong>Fatal</strong></td>
+        <td style="padding:8px;">
+          力传感器过载<br>
+          用户触发急停
+        </td>
+        <td style="padding:8px;">Thread 2 轮询回调<br>Thread 1 UI 按钮</td>
+        <td style="padding:8px; background:#ffebee;">
+          <strong>急停 → 回零</strong><br>
+          记录事件到日志
+        </td>
+        <td style="padding:8px;">处理后进入 READY<br>用户确认后可继续</td>
+      </tr>
+      <tr style="background:#f5f5f5;">
+        <td style="padding:8px; background:#fff8e1; text-align:center;"><strong>Error</strong></td>
+        <td style="padding:8px;">
+          电机故障(PA_004 Bit3)<br>
+          通信超时(连续N次)<br>
+          串口断开
+        </td>
+        <td style="padding:8px;">Thread 2 轮询回调<br>QModbusClient::error</td>
+        <td style="padding:8px; background:#fff8e1;">
+          自动停止电机<br>
+          进入 ERROR 状态<br>
+          弹窗通知用户
+        </td>
+        <td style="padding:8px;">用户检查硬件后<br>重新连接</td>
+      </tr>
+      <tr>
+        <td style="padding:8px; background:#e8f5e9; text-align:center;"><strong>Warning</strong></td>
+        <td style="padding:8px;">
+          单次通信超时<br>
+          软限位触发<br>
+          配置文件解析警告
+        </td>
+        <td style="padding:8px;">Thread 2 单次超时<br>Thread 1 配置加载</td>
+        <td style="padding:8px; background:#e8f5e9;">
+          自动重试（Qt内置）<br>
+          状态栏提示<br>
+          使用默认值继续
+        </td>
+        <td style="padding:8px;">自动恢复<br>不需用户介入</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 检测链路 -->
+<div class="mockup" style="margin-bottom: 16px;">
+  <div class="mockup-header">错误检测链路（分层）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:11px; line-height:1.6;">
+
+<strong>Layer 2 (HAL) — 通信层检测:</strong><br>
+&nbsp;&nbsp;QModbusReply::errorOccurred → timeout / CRC / protocol 错误<br>
+&nbsp;&nbsp;连续超时计数器 → ≥N 次 → emit busFault()<br>
+&nbsp;&nbsp;串口断开 → QSerialPort::errorOccurred → emit disconnected()<br>
+<br>
+<strong>Layer 3 (Device) — 设备层检测:</strong><br>
+&nbsp;&nbsp;ModbusMotor: PA_004 Bit3 (故障) → emit motorFault(alarmCode)<br>
+&nbsp;&nbsp;ModbusLoadCell: |raw| > alarmLimit → emit overload(ch, rawValue)<br>
+&nbsp;&nbsp;MotorCoordinator: 两电机同时故障 → emit syncFault()<br>
+<br>
+<strong>Layer 4 (Experiment) — 编排层汇总:</strong><br>
+&nbsp;&nbsp;ExperimentRunner 连接所有 error/fault 信号<br>
+&nbsp;&nbsp;统一决策: 哪些错误需急停 / 哪些仅停止 / 哪些仅通知<br>
+<br>
+<strong>Layer 5 (UI) — 用户通知:</strong><br>
+&nbsp;&nbsp;状态栏 / QMessageBox / 日志面板
+
+    </div>
+  </div>
+</div>
+
+<!-- 关键错误处理流程 -->
+<div class="split" style="margin-top: 16px;">
+  <div class="mockup">
+    <div class="mockup-header">急停路径（Fatal）</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.7;">
+<strong>触发源:</strong> UI急停按钮 / 力传感器过载<br>
+<br>
+<strong>执行:</strong><br>
+1. T1 → T2: P0 enqueue 急停命令<br>
+2. T2: 清队列 → 写两电机 Bit6<br>
+3. T2: 确认停止 → 写两电机回零<br>
+4. T2: 确认到位 → emit emergencyComplete()<br>
+5. T1: 进入 READY 状态<br>
+6. T1: 弹窗通知 "急停已完成"<br>
+<br>
+<span style="color:#d32f2f;">全程无锁，信号链串联</span>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">电机故障路径（Error）</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.7;">
+<strong>触发源:</strong> PA_004 Bit3=1（轮询检测）<br>
+<br>
+<strong>执行:</strong><br>
+1. T2 ModbusMotor: 检测 Bit3<br>
+2. T2: 读 PA_005 获取报警码<br>
+3. T2: emit faultOccurred(alarmCode)<br>
+4. T1 ExperimentRunner: 收到信号<br>
+5. T1: 自动发送停止命令到两电机<br>
+6. T1: 进入 ERROR 状态<br>
+7. T1: 弹窗 "电机X故障，报警码: Y"<br>
+<br>
+<span style="color:#888;">不自动回零 — 故障后需人工检查</span>
+    </div>
+  </div>
+</div>
+
+<!-- 退出时序保护 -->
+<div class="mockup" style="margin-top: 16px;">
+  <div class="mockup-header">退出/析构时序保护</div>
+  <div class="mockup-body">
+    <div style="font-size:12px; line-height:1.8;">
+
+<strong>正常退出流程（MainWindow::closeEvent）：</strong><br>
+&nbsp;&nbsp;1. 停止所有实验（若运行中）<br>
+&nbsp;&nbsp;2. 停止 Modbus 轮询定时器<br>
+&nbsp;&nbsp;3. 断开 QModbusRtuSerialClient 连接<br>
+&nbsp;&nbsp;4. 退出 Thread 2 event loop → wait()<br>
+&nbsp;&nbsp;5. 退出 Thread 3 event loop → wait()<br>
+&nbsp;&nbsp;6. DataRecorder flush 剩余缓冲区 → 关闭文件<br>
+&nbsp;&nbsp;7. 关闭串口<br>
+<br>
+<strong>异常退出保护：</strong><br>
+&nbsp;&nbsp;ModbusRtuAdapter 析构: 先 abortAll() → close() → delete client<br>
+&nbsp;&nbsp;QModbusRtuSerialClient 在 Thread 2 中创建和销毁（moveToThread 保证）<br>
+&nbsp;&nbsp;DataRecorder 析构: 先 flush → close file → 再析构
+
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">错误处理策略和退出保护是否完整？</h3>

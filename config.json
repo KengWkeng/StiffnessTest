@@ -1,0 +1,69 @@
+{
+  "serialPort": {
+    "portName": "COM5",
+    "baudRate": 38400,
+    "dataBits": 8,
+    "stopBits": 1,
+    "parity": "None"
+  },
+  "modbus": {
+    "timeoutMs": 500,
+    "numberOfRetries": 3,
+    "pollingIntervalMs": 50
+  },
+  "motors": [
+    {
+      "name": "Motor_Left",
+      "slaveId": 1,
+      "defaultSpeed": 100,
+      "defaultDirection": 0,
+      "pulsesPerRev": 2500,
+      "travelPerRev_mm": 0.25,
+      "debugInputLimit_mm": 60.0,
+      "softLimitForward_mm": 50.0,
+      "softLimitReverse_mm": -50.0
+    },
+    {
+      "name": "Motor_Right",
+      "slaveId": 2,
+      "defaultSpeed": 100,
+      "defaultDirection": 0,
+      "pulsesPerRev": 2500,
+      "travelPerRev_mm": 0.25,
+      "debugInputLimit_mm": 60.0,
+      "softLimitForward_mm": 50.0,
+      "softLimitReverse_mm": -50.0
+    }
+  ],
+  "loadCell": {
+    "slaveId": 3,
+    "reverseCh1": false,
+    "reverseCh2": false,
+    "rawAlarmLimit": 1000000
+  },
+  "displacementSensors": [
+    {
+      "name": "Disp_1",
+      "slaveId": 4,
+      "reverseReading": false
+    },
+    {
+      "name": "Disp_2",
+      "slaveId": 5,
+      "reverseReading": false
+    }
+  ],
+  "experiment": {
+    "endPosition_mm": 5.0,
+    "stepInterval_mm": 1.0,
+    "rounds": 3,
+    "dwellTimeMs": 2000,
+    "sampleIntervalMs": 50,
+    "homingBeforeStart": true
+  },
+  "dataRecording": {
+    "format": "csv",
+    "outputDir": "./experiment_data",
+    "autoNameByTimestamp": true
+  }
+}

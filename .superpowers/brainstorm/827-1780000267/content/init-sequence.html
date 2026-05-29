@@ -1,0 +1,101 @@
+<h2>电机初始化 & "设置零点"流程</h2>
+<p class="subtitle">回零方式=35（当前位置为原点），软限位必须在回零完成后才能写入</p>
+
+<!-- 初始化顺序 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">电机上电初始化顺序（不可颠倒）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:13px; line-height:2.0;">
+
+<div style="display:flex; align-items:center; gap:10px; margin:4px 0;">
+  <span style="background:#1976d2; color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; min-width:24px;">1</span>
+  <span><strong>设置默认方向</strong> — 写 PA_022 = defaultDirection（0 或 1）</span>
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin:4px 0;">
+  <span style="background:#1976d2; color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; min-width:24px;">2</span>
+  <span><strong>设置限位停车模式</strong> — 写 PA_024 = 1（强制急停）</span>
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin:4px 0;">
+  <span style="background:#1976d2; color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; min-width:24px;">3</span>
+  <span><strong>等待用户手动调试</strong> — 用户通过界面输入目标位置，电机以位置模式运行到期望的"零点"位置</span>
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin:4px 0;">
+  <span style="background:#e65100; color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; min-width:24px;">★</span>
+  <span><strong>用户点击"设置零点"按钮</strong> → 触发以下自动序列 ⬇</span>
+</div>
+
+<div style="margin-left:34px; padding-left:16px; border-left:3px solid #e65100;">
+  <div style="margin:4px 0;"><strong>4a.</strong> 写 PA_040 = 35（回零方式：当前位置为原点）</div>
+  <div style="margin:4px 0;"><strong>4b.</strong> 写 PA_04E = 0x10（Bit4 上升沿触发回零启动）</div>
+  <div style="margin:4px 0;"><strong>4c.</strong> 轮询 PA_004 Bit1，等待回零完成 = 1</div>
+  <div style="margin:4px 0;"><strong>4d.</strong> 写 PA_046/047 = softLimitForward（正向软限位 H/L）</div>
+  <div style="margin:4px 0;"><strong>4e.</strong> 写 PA_048/049 = softLimitReverse（负向软限位 H/L）</div>
+  <div style="margin:4px 0;"><strong>4f.</strong> 写 PA_025 = 1（使能软限位）</div>
+  <div style="margin:4px 0; color:#e65100;"><strong>✓ 零点设置完成，电机就绪</strong></div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 约束说明 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">硬件约束 & 设计决策</div>
+  <div class="mockup-body" style="font-size:13px; line-height:1.8;">
+    <table style="width:100%; border-collapse:collapse;">
+      <tr style="background:#f5f5f5;">
+        <td style="padding:6px 10px; width:30%;"><strong>约束</strong></td>
+        <td style="padding:6px 10px;"><strong>处理方式</strong></td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px;">软限位只在回零完成后生效</td>
+        <td style="padding:6px 10px;">步骤 4c 等待回零完成后，才执行 4d-4f 写入软限位</td>
+      </tr>
+      <tr style="background:#f5f5f5;">
+        <td style="padding:6px 10px;">无外部硬件限位/原点开关</td>
+        <td style="padding:6px 10px;">回零方式固定=35（原地归零），不配置 DI0</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px;">细分值由外部调试保存</td>
+        <td style="padding:6px 10px;">软件不写 PA_011 及细分相关寄存器</td>
+      </tr>
+      <tr style="background:#f5f5f5;">
+        <td style="padding:6px 10px;">加速度由外部调试保存</td>
+        <td style="padding:6px 10px;">软件不写加速度寄存器</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px;">调试时使用位置模式，不用 JOG</td>
+        <td style="padding:6px 10px;">不暴露 JOG 功能，统一用定位模式（Bit0+Bit1 控制字）</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 更新后的 JSON 配置 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">更新后的 JSON 配置（电机 + 实验参数）</div>
+  <div class="mockup-body">
+<pre style="font-size:11px; line-height:1.5; margin:0;">
+{
+  "motors": [
+    {
+      "name": "Motor_Left",
+      "slaveId": 1,
+      "defaultSpeed": 100,
+      "defaultDirection": 0,
+      "softLimitForward": 500000,
+      "softLimitReverse": -500000
+    },
+    { "name": "Motor_Right", "slaveId": 2, ... }
+  ],
+  <span style="color:#888;">// 以下固化在代码中，不出现在 JSON：
+  //   回零方式 = 35, 限位停车 = 1, 控制字/状态字位定义, 寄存器地址映射</span>
+}
+</pre>
+  </div>
+</div>
+
+<h3>初始化顺序和"设置零点"流程是否合理？</h3>

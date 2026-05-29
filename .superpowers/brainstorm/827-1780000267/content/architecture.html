@@ -1,0 +1,57 @@
+<h2>刚度测试控制系统 — 架构分层提案</h2>
+<p class="subtitle">基于 HAL 的五层架构，关注点分离，硬件与业务逻辑解耦</p>
+
+<div class="mockup" style="margin-bottom: 24px;">
+  <div class="mockup-header">系统分层架构图</div>
+  <div class="mockup-body">
+    <div style="padding: 8px; font-family: monospace; font-size: 13px; line-height: 1.6;">
+      <div style="background:#e3f2fd; border:1px solid #90caf9; border-radius:6px; padding:10px 14px; margin:4px 0;">
+        <strong>┌─ Layer 5: UI / Application ─────────────────────────────┐</strong><br>
+        │  MainWindow, 实验配置面板, 实时监控仪表盘, 数据图表, 日志视图  │
+      </div>
+      <div style="background:#e8f5e9; border:1px solid #a5d6a7; border-radius:6px; padding:10px 14px; margin:4px 0;">
+        <strong>┌─ Layer 4: Experiment / Orchestration ───────────────────┐</strong><br>
+        │  ExperimentRunner (状态机), TestSequence, DataRecorder    │
+      </div>
+      <div style="background:#fff3e0; border:1px solid #ffcc80; border-radius:6px; padding:10px 14px; margin:4px 0;">
+        <strong>┌─ Layer 3: Device Abstraction ───────────────────────────┐</strong><br>
+        │  IMotor, ILoadCell, IDisplacementSensor                  │<br>
+        │  MotorController (同步/协同), SensorReader (轮询)         │
+      </div>
+      <div style="background:#fce4ec; border:1px solid #f48fb1; border-radius:6px; padding:10px 14px; margin:4px 0;">
+        <strong>┌─ Layer 2: HAL / Transport ──────────────────────────────┐</strong><br>
+        │  IModbusInterface, ModbusRtuAdapter, 串口管理             │
+      </div>
+      <div style="background:#f3e5f5; border:1px solid #ce93d8; border-radius:6px; padding:10px 14px; margin:4px 0;">
+        <strong>┌─ Layer 1: Hardware / Physical ──────────────────────────┐</strong><br>
+        │  电机驱动 x2, 力传感器 x2, 位移传感器 x2 (Modbus RTU)        │
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>关键设计决策</h3>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>精简五层</h3>
+      <p>HAL 作为一个薄的接口层（纯虚接口 + Modbus 适配器），设备抽象层按设备类型建模（Motor / Sensor），上层不感知 Modbus 细节。推荐作为起点。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>四层（合并 Device + Experiment）</h3>
+      <p>将设备控制与实验编排放在同一层，减少一层间接调用。适用于实验流程相对固定的场景，但后期扩展实验类型时修改面较大。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>六层（HAL 拆分为 Transport + Protocol）</h3>
+      <p>将串口/连接管理与 Modbus 协议编解码分离。为未来 EtherCAT/CANopen 扩展提供更细粒度的替换点，但当前阶段增加复杂度。</p>
+    </div>
+  </div>
+</div>

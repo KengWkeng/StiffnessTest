@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>1200</width><height>800</height></rect>
+  </property>
+  <property name="windowTitle"><string>刚度测试控制系统</string></property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="centralLayout">
+    <property name="spacing"><number>4</number></property>
+    <property name="leftMargin"><number>4</number></property>
+    <property name="topMargin"><number>4</number></property>
+    <property name="rightMargin"><number>4</number></property>
+    <property name="bottomMargin"><number>4</number></property>
+
+    <!-- ===== TOP BAR ===== -->
+    <item>
+     <layout class="QHBoxLayout" name="topBarLayout">
+      <item>
+       <widget class="QPushButton" name="emergencyButton">
+        <property name="minimumSize"><size><width>130</width><height>52</height></size></property>
+        <property name="maximumSize"><size><width>200</width><height>60</height></size></property>
+        <property name="font"><font><family>Microsoft YaHei</family><pointsize>12</pointsize><weight>75</weight><bold>true</bold></font></property>
+        <property name="styleSheet"><string notr="true">QPushButton{background-color:#dc3545;color:white;border:2px solid #a71d2a;border-radius:6px;padding:8px 16px;font-weight:bold;font-size:14px}QPushButton:hover{background-color:#c82333}QPushButton:pressed{background-color:#bd2130}</string></property>
+        <property name="text"><string>急停+回零</string></property>
+        <property name="sizePolicy"><sizepolicy hsizetype="Fixed" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="loadConfigButton"><property name="text"><string>加载配置</string></property><property name="sizePolicy"><sizepolicy hsizetype="Fixed" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property></widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="connectButton"><property name="text"><string>连接设备</string></property><property name="sizePolicy"><sizepolicy hsizetype="Fixed" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property></widget>
+      </item>
+      <item><spacer name="topBarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+      <item><widget class="QLabel" name="serialStatusLabel"><property name="minimumSize"><size><width>80</width><height>0</height></size></property><property name="font"><font><family>Consolas</family><pointsize>10</pointsize><bold>true</bold></font></property><property name="styleSheet"><string notr="true">color:#888;</string></property><property name="text"><string>COM3</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set></property></widget></item>
+      <item><widget class="QLabel" name="connectionStatusLabel"><property name="minimumSize"><size><width>70</width><height>0</height></size></property><property name="font"><font><family>Microsoft YaHei</family><pointsize>9</pointsize><bold>true</bold></font></property><property name="styleSheet"><string notr="true">color:#dc3545;padding:2px 6px;border:1px solid #dc3545;border-radius:3px</string></property><property name="text"><string>未连接</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+     </layout>
+    </item>
+
+    <!-- ===== MIDDLE SPLITTER ===== -->
+    <item>
+     <widget class="QSplitter" name="middleSplitter">
+      <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      <property name="handleWidth"><number>4</number></property>
+      <property name="childrenCollapsible"><bool>false</bool></property>
+      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>3</verstretch></sizepolicy></property>
+      <!-- LEFT: Monitor -->
+      <widget class="QScrollArea" name="monitorScrollArea">
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>55</horstretch><verstretch>0</verstretch></sizepolicy></property>
+       <property name="minimumSize"><size><width>400</width><height>0</height></size></property>
+       <property name="widgetResizable"><bool>true</bool></property>
+       <widget class="QWidget" name="monitorScrollWidget">
+        <layout class="QVBoxLayout" name="monitorLayout">
+         <item>
+          <widget class="QGroupBox" name="motor1Group"><property name="title"><string>电机 1 (Left)</string></property>
+           <layout class="QGridLayout" name="m1Grid">
+            <item row="0" column="0"><widget class="QLabel" name="motor1StatusLabel"><property name="text"><string>停止</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
+            <item row="0" column="1"><widget class="QLabel" name="motor1PosLabel"><property name="text"><string>位置: 0.0000 mm</string></property></widget></item>
+            <item row="0" column="2"><widget class="QLabel" name="motor1SpeedLabel"><property name="text"><string>速度: 0 r/min</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="motor2Group"><property name="title"><string>电机 2 (Right)</string></property>
+           <layout class="QGridLayout" name="m2Grid">
+            <item row="0" column="0"><widget class="QLabel" name="motor2StatusLabel"><property name="text"><string>停止</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
+            <item row="0" column="1"><widget class="QLabel" name="motor2PosLabel"><property name="text"><string>位置: 0.0000 mm</string></property></widget></item>
+            <item row="0" column="2"><widget class="QLabel" name="motor2SpeedLabel"><property name="text"><string>速度: 0 r/min</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="loadCellGroup"><property name="title"><string>力传感器</string></property>
+           <layout class="QGridLayout" name="lcGrid">
+            <item row="0" column="0"><widget class="QLabel" name="lcDisp1Label"><property name="text"><string>力1: --</string></property><property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property></widget></item>
+            <item row="0" column="1"><widget class="QLabel" name="lcRaw1Label"><property name="text"><string>原始: --</string></property><property name="styleSheet"><string notr="true">color:#888;</string></property></widget></item>
+            <item row="1" column="0"><widget class="QLabel" name="lcDisp2Label"><property name="text"><string>力2: --</string></property><property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property></widget></item>
+            <item row="1" column="1"><widget class="QLabel" name="lcRaw2Label"><property name="text"><string>原始: --</string></property><property name="styleSheet"><string notr="true">color:#888;</string></property></widget></item>
+            <item row="2" column="0" colspan="2"><widget class="QLabel" name="lcAlarmLabel"><property name="text"><string>报警限: --</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="dispGroup"><property name="title"><string>位移传感器</string></property>
+           <layout class="QHBoxLayout" name="dispHBox">
+            <item><widget class="QLabel" name="disp1ValueLabel"><property name="text"><string>位移1: --</string></property><property name="font"><font><pointsize>12</pointsize><bold>true</bold></font></property></widget></item>
+            <item><widget class="QLabel" name="disp2ValueLabel"><property name="text"><string>位移2: --</string></property><property name="font"><font><pointsize>12</pointsize><bold>true</bold></font></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="sysStatusGroup"><property name="title"><string>系统状态</string></property>
+           <layout class="QHBoxLayout" name="sysStatusLayout">
+            <item><widget class="QLabel" name="zeroStatusLabel"><property name="text"><string>零点: 未设置</string></property></widget></item>
+            <item><widget class="QLabel" name="recordStatusLabel"><property name="text"><string>记录: --</string></property></widget></item>
+            <item><widget class="QLabel" name="dataPointCountLabel"><property name="text"><string>数据点: 0</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item><spacer name="monitorSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+        </layout>
+       </widget>
+      </widget>
+      <!-- RIGHT: Charts -->
+      <widget class="QWidget" name="chartAreaWidget">
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>20</horstretch><verstretch>0</verstretch></sizepolicy></property>
+       <layout class="QVBoxLayout" name="chartAreaLayout">
+        <item><widget class="QLabel" name="chart1TitleLabel"><property name="text"><string>F1-D1 力-位移</string></property></widget></item>
+        <item><widget class="QChartView" name="chart1View"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
+        <item><widget class="QLabel" name="chart2TitleLabel"><property name="text"><string>F2-D2 力-位移</string></property></widget></item>
+        <item><widget class="QChartView" name="chart2View"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+
+    <!-- ===== EXPERIMENT BAR ===== -->
+    <item>
+     <layout class="QHBoxLayout" name="experimentBarLayout">
+      <item><widget class="QLabel" name="experimentNameTitleLabel"><property name="text"><string>实验名称:</string></property></widget></item>
+      <item><widget class="QLineEdit" name="experimentNameEdit"><property name="placeholderText"><string>输入实验名称</string></property><property name="clearButtonEnabled"><bool>true</bool></property></widget></item>
+      <item><widget class="QPushButton" name="newExperimentBtn"><property name="text"><string>新建实验</string></property></widget></item>
+     </layout>
+    </item>
+
+    <!-- ===== TAB WIDGET at BOTTOM ===== -->
+    <item>
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property>
+      <property name="minimumSize"><size><width>0</width><height>180</height></size></property>
+      <property name="currentIndex"><number>0</number></property>
+
+      <!-- PAGE 0: PREP -->
+      <widget class="QWidget" name="tabPrep">
+       <attribute name="title"><string>准备</string></attribute>
+       <layout class="QVBoxLayout" name="prepLayout">
+        <item>
+         <layout class="QHBoxLayout" name="prepMotorRow">
+          <item>
+           <widget class="QGroupBox" name="prepM1Group"><property name="title"><string>电机1 (Left)</string></property>
+            <layout class="QHBoxLayout" name="prepM1Layout">
+             <item><widget class="QLabel" name="prepM1TargetLabel"><property name="text"><string>目标(mm):</string></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="m1TargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+             <item><widget class="QLabel" name="prepM1SpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
+             <item><widget class="QSpinBox" name="m1SpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
+             <item><widget class="QPushButton" name="moveM1Btn"><property name="text"><string>移动 M1</string></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="prepM2Group"><property name="title"><string>电机2 (Right)</string></property>
+            <layout class="QHBoxLayout" name="prepM2Layout">
+             <item><widget class="QLabel" name="prepM2TargetLabel"><property name="text"><string>目标(mm):</string></property></widget></item>
+             <item><widget class="QDoubleSpinBox" name="m2TargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+             <item><widget class="QLabel" name="prepM2SpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
+             <item><widget class="QSpinBox" name="m2SpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
+             <item><widget class="QPushButton" name="moveM2Btn"><property name="text"><string>移动 M2</string></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="prepZeroRow">
+          <item><widget class="QPushButton" name="setZeroButton"><property name="text"><string>设置零点</string></property><property name="minimumSize"><size><width>100</width><height>32</height></size></property></widget></item>
+          <item><widget class="QPushButton" name="loadCellZeroBtn"><property name="text"><string>力传感器置零</string></property><property name="minimumSize"><size><width>100</width><height>32</height></size></property></widget></item>
+          <item><widget class="QPushButton" name="dispZeroBtn"><property name="text"><string>位移传感器清零</string></property><property name="minimumSize"><size><width>100</width><height>32</height></size></property></widget></item>
+          <item><spacer name="prepZeroSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- PAGE 1: MANUAL_TEST -->
+      <widget class="QWidget" name="tabManual">
+       <attribute name="title"><string>手动测试</string></attribute>
+       <layout class="QVBoxLayout" name="manualLayout">
+        <item>
+         <layout class="QHBoxLayout" name="manualSyncRow">
+          <item><widget class="QLabel" name="manualTargetLabel"><property name="text"><string>目标位置(mm):</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="syncTargetSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>-9999.0000</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>0.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+          <item><widget class="QLabel" name="manualSpeedLabel"><property name="text"><string>速度:</string></property></widget></item>
+          <item><widget class="QSpinBox" name="syncSpeedSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>3000</number></property><property name="value"><number>100</number></property><property name="suffix"><string> r/min</string></property></widget></item>
+          <item><widget class="QPushButton" name="syncMoveBtn"><property name="text"><string>同步移动</string></property></widget></item>
+          <item><widget class="QPushButton" name="captureBtn"><property name="text"><string>采集数据</string></property><property name="styleSheet"><string notr="true">color:white;background-color:#1565c0;font-weight:bold</string></property></widget></item>
+          <item><widget class="QPushButton" name="returnToZeroBtn"><property name="text"><string>返回零点</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="extraInfoTable">
+          <property name="rowCount"><number>5</number></property>
+          <property name="columnCount"><number>3</number></property>
+          <property name="horizontalHeaderLabels"><stringlist><string>记录量名称</string><string>单位</string><string>数据</string></stringlist></property>
+            </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- PAGE 2: AUTO_TEST -->
+      <widget class="QWidget" name="tabAuto">
+       <attribute name="title"><string>自动测试</string></attribute>
+       <layout class="QVBoxLayout" name="autoLayout">
+        <item>
+         <layout class="QHBoxLayout" name="autoParamRow">
+          <item><widget class="QLabel" name="autoEndPosLabel"><property name="text"><string>终点(mm):</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="autoEndPosSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>0.0001</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>5.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+          <item><widget class="QLabel" name="autoStepLabel"><property name="text"><string>分度(mm):</string></property></widget></item>
+          <item><widget class="QDoubleSpinBox" name="autoStepSpinBox"><property name="decimals"><number>4</number></property><property name="minimum"><double>0.0001</double></property><property name="maximum"><double>9999.0000</double></property><property name="value"><double>1.0000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+          <item><widget class="QLabel" name="autoRoundsLabel"><property name="text"><string>轮数:</string></property></widget></item>
+          <item><widget class="QSpinBox" name="autoRoundsSpinBox"><property name="minimum"><number>1</number></property><property name="maximum"><number>999</number></property><property name="value"><number>3</number></property></widget></item>
+          <item><widget class="QLabel" name="autoDwellLabel"><property name="text"><string>停留(ms):</string></property></widget></item>
+          <item><widget class="QSpinBox" name="autoDwellSpinBox"><property name="minimum"><number>100</number></property><property name="maximum"><number>60000</number></property><property name="value"><number>2000</number></property><property name="suffix"><string> ms</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="autoBtnRow">
+          <item><widget class="QPushButton" name="startAutoBtn"><property name="text"><string>开始实验</string></property><property name="styleSheet"><string notr="true">color:white;background-color:#2e7d32;font-weight:bold</string></property></widget></item>
+          <item><widget class="QPushButton" name="stopAutoBtn"><property name="text"><string>停止</string></property></widget></item>
+          <item><spacer name="autoBtnSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+          <item><widget class="QLabel" name="autoProgressLabel"><property name="text"><string>进度: 未开始</string></property><property name="font"><font><bold>true</bold></font></property></widget></item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+
+   </layout>
+  </widget>
+
+  <!-- ===== STATUS BAR ===== -->
+  <widget class="QStatusBar" name="statusbar">
+   <widget class="QLabel" name="modeLabel"><property name="text"><string>模式: --</string></property></widget>
+   <widget class="QLabel" name="fileLabel"><property name="text"><string>文件: --</string></property></widget>
+   <widget class="QLabel" name="messageLabel"><property name="text"><string></string></property></widget>
+  </widget>
+
+ </widget>
+
+ <!-- CUSTOM WIDGETS -->
+ <customwidgets>
+  <customwidget>
+   <class>QChartView</class>
+   <extends>QGraphicsView</extends>
+   <header>QtCharts/QChartView</header>
+   <container>0</container>
+  </customwidget>
+ </customwidgets>
+
+ <resources/>
+ <connections/>
+</ui>

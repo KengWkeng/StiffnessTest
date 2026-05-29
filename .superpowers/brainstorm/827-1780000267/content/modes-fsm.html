@@ -1,0 +1,135 @@
+<h2>三模式设计 & 状态机 v2</h2>
+<p class="subtitle">调试模式（电机独立运动）→ 手动测试 / 自动测试（电机同步运动）</p>
+
+<!-- 状态机 -->
+<div class="mockup" style="margin-bottom: 20px;">
+  <div class="mockup-header">完整状态机流转</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.6;">
+
+<div style="text-align:center;">
+
+  <div style="display:inline-block; background:#e3f2fd; border:2px solid #1976d2; border-radius:8px; padding:10px 18px; margin:4px;">
+    <strong>IDLE</strong><br><span style="font-size:10px;">未连接</span>
+  </div>
+  <span style="font-size:18px;">→</span>
+  <div style="display:inline-block; background:#e8f5e9; border:2px solid #388e3c; border-radius:8px; padding:10px 18px; margin:4px;">
+    <strong>INIT</strong><br><span style="font-size:10px;">初始化硬件</span>
+  </div>
+  <span style="font-size:18px;">→</span>
+
+  <!-- DEBUG 重点 -->
+  <div style="display:inline-block; background:#fff3e0; border:3px solid #f57c00; border-radius:8px; padding:12px 20px; margin:4px;">
+    <strong style="font-size:14px;">DEBUG</strong><br>
+    <span style="font-size:10px;">电机1/2 <strong>独立运动</strong></span><br>
+    <span style="font-size:10px;">└ 设零点 → READY</span>
+  </div>
+
+  <span style="font-size:18px;">→</span>
+
+  <div style="display:inline-block; background:#fce4ec; border:2px solid #c62828; border-radius:8px; padding:10px 18px; margin:4px;">
+    <strong>READY</strong><br><span style="font-size:10px;">零点已设</span>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin:12px 0;">
+  <span style="font-size:15px;">从 READY 可选择进入 ↓</span>
+</div>
+
+<div style="display:flex; gap:16px; justify-content:center;">
+
+  <div style="flex:1; max-width:280px; background:#e8f5e9; border:3px solid #2e7d32; border-radius:10px; padding:14px;">
+    <strong style="font-size:14px;">MANUAL_TEST</strong>
+    <div style="font-size:11px; margin-top:6px; line-height:1.6;">
+      用户输入目标位置<br>
+      → 双电机<strong>同步</strong>运动<br>
+      → 到达后采集数据<br>
+      → 可返回零点 / 继续测试<br>
+      → 可返回 READY
+    </div>
+  </div>
+
+  <div style="flex:1; max-width:280px; background:#e3f2fd; border:3px solid #1565c0; border-radius:10px; padding:14px;">
+    <strong style="font-size:14px;">AUTO_TEST</strong>
+    <div style="font-size:11px; margin-top:6px; line-height:1.6;">
+      自动执行完整序列<br>
+      零点→加载(分步)→卸载→...<br>
+      N 轮循环<br>
+      起始/末尾均回零点<br>
+      → 完成后回 READY
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin-top:12px;">
+  <div style="display:inline-block; background:#ffebee; border:2px solid #d32f2f; border-radius:8px; padding:10px 18px; margin:4px;">
+    <strong>ERROR</strong><br><span style="font-size:10px;">任意状态触发故障/急停</span>
+  </div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 关键守卫 & 逻辑 -->
+<div class="split" style="margin-top: 16px;">
+  <div class="mockup">
+    <div class="mockup-header">模式切换守卫（硬约束）</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.9;">
+      <strong>DEBUG → READY:</strong><br>
+      &nbsp;&nbsp;✓ 条件：设置零点完成 &amp; 软限位已写入<br>
+      &nbsp;&nbsp;✗ 未设零点 → 禁用"开始实验"按钮<br>
+      <br>
+      <strong>READY → MANUAL_TEST / AUTO_TEST:</strong><br>
+      &nbsp;&nbsp;✓ 自动确保电机在零点<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;（若不在零点，先自动移动至零点）<br>
+      <br>
+      <strong>READY → DEBUG（返回调试）:</strong><br>
+      &nbsp;&nbsp;✓ 允许，零点失效，需重新设置<br>
+      <br>
+      <strong>任意测试模式 → ERROR:</strong><br>
+      &nbsp;&nbsp;✓ 故障、急停、通信超时 → 立即停电机<br>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">电机运动模式对比</div>
+    <div class="mockup-body" style="font-size:12px; line-height:1.9;">
+      <strong>DEBUG 模式：</strong><br>
+      &nbsp;&nbsp;电机1 → 独立控制，独立目标位置<br>
+      &nbsp;&nbsp;电机2 → 独立控制，独立目标位置<br>
+      &nbsp;&nbsp;<span style="color:#888;">用途：分别调整两个电机到期望零点</span><br>
+      <br>
+      <strong>MANUAL_TEST / AUTO_TEST：</strong><br>
+      &nbsp;&nbsp;电机1 + 电机2 → <strong>同步下发相同目标</strong><br>
+      &nbsp;&nbsp;两边位置始终一致<br>
+      &nbsp;&nbsp;<span style="color:#888;">前提：方向/零点已在调试阶段校准好</span><br>
+      <br>
+      <strong>方向约定：</strong><br>
+      &nbsp;&nbsp;用户自行调整电机参数，保证<br>
+      &nbsp;&nbsp;正向 = 朝内抱夹，软件不做方向修正
+    </div>
+  </div>
+</div>
+
+<!-- 自动测试序列 -->
+<div class="mockup" style="margin-top: 16px;">
+  <div class="mockup-header">AUTO_TEST 序列示例（endPosition=5000, stepInterval=1000, rounds=2）</div>
+  <div class="mockup-body">
+    <div style="font-family:monospace; font-size:12px; line-height:1.7;">
+<strong>开始前：</strong>确保电机在零点（不在则自动移动）<br>
+<br>
+<strong>Round 1:</strong><br>
+&nbsp;&nbsp;加载: 0→1000→2000→3000→4000→5000 &nbsp;<span style="color:#888;">(每步停留采样)</span><br>
+&nbsp;&nbsp;卸载: 5000→4000→3000→2000→1000→0 &nbsp;<span style="color:#888;">(每步停留采样)</span><br>
+<strong>Round 2:</strong><br>
+&nbsp;&nbsp;加载: 0→1000→2000→3000→4000→5000 &nbsp;<span style="color:#888;">(每步停留采样)</span><br>
+&nbsp;&nbsp;卸载: 5000→4000→3000→2000→1000→0 &nbsp;<span style="color:#888;">(每步停留采样)</span><br>
+<br>
+<strong>结束后：</strong>最终回到零点
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">三模式设计和切换逻辑是否合理？</h3>
