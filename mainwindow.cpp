@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "experiment/ConfigManager.h"
+#include "experiment/DataRecorder.h"
 #include "hal/ModbusRtuAdapter.h"
 #include "devices/IMotor.h"
 #include <QMessageBox>
@@ -108,6 +109,11 @@ void MainWindow::setupUiConnections()
                                       m_config->motorConfigs().first().defaultSpeed);
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
+        // 首次采集：锁死名称和单位列，表头由 DataRecorder 写入 CSV
+        if (!m_extraTableLocked && m_runner->recorder()->isRecording()) {
+            lockExtraInfoTable();
+            m_extraTableLocked = true;
+        }
         QVector<QPair<QString, QString>> extras;
         for (int row = 0; row < ui->extraInfoTable->rowCount(); ++row) {
             QString name = ui->extraInfoTable->item(row, 0) ?
@@ -118,8 +124,6 @@ void MainWindow::setupUiConnections()
                 extras.append({name, value});
         }
         m_runner->manualCapture(extras);
-        // 更新图表
-        // (图表更新在 loadCellUpdated 和 displacementUpdated 信号中处理)
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
         double speed = m_config->motorConfigs().first().defaultSpeed;
@@ -136,6 +140,10 @@ void MainWindow::setupUiConnections()
         m_runner->newExperiment(desc);
         clearCharts();
         ui->dataPointCountLabel->setText("数据点: 0");
+        if (m_extraTableLocked) {
+            unlockExtraInfoTable();
+            m_extraTableLocked = false;
+        }
     });
 
     // --- AUTO 模式 ---
@@ -295,6 +303,31 @@ void MainWindow::clearCharts()
 {
     m_f1d1Series->clear();
     m_f2d2Series->clear();
+}
+
+void MainWindow::lockExtraInfoTable()
+{
+    for (int row = 0; row < ui->extraInfoTable->rowCount(); ++row) {
+        for (int col = 0; col <= 1; ++col) {
+            QTableWidgetItem *item = ui->extraInfoTable->item(row, col);
+            if (!item) {
+                item = new QTableWidgetItem("");
+                ui->extraInfoTable->setItem(row, col, item);
+            }
+            item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+        }
+    }
+}
+
+void MainWindow::unlockExtraInfoTable()
+{
+    for (int row = 0; row < ui->extraInfoTable->rowCount(); ++row) {
+        for (int col = 0; col <= 1; ++col) {
+            QTableWidgetItem *item = ui->extraInfoTable->item(row, col);
+            if (item)
+                item->setFlags(item->flags() | Qt::ItemIsEditable);
+        }
+    }
 }
 
 // ==================== 手动加载配置 / 连接设备 ====================

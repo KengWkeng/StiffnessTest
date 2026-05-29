@@ -44,6 +44,8 @@ private:
     void updateInputLimits();
     void updateAutoTestLabels();
     void clearCharts();
+    void lockExtraInfoTable();
+    void unlockExtraInfoTable();
 
     Ui::MainWindow *ui;
     ConfigManager *m_config;
@@ -57,6 +59,7 @@ private:
     QChart *m_chart2 = nullptr;
 
     bool m_connected = false;
+    bool m_extraTableLocked = false;
 };
 
 #endif // MAINWINDOW_H

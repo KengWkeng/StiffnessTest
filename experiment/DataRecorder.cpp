@@ -37,9 +37,9 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_stream << "# 日期: " << QDateTime::currentDateTime().toString("yyyy-MM-dd") << "\n";
     m_stream << "# 说明: " << description << "\n";
 
-    // 初始化固定列
+    // 初始化固定列（表头在首次采集时写入）
     m_headerColumns = {"时间", "力1", "位移1", "力2", "位移2"};
-    writeHeader();
+    m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
     return true;
@@ -52,34 +52,24 @@ void DataRecorder::closeFile()
         m_file.close();
     }
     m_headerColumns.clear();
+    m_headerLocked = false;
 }
 
 void DataRecorder::recordSnapshot(const DataPoint &point)
 {
     if (!m_file.isOpen()) return;
 
-    // 动态扩展表头（手动模式附加字段）
-    bool headerChanged = false;
-    for (const auto &ef : point.extraFields) {
-        if (ef.first.isEmpty()) continue;
-        if (!m_headerColumns.contains(ef.first)) {
-            m_headerColumns.append(ef.first);
-            headerChanged = true;
+    // 首次采集：锁死表头（固定列 + 附加字段名），写入 CSV 表头行
+    if (!m_headerLocked) {
+        for (const auto &ef : point.extraFields) {
+            if (!ef.first.isEmpty() && !m_headerColumns.contains(ef.first))
+                m_headerColumns.append(ef.first);
         }
-    }
-
-    // 如果表头有变化，重写整个文件头
-    if (headerChanged) {
-        m_file.seek(0);
-        m_file.resize(0);
-        // 重写注释
-        m_stream << "# 刚度测试数据\n";
-        m_stream << "# 日期: " << QDateTime::currentDateTime().toString("yyyy-MM-dd") << "\n";
-        m_stream << "# 说明: " << "\n";
         writeHeader();
+        m_headerLocked = true;
     }
 
-    // 构建数据行
+    // 构建数据行（按锁死的列顺序）
     QStringList row;
     for (const auto &col : m_headerColumns) {
         if (col == "时间") {

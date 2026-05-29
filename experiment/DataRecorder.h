@@ -37,12 +37,12 @@ signals:
     void errorOccurred(const QString &msg);
 
 private:
-    void ensureHeader(const DataPoint &point);
     void writeHeader();
 
     QFile m_file;
     QTextStream m_stream;
-    QStringList m_headerColumns;  // 已建立的表头列名
+    QStringList m_headerColumns;  // 已建立的表头列名（首次采集后锁死）
+    bool m_headerLocked = false;
     QString m_currentFilePath;
 };
 
