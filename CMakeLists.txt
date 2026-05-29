@@ -31,6 +31,14 @@ qt_add_executable(StiffnessTest
     experiment/DataRecorder.h
     experiment/ConfigManager.cpp
     experiment/ConfigManager.h
+    app.rc
+)
+
+qt_add_resources(StiffnessTest "resources"
+    PREFIX "/new/prefix1"
+    FILES
+        logo.png
+        logo.ico
 )
 
 target_link_libraries(StiffnessTest

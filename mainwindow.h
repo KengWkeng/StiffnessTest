@@ -28,6 +28,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    bool eventFilter(QObject *obj, QEvent *event) override;
 
 private slots:
     // 状态更新
@@ -103,6 +104,12 @@ private:
 
     // 电机故障追踪（bit3，任一电机故障 → 系统报警灯亮）
     bool m_motorFault[2] = {false, false};
+
+    // logo 图片自适应
+    QLabel *m_logoLabel = nullptr;
+    QPixmap m_logoOrigPix;
+    double m_logoAspect = 1.0;
+    bool m_logoResizeGuard = false;
 
     // 离线设备追踪 + 弹出窗口去抖
     QSet<QString> m_offlineDeviceNames;

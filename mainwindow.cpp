@@ -20,6 +20,7 @@
 #include <QSettings>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QPixmap>
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
 // （上面的 #include <QLabel> 已提供完整定义）
@@ -31,6 +32,35 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 {
     ui->setupUi(this);
     setWindowTitle("刚度测试控制系统");
+
+    // 将 logo 放在 topAreaLayout 左侧，高度自动匹配，宽度按比例自适应
+    if (auto *topAreaLayout = ui->centralwidget->findChild<QVBoxLayout*>("topAreaLayout")) {
+        if (auto *centralLayout = qobject_cast<QVBoxLayout*>(ui->centralwidget->layout())) {
+            if (centralLayout->count() > 0 && centralLayout->itemAt(0)->layout() == topAreaLayout) {
+                centralLayout->takeAt(0);
+
+                m_logoOrigPix = QPixmap(":/new/prefix1/logo.png");
+                m_logoAspect = (double)m_logoOrigPix.width() / m_logoOrigPix.height();
+
+                m_logoLabel = new QLabel();
+                m_logoLabel->setPixmap(m_logoOrigPix);
+                m_logoLabel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Ignored);
+                m_logoLabel->setMinimumHeight(1);
+                m_logoLabel->setStyleSheet("background: transparent; border: none;");
+                m_logoLabel->installEventFilter(this);
+
+                QWidget *container = new QWidget();
+                container->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+                QHBoxLayout *topRow = new QHBoxLayout(container);
+                topRow->setContentsMargins(0, 0, 0, 0);
+                topRow->setSpacing(8);
+                topRow->addWidget(m_logoLabel);
+                topRow->addLayout(topAreaLayout);
+
+                centralLayout->insertWidget(0, container);
+            }
+        }
+    }
 
     // 设置数据监控区域的列拉伸比例（列0最小，列1-3等宽）
     QGridLayout *dataGrid = ui->dataDisplayGroup->findChild<QGridLayout*>("dataGrid");
@@ -111,6 +141,19 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 }
 
 MainWindow::~MainWindow() { delete ui; }
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == m_logoLabel && event->type() == QEvent::Resize && !m_logoResizeGuard) {
+        m_logoResizeGuard = true;
+        int h = m_logoLabel->height();
+        int w = qRound(h * m_logoAspect);
+        m_logoLabel->setFixedWidth(w);
+        m_logoLabel->setPixmap(m_logoOrigPix.scaled(w, h, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        m_logoResizeGuard = false;
+    }
+    return QMainWindow::eventFilter(obj, event);
+}
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
