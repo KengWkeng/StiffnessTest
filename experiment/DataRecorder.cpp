@@ -42,6 +42,7 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
+    emit recordingStarted(m_currentFilePath);
     return true;
 }
 
@@ -98,6 +99,8 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
     m_stream << row.join(",") << "\n";
     m_stream.flush();   // QTextStream 缓冲 → QFile
     m_file.flush();     // QFile → OS，确保意外崩溃后数据仍存在
+
+    emit dataPointRecorded(point);
 }
 
 void DataRecorder::flush()

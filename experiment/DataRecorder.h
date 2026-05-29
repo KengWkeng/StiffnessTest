@@ -36,6 +36,12 @@ signals:
     void fileSaved(const QString &path);
     void errorOccurred(const QString &msg);
 
+    // 新记录开始（用于UI清理和模式互斥）
+    void recordingStarted(const QString &filePath);
+
+    // 每条数据实时记录后发出（用于图表实时更新）
+    void dataPointRecorded(const DataPoint &point);
+
 private:
     void writeHeader();
 
@@ -45,5 +51,7 @@ private:
     bool m_headerLocked = false;
     QString m_currentFilePath;
 };
+
+Q_DECLARE_METATYPE(DataPoint)  // 支持跨线程 queued signal/slot 传递 DataPoint
 
 #endif // DATARECORDER_H

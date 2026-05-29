@@ -13,6 +13,8 @@ class ConfigManager;
 class ModbusRtuAdapter;
 class ExperimentRunner;
 
+struct DataPoint;  // 来自 DataRecorder，用于信号槽声明
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -37,6 +39,10 @@ private slots:
     void onOverloadAlarm(int channel, double rawValue);
     void onAutoProgressUpdated(int round, int total, int step, int totalSteps);
 
+    // 数据记录与图表
+    void onRecordingStarted(const QString &filePath);
+    void onDataPointRecorded(const DataPoint &point);
+
     // 手动加载/连接
     void onLoadConfig();
     void onConnectDevice();
@@ -54,6 +60,9 @@ private:
     void setupMotorStatusLights();
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
 
+    // 图表坐标轴动态更新（带10%边界）
+    void updateChartRanges();
+
     Ui::MainWindow *ui;
     ConfigManager *m_config;
     ModbusRtuAdapter *m_adapter;
@@ -69,6 +78,7 @@ private:
     bool m_extraTableLocked = false;
 
     int m_lastValidTabIndex = 0;  // 用于页面锁定保护
+    int m_dataPointCount = 0;     // 当前记录的数据点数量（用于UI显示）
 
     // 电机状态位指示灯（参考界面1.png设计，每电机7个bit做独立“灯”）
     // 顺序与 MotorStatus 位定义一致：

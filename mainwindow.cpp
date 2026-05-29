@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "experiment/ConfigManager.h"
-#include "experiment/DataRecorder.h"
+#include "experiment/DataRecorder.h"  // 包含 DataPoint 定义，用于 onDataPointRecorded 实现
 #include "hal/ModbusRtuAdapter.h"
 #include "devices/IMotor.h"
 #include <QMessageBox>
@@ -10,6 +10,8 @@
 #include <QChartView>
 #include <QValueAxis>
 #include <QHeaderView>
+#include <QFileInfo>
+#include <limits>
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -57,6 +59,9 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     applyModeGuard();
     updateAutoTestLabels();
     setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
+
+    // 注册 DataPoint 以支持跨线程信号传递（QueuedConnection）
+    qRegisterMetaType<DataPoint>("DataPoint");
 }
 
 MainWindow::~MainWindow() { delete ui; }
@@ -257,6 +262,13 @@ void MainWindow::setupUiConnections()
     connect(m_runner, &ExperimentRunner::errorOccurred, this, [this](const QString &msg) {
         ui->messageLabel->setText(msg);
     });
+
+    // 数据记录互斥 + 实时图表更新
+    auto *rec = m_runner->recorder();
+    if (rec) {
+        connect(rec, &DataRecorder::recordingStarted, this, &MainWindow::onRecordingStarted, Qt::QueuedConnection);
+        connect(rec, &DataRecorder::dataPointRecorded, this, &MainWindow::onDataPointRecorded, Qt::QueuedConnection);
+    }
 }
 
 // ==================== 模式守卫 ====================
@@ -423,6 +435,87 @@ void MainWindow::clearCharts()
 {
     m_f1d1Series->clear();
     m_f2d2Series->clear();
+    m_dataPointCount = 0;
+    ui->dataPointCountLabel->setText("数据点: 0");
+
+    // 重置坐标轴到默认范围（后续添加点时会自动更新）
+    if (auto *axisX = qobject_cast<QValueAxis*>(m_chart1->axisX())) {
+        axisX->setRange(-1, 1);
+    }
+    if (auto *axisY = qobject_cast<QValueAxis*>(m_chart1->axisY())) {
+        axisY->setRange(-1, 1);
+    }
+    if (auto *axisX = qobject_cast<QValueAxis*>(m_chart2->axisX())) {
+        axisX->setRange(-1, 1);
+    }
+    if (auto *axisY = qobject_cast<QValueAxis*>(m_chart2->axisY())) {
+        axisY->setRange(-1, 1);
+    }
+}
+
+void MainWindow::onRecordingStarted(const QString &filePath)
+{
+    // 新实验记录开始 → 自动清理旧模式的数据和图表（实现模式互斥）
+    clearCharts();
+    ui->dataPointCountLabel->setText("数据点: 0");
+    m_dataPointCount = 0;
+
+    // 可以在这里显示当前记录文件名（可选）
+    ui->messageLabel->setText("新记录已开始: " + QFileInfo(filePath).fileName());
+}
+
+void MainWindow::onDataPointRecorded(const DataPoint &point)
+{
+    // 只绘制 F1-D1 和 F2-D2（忽略手动额外字段）
+    m_f1d1Series->append(point.disp1, point.force1);
+    m_f2d2Series->append(point.disp2, point.force2);
+
+    m_dataPointCount++;
+    ui->dataPointCountLabel->setText(QString("数据点: %1").arg(m_dataPointCount));
+
+    // 实时更新坐标轴范围（带10%边界）
+    updateChartRanges();
+}
+
+// 注意：updateChartRanges 的声明已添加到 mainwindow.h 的 private 部分
+// 如果仍然报错，请确保完全 Clean + Rebuild（删除 build 目录中的 .obj 和 moc 文件）
+
+void MainWindow::updateChartRanges()
+{
+    auto updateAxisForSeries = [](QScatterSeries *series, QChart *chart) {
+        if (!series || series->count() == 0) return;
+
+        double minX = std::numeric_limits<double>::max();
+        double maxX = std::numeric_limits<double>::lowest();
+        double minY = std::numeric_limits<double>::max();
+        double maxY = std::numeric_limits<double>::lowest();
+
+        for (const QPointF &p : series->points()) {
+            minX = std::min(minX, p.x());
+            maxX = std::max(maxX, p.x());
+            minY = std::min(minY, p.y());
+            maxY = std::max(maxY, p.y());
+        }
+
+        double rangeX = maxX - minX;
+        double rangeY = maxY - minY;
+        double paddingX = rangeX * 0.10;
+        double paddingY = rangeY * 0.10;
+
+        // 至少留一点空间
+        if (paddingX < 0.1) paddingX = 0.1;
+        if (paddingY < 0.1) paddingY = 0.1;
+
+        if (auto *axisX = qobject_cast<QValueAxis*>(chart->axisX())) {
+            axisX->setRange(minX - paddingX, maxX + paddingX);
+        }
+        if (auto *axisY = qobject_cast<QValueAxis*>(chart->axisY())) {
+            axisY->setRange(minY - paddingY, maxY + paddingY);
+        }
+    };
+
+    updateAxisForSeries(m_f1d1Series, m_chart1);
+    updateAxisForSeries(m_f2d2Series, m_chart2);
 }
 
 void MainWindow::lockExtraInfoTable()
