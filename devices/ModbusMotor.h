@@ -64,6 +64,7 @@ private:
     MotorConfig m_config;
     ModbusRtuAdapter *m_adapter;
     ZeroStep m_zeroStep = ZeroStep::Idle;
+    bool m_lastTargetReached = false;  // 边沿检测：仅在未到位→到位时触发 targetReached
 };
 
 #endif // MODBUSMOTOR_H

@@ -3,6 +3,8 @@
 
 #include <QObject>
 #include <QList>
+#include <QSet>
+#include "hal/ModbusTypes.h"
 
 class IMotor;
 
@@ -29,11 +31,14 @@ signals:
 private slots:
     void onMotorTargetReached();
     void onMotorZeroSetComplete();
+    void onMotorStatusChanged(MotorStatus status);
 
 private:
     QList<IMotor*> m_motors;
     int m_pendingReached = 0;  // 等待到位的电机计数
     int m_pendingZero = 0;     // 等待零点完成的电机计数
+    bool m_moveConfirmed = false;       // 所有电机均已确认进入运行态
+    QSet<IMotor*> m_runningMotors;      // 已确认进入运行态的电机集合
 };
 
 #endif // MOTORCOORDINATOR_H

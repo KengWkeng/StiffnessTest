@@ -11,6 +11,8 @@ void MotorCoordinator::setMotors(QList<IMotor*> motors)
                 this, &MotorCoordinator::onMotorTargetReached);
         connect(m, &IMotor::zeroSetComplete,
                 this, &MotorCoordinator::onMotorZeroSetComplete);
+        connect(m, &IMotor::statusChanged,
+                this, &MotorCoordinator::onMotorStatusChanged);
         connect(m, &IMotor::faultOccurred, this, [this](int) {
             emit syncFault();
         });
@@ -21,6 +23,8 @@ void MotorCoordinator::syncMoveToPosition(double target_mm, quint16 speed)
 {
     if (m_motors.isEmpty()) return;
     m_pendingReached = m_motors.size();
+    m_moveConfirmed = false;
+    m_runningMotors.clear();
     for (auto *m : m_motors)
         m->moveToPosition(target_mm, speed);
 }
@@ -44,9 +48,26 @@ void MotorCoordinator::syncSetZero()
 
 void MotorCoordinator::onMotorTargetReached()
 {
+    // 忽略运行确认前的旧到位信号（防止上一个位置的残留状态触发）
+    if (!m_moveConfirmed) return;
+
     if (--m_pendingReached <= 0) {
         m_pendingReached = 0;
         emit bothTargetReached();
+    }
+}
+
+void MotorCoordinator::onMotorStatusChanged(MotorStatus status)
+{
+    if (m_moveConfirmed) return;
+
+    if (status.running) {
+        auto *motor = qobject_cast<IMotor*>(sender());
+        if (motor) {
+            m_runningMotors.insert(motor);
+            if (m_runningMotors.size() >= m_motors.size())
+                m_moveConfirmed = true;
+        }
     }
 }
 

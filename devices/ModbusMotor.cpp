@@ -33,6 +33,9 @@ void ModbusMotor::moveToPosition(double target_mm, quint16 speed, bool relative)
     quint16 ctrl = ControlWord::positioningStart();
     if (relative) ctrl &= ~ControlWord::ABSOLUTE;  // 相对模式: 清除Bit1
     sendUserWrite(MotorRegs::PA_04E_CONTROL, ctrl);
+
+    // 重置边沿检测，防止旧到位状态触发 targetReached
+    m_lastTargetReached = false;
 }
 
 void ModbusMotor::stop()
@@ -146,9 +149,11 @@ void ModbusMotor::onAdapterReply(quint8 slaveId, quint16 addr, QVector<quint16> 
             advanceZeroSequence();
         }
 
-        // 到位检测（Bit0=1且Bit2=0）
-        if (isTargetReached(values[0]))
+        // 到位检测（Bit0=1且Bit2=0），边沿触发防止每轮轮询重复发射
+        bool reached = isTargetReached(values[0]);
+        if (reached && !m_lastTargetReached)
             emit targetReached();
+        m_lastTargetReached = reached;
     }
 
     // === 批量读 PA_008+PA_009+PA_00A → 位置 + 速度 ===
