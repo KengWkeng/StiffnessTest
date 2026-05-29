@@ -62,6 +62,8 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
         m_loadCell = new ModbusLoadCell(m_config->loadCellConfig(), adapter);
         connect(m_loadCell, &ILoadCell::forceRead, this,
                 [this](double r1, double r2, double d1, double d2) {
+                    m_cachedForce1 = d1;
+                    m_cachedForce2 = d2;
                     emit loadCellUpdated(r1, r2, d1, d2);
                 });
         connect(m_loadCell, &ILoadCell::overloadAlarm, this,
@@ -74,14 +76,29 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
         m_dispPtrs.append(disp);
         int idx = m_dispPtrs.size() - 1;
         connect(disp, &IDisplacementSensor::displacementRead, this,
-                [this, idx](qint32 v) { emit displacementUpdated(idx, v); });
+                [this, idx](qint32 v) {
+                    if (idx == 0)      m_cachedDispSensor1 = v;
+                    else if (idx == 1) m_cachedDispSensor2 = v;
+                    emit displacementUpdated(idx, v);
+                });
     }
 
     // === 连接电机信号 ===
     for (int i = 0; i < m_motorPtrs.size(); ++i) {
         auto *motor = m_motorPtrs[i];
         connect(motor, &IMotor::statusChanged, this,
-                [this, i](MotorStatus s) { emit motorStatusUpdated(i, s); });
+                [this, i](MotorStatus s) {
+                    emit motorStatusUpdated(i, s);
+                    // 急停确认：轮询检测到电机停止后，确认该电机已停
+                    if (m_emergencyStopPending && !s.running && !s.fault) {
+                        m_emergencyMotorsConfirmed.insert(i);
+                        if (m_emergencyMotorsConfirmed.size() >= m_motorPtrs.size()) {
+                            m_emergencyStopPending = false;
+                            m_emergencyMotorsConfirmed.clear();
+                            onEmergencyStopConfirmed();
+                        }
+                    }
+                });
         connect(motor, &IMotor::positionChanged, this,
                 [this, i](double p) { emit motorPositionUpdated(i, p); });
         connect(motor, &IMotor::faultOccurred, this,
@@ -253,9 +270,13 @@ void ExperimentRunner::onDwellTimerTimeout()
 {
     if (m_state != ExperimentState::AutoTest) return;
 
-    // 停留结束 → 记录1组快照
+    // 停留结束 → 记录1组快照（从数据流缓存取当前最新值）
     DataPoint dp;
     dp.time = QTime::currentTime();
+    dp.force1 = m_cachedForce1;
+    dp.force2 = m_cachedForce2;
+    dp.disp1 = m_cachedDispSensor1;
+    dp.disp2 = m_cachedDispSensor2;
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
     emit autoStepCompleted(m_currentTarget_mm);
@@ -287,16 +308,11 @@ void ExperimentRunner::stopAllMotors()
 
 void ExperimentRunner::stopAutoAndReturn()
 {
-    m_dwellTimer.stop();
-    for (auto *motor : m_motorPtrs)
-        motor->stop();
     m_autoRound = 0;
     m_autoStep = 0;
     m_loading = true;
     m_autoSubState = AutoSubState::Idle;
-    double speed = m_config->motorConfigs().first().defaultSpeed;
-    m_coordinator->syncMoveToPosition(0.0, speed);
-    setState(ExperimentState::Ready);
+    emergencyStop();  // P0急停 + 轮询确认停止 + 回零 + setState(Ready)
 }
 
 void ExperimentRunner::emergencyStop()
@@ -308,13 +324,30 @@ void ExperimentRunner::emergencyStop()
         m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[0].slaveId);
     }
 
-    // Phase 2: 急停确认后自动回零
-    QTimer::singleShot(500, this, [this]() {
-        double speed = m_config->motorConfigs().first().defaultSpeed;
-        m_coordinator->syncMoveToPosition(0.0, speed);
-    });
-
     m_dwellTimer.stop();
+
+    // 启动急停确认：由轮询 burst 持续读取电机状态，
+    // 当所有电机状态变为 !running && !fault 时，触发 onEmergencyStopConfirmed()
+    m_emergencyStopPending = true;
+    m_emergencyMotorsConfirmed.clear();
+
+    // 加一个兜底定时器：如果 2 秒内未确认，强制回零
+    QTimer::singleShot(2000, this, [this]() {
+        if (m_emergencyStopPending) {
+            m_emergencyStopPending = false;
+            m_emergencyMotorsConfirmed.clear();
+            onEmergencyStopConfirmed();
+        }
+    });
+}
+
+void ExperimentRunner::onEmergencyStopConfirmed()
+{
+    // 急停已确认 → 先清除急停位 → 再回零
+    for (auto *motor : m_motorPtrs)
+        motor->clearEmergency();
+    double speed = m_config->motorConfigs().first().defaultSpeed;
+    m_coordinator->syncMoveToPosition(0.0, speed);
     setState(ExperimentState::Ready);
 }
 
@@ -326,6 +359,10 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
 
     DataPoint dp;
     dp.time = QTime::currentTime();
+    dp.force1 = m_cachedForce1;
+    dp.force2 = m_cachedForce2;
+    dp.disp1 = m_cachedDispSensor1;
+    dp.disp2 = m_cachedDispSensor2;
     dp.extraFields = extraFields;
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));

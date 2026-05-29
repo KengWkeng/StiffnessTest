@@ -96,6 +96,8 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
         }
     }
     m_stream << row.join(",") << "\n";
+    m_stream.flush();   // QTextStream 缓冲 → QFile
+    m_file.flush();     // QFile → OS，确保意外崩溃后数据仍存在
 }
 
 void DataRecorder::flush()

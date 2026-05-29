@@ -109,8 +109,12 @@ void MainWindow::setupUiConnections()
                                       m_config->motorConfigs().first().defaultSpeed);
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
+        if (!m_runner->recorder()->isRecording()) {
+            QMessageBox::warning(this, "提示", "请先新建实验（设置实验名称）后再采集数据");
+            return;
+        }
         // 首次采集：锁死名称和单位列，表头由 DataRecorder 写入 CSV
-        if (!m_extraTableLocked && m_runner->recorder()->isRecording()) {
+        if (!m_extraTableLocked) {
             lockExtraInfoTable();
             m_extraTableLocked = true;
         }
@@ -147,7 +151,13 @@ void MainWindow::setupUiConnections()
     });
 
     // --- AUTO 模式 ---
-    connect(ui->startAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::startAutoExperiment);
+    connect(ui->startAutoBtn, &QPushButton::clicked, this, [this]() {
+        if (!m_runner->recorder()->isRecording()) {
+            QMessageBox::warning(this, "提示", "请先新建实验（设置实验名称）后再开始测试");
+            return;
+        }
+        m_runner->startAutoExperiment();
+    });
     connect(ui->stopAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAutoAndReturn);
 
     // --- AUTO 模式: 新建实验 ---

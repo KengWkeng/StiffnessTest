@@ -18,6 +18,7 @@ public:
     virtual void moveToPosition(double target_mm, quint16 speed, bool relative = false) = 0;
     virtual void stop() = 0;          // Bit5 常规停止
     virtual void emergencyStop() = 0; // Bit6 急停
+    virtual void clearEmergency() = 0; // 写 0x00 清除急停位，恢复可接受命令状态
 
     // 零点设置（复合操作：回零35→触发→等待→写软限位→使能）
     virtual void setZero() = 0;

@@ -64,6 +64,12 @@ private:
     bool m_pollingActive = false;
     int m_pollIntervalMs = 50;
 
+    // 全量 burst 轮询状态
+    bool m_inFullPollBurst = false;
+    int m_pollBurstIndex = 0;
+
+    void sendNextPollInBurst();
+
     // 超时统计
     int m_consecutiveTimeouts = 0;
     static constexpr int MAX_CONSECUTIVE_TIMEOUTS = 5;

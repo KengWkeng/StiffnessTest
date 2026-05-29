@@ -40,6 +40,7 @@ public:
     void moveToPosition(double target_mm, quint16 speed, bool relative = false) override;
     void stop() override;
     void emergencyStop() override;
+    void clearEmergency() override;
     void setZero() override;
     void requestStatus() override;
     void requestPosition() override;

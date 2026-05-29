@@ -87,7 +87,7 @@ void ModbusRtuAdapter::enqueueCommand(const ModbusCommand &cmd)
     } else {
         m_commandQueue.enqueue(cmd);
     }
-    if (!m_busy && !m_pollingActive) processNextCommand();
+    if (!m_busy) processNextCommand();
 }
 
 void ModbusRtuAdapter::enqueueEmergencyStop(quint8 slaveId1, quint8 slaveId2)
@@ -104,13 +104,17 @@ void ModbusRtuAdapter::enqueueEmergencyStop(quint8 slaveId1, quint8 slaveId2)
     cmd.slaveId = slaveId2;
     m_commandQueue.enqueue(cmd);
 
-    processNextCommand();
+    if (!m_busy) processNextCommand();
+    // m_busy=true 时，在途请求的 onModbusReplyFinished 会自动处理队列中的急停命令
 }
 
 void ModbusRtuAdapter::abortAll()
 {
     m_commandQueue.clear();
-    m_busy = false;
+    m_inFullPollBurst = false;
+    m_pollBurstIndex = 0;
+    // 不重置 m_busy：让当前在途请求自然完成，
+    // onModbusReplyFinished 会自动处理队列中的急停命令
 }
 
 void ModbusRtuAdapter::setPollingConfig(const QVector<PollTask> &tasks, int intervalMs)
@@ -118,6 +122,8 @@ void ModbusRtuAdapter::setPollingConfig(const QVector<PollTask> &tasks, int inte
     m_pollTasks = tasks;
     m_pollIntervalMs = qMax(intervalMs, 50);  // 20Hz 硬件保护上限
     m_pollIndex = 0;
+    m_inFullPollBurst = false;
+    m_pollBurstIndex = 0;
 }
 
 void ModbusRtuAdapter::startPolling()
@@ -129,21 +135,43 @@ void ModbusRtuAdapter::startPolling()
 void ModbusRtuAdapter::stopPolling()
 {
     m_pollingActive = false;
+    m_inFullPollBurst = false;
+    m_pollBurstIndex = 0;
     m_pollTimer->stop();
 }
 
 void ModbusRtuAdapter::onPollTimerTimeout()
 {
-    // 上一轮未完成 → 跳过本周期
+    // 总线忙或上一轮 burst 未完成 → 跳过本周期（自然限速）
     if (m_busy || m_pollTasks.isEmpty()) return;
-    // 若有高优先级命令待处理，优先执行
+
+    // 有高优先级命令 → 插队执行一条，但不打断轮询 burst
     if (!m_commandQueue.isEmpty()) {
         processNextCommand();
         return;
     }
-    const PollTask &t = m_pollTasks[m_pollIndex];
+
+    // 启动一个完整的全量轮询 burst
+    if (!m_inFullPollBurst) {
+        m_inFullPollBurst = true;
+        m_pollBurstIndex = 0;
+        m_busy = true;
+        sendNextPollInBurst();
+    }
+}
+
+void ModbusRtuAdapter::sendNextPollInBurst()
+{
+    if (m_pollBurstIndex >= m_pollTasks.size()) {
+        m_inFullPollBurst = false;
+        m_busy = false;
+        return;
+    }
+
+    m_busy = true;
+    const PollTask &t = m_pollTasks[m_pollBurstIndex];
     sendReadRequest(t.slaveId, t.startAddress, t.count);
-    m_pollIndex = (m_pollIndex + 1) % m_pollTasks.size();
+    m_pollBurstIndex++;
 }
 
 void ModbusRtuAdapter::processNextCommand()
@@ -203,6 +231,18 @@ void ModbusRtuAdapter::onModbusReplyFinished()
     }
 
     m_busy = false;
-    // 继续处理队列
-    if (!m_commandQueue.isEmpty()) processNextCommand();
+
+    // 1. 优先处理高优先级命令
+    if (!m_commandQueue.isEmpty()) {
+        processNextCommand();
+        return;
+    }
+
+    // 2. 如果正在全量 burst 中 → 立即链式发送下一个任务
+    if (m_inFullPollBurst) {
+        sendNextPollInBurst();
+        return;
+    }
+
+    // 3. 否则闲置，等待下一次 timer tick
 }

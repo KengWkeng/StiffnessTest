@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QSet>
 #include "hal/ModbusTypes.h"
 
 class ConfigManager;
@@ -87,6 +88,7 @@ private slots:
     void onMotorTargetReached();
     void onLoadCellOverload(int channel, double rawValue);
     void onDwellTimerTimeout();
+    void onEmergencyStopConfirmed();
 
 private:
     void setState(ExperimentState s);
@@ -116,6 +118,16 @@ private:
     double m_currentTarget_mm = 0.0;
     bool m_loading = true;  // true=加载, false=卸载
     QTimer m_dwellTimer;
+
+    // 急停确认状态（等待轮询确认电机停止后再回零）
+    bool m_emergencyStopPending = false;
+    QSet<int> m_emergencyMotorsConfirmed;
+
+    // 传感器数据流最新值缓存（由轮询信号持续更新，采集时即为当前时刻最新值）
+    double m_cachedForce1 = 0.0;
+    double m_cachedForce2 = 0.0;
+    qint32 m_cachedDispSensor1 = 0;
+    qint32 m_cachedDispSensor2 = 0;
 };
 
 #endif // EXPERIMENTRUNNER_H

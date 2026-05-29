@@ -47,6 +47,11 @@ void ModbusMotor::emergencyStop()
     emit emergencyStopped();
 }
 
+void ModbusMotor::clearEmergency()
+{
+    sendUserWrite(MotorRegs::PA_04E_CONTROL, 0x0000);
+}
+
 void ModbusMotor::setZero()
 {
     // 启动设置零点状态机

@@ -15,7 +15,7 @@
     {
       "name": "Motor_Left",
       "slaveId": 1,
-      "defaultSpeed": 100,
+      "defaultSpeed": 1500,
       "defaultDirection": 0,
       "debugInputLimit_mm": 60.0,
       "softLimitForward_mm": 50.0,
@@ -32,6 +32,6 @@
     "endPosition_mm": 5.0,
     "stepInterval_mm": 1.0,
     "rounds": 3,
-    "dwellTimeMs": 2000
+    "dwellTimeMs": 1000
   }
 }
