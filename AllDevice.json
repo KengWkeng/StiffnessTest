@@ -1,0 +1,58 @@
+{
+  "serialPort": {
+    "portName": "COM5",
+    "baudRate": 38400,
+    "dataBits": 8,
+    "stopBits": 1,
+    "parity": "None"
+  },
+  "modbus": {
+    "timeoutMs": 500,
+    "numberOfRetries": 3,
+    "pollingIntervalMs": 100
+  },
+  "motors": [
+    {
+      "name": "Motor_Left",
+      "slaveId": 1,
+      "defaultSpeed": 500,
+      "defaultDirection": 0,
+      "debugInputLimit_mm": 60.0,
+      "softLimitForward_mm": 50.0,
+      "softLimitReverse_mm": -50.0
+    },
+    {
+      "name": "Motor_Right",
+      "slaveId": 2,
+      "defaultSpeed": 500,
+      "defaultDirection": 0,
+      "debugInputLimit_mm": 60.0,
+      "softLimitForward_mm": 50.0,
+      "softLimitReverse_mm": -50.0
+    }
+  ],
+  "loadCell": {
+    "slaveId": 3,
+    "reverseCh1": false,
+    "reverseCh2": false,
+    "rawAlarmLimit": 9800.0
+  },
+  "displacementSensors": [
+    {
+      "name": "DisplacementSensor_1",
+      "slaveId": 4,
+      "reverseReading": false
+    },
+    {
+      "name": "DisplacementSensor_2",
+      "slaveId": 5,
+      "reverseReading": true
+    }
+  ],
+  "autoTest": {
+    "endPosition_mm": 5.0,
+    "stepInterval_mm": 1.0,
+    "rounds": 3,
+    "dwellTimeMs": 1000
+  }
+}

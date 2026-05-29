@@ -14,7 +14,7 @@
   "motors": [
     {
       "name": "Motor_Left",
-      "slaveId": 1,
+      "slaveId": 5,
       "defaultSpeed": 500,
       "defaultDirection": 0,
       "debugInputLimit_mm": 60.0,
@@ -28,6 +28,13 @@
     "reverseCh2": false,
     "rawAlarmLimit": 9800.0
   },
+  "displacementSensors": [
+    {
+      "name": "DisplacementSensor_1",
+      "slaveId": 2,
+      "reverseReading": false
+    }
+  ],
   "autoTest": {
     "endPosition_mm": 5.0,
     "stepInterval_mm": 1.0,
