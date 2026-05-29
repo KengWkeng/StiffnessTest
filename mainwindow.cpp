@@ -10,6 +10,13 @@
 #include <QChartView>
 #include <QValueAxis>
 #include <QHeaderView>
+#include <QLabel>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QGroupBox>
+
+// 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
+// （上面的 #include <QLabel> 已提供完整定义）
 
 MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
                        ExperimentRunner *runner, QWidget *parent)
@@ -49,6 +56,7 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     setupUiConnections();
     applyModeGuard();
     updateAutoTestLabels();
+    setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
 }
 
 MainWindow::~MainWindow() { delete ui; }
@@ -261,6 +269,28 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 
     QLabel *statusLabel = (motorIndex == 0) ? ui->motor1StatusLabel : ui->motor2StatusLabel;
     statusLabel->setText(statusText);
+
+    // === 每bit独立“灯”更新（核心需求） ===
+    if (motorIndex < 0 || motorIndex > 1) return;
+
+    // 颜色定义（亮/灭）
+    auto setLed = [](QLabel *led, bool on, const QString &onColor) {
+        if (!led) return;
+        if (on) {
+            led->setStyleSheet(QString("QLabel { color: %1; font-size: 14px; }").arg(onColor));
+        } else {
+            led->setStyleSheet("QLabel { color: #555555; font-size: 14px; }"); // 暗灰
+        }
+    };
+
+    // 顺序必须与 MotorStatus 位 + bitNames 一致
+    setLed(m_motorStatusLeds[motorIndex][0], status.targetReached, "#00c853");   // 到位 - 绿
+    setLed(m_motorStatusLeds[motorIndex][1], status.homingComplete, "#00c853");  // 回零完成 - 绿
+    setLed(m_motorStatusLeds[motorIndex][2], status.running, "#2196f3");         // 运行中 - 蓝
+    setLed(m_motorStatusLeds[motorIndex][3], status.fault, "#f44336");           // 故障 - 红（重要）
+    setLed(m_motorStatusLeds[motorIndex][4], status.enabled, "#00c853");         // 使能 - 绿
+    setLed(m_motorStatusLeds[motorIndex][5], status.posLimit, "#ff9800");        // 正软限位 - 橙
+    setLed(m_motorStatusLeds[motorIndex][6], status.negLimit, "#ff9800");        // 负软限位 - 橙
 }
 
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
@@ -294,9 +324,13 @@ void MainWindow::onOverloadAlarm(int channel, double rawValue)
 
 void MainWindow::onAutoProgressUpdated(int round, int total, int step, int totalSteps)
 {
-    ui->autoProgressLabel->setText(
-        QString("进度: Round %1/%2 | Step %3/%4")
-            .arg(round).arg(total).arg(step).arg(totalSteps));
+    if (round == 0 && step == 0) {
+        ui->autoProgressLabel->setText("进度: 未开始");
+    } else {
+        ui->autoProgressLabel->setText(
+            QString("进度: Round %1/%2 | Step %3/%4")
+                .arg(round).arg(total).arg(step).arg(totalSteps));
+    }
 }
 
 void MainWindow::updateAutoTestLabels()
@@ -337,6 +371,57 @@ void MainWindow::unlockExtraInfoTable()
             if (item)
                 item->setFlags(item->flags() | Qt::ItemIsEditable);
         }
+    }
+}
+
+// ==================== 电机状态位指示灯（参考界面1.png） ====================
+
+void MainWindow::setupMotorStatusLights()
+{
+    const QStringList bitNames = {
+        "到位", "回零完成", "运行中", "故障", "使能", "正软限位", "负软限位"
+    };
+
+    QGroupBox *group = new QGroupBox("电机状态位 (bit灯 - 参考界面1.png)");
+    QVBoxLayout *mainV = new QVBoxLayout(group);
+
+    for (int m = 0; m < 2; ++m) {
+        QHBoxLayout *row = new QHBoxLayout();
+        QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
+        title->setStyleSheet("font-weight:bold; font-size:12px;");
+        row->addWidget(title);
+
+        for (int b = 0; b < 7; ++b) {
+            // 灯本体：用 ● 字符 + stylesheet 做彩色圆点
+            QLabel *led = new QLabel("●");
+            led->setAlignment(Qt::AlignCenter);
+            led->setFixedSize(16, 16);
+            led->setStyleSheet("QLabel { color: #555555; font-size: 14px; }"); // 默认灰色（灭）
+            m_motorStatusLeds[m][b] = led;
+
+            QLabel *nameLabel = new QLabel(bitNames[b]);
+            nameLabel->setStyleSheet("font-size: 11px;");
+
+            row->addWidget(led);
+            row->addWidget(nameLabel);
+            row->addSpacing(6);
+        }
+        row->addStretch();
+        mainV->addLayout(row);
+    }
+
+    // 把新 group 插入到 monitorLayout 中 sysStatusGroup 后面
+    QVBoxLayout *monitorLayout = ui->monitorScrollWidget->findChild<QVBoxLayout *>("monitorLayout");
+    if (monitorLayout) {
+        int idx = monitorLayout->indexOf(ui->sysStatusGroup);
+        if (idx >= 0) {
+            monitorLayout->insertWidget(idx + 1, group);
+        } else {
+            monitorLayout->addWidget(group);
+        }
+    } else {
+        // 兜底
+        mainV->addWidget(group);
     }
 }
 

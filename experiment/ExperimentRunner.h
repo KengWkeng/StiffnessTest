@@ -96,6 +96,10 @@ private:
     void startPolling();
     void advanceAutoSequence();
 
+    // 自动实验会话重置（打断、停止、返回Prep、新开始前必须调用）
+    // 会清零所有 round/step/loading 状态，并发射进度信号让UI显示“未开始”
+    void resetAutoProgress();
+
     ConfigManager *m_config;
     ModbusRtuAdapter *m_adapter = nullptr;
     MotorCoordinator *m_coordinator = nullptr;
@@ -111,13 +115,43 @@ private:
     ExperimentState m_state = ExperimentState::Idle;
     bool m_zeroSet = false;
 
-    // 自动测试状态
+    // ============================================================
+    // 自动实验状态机（Auto Experiment State Machine）
+    // ============================================================
+    // 设计目标：
+    // 1. 任何打断（stopExperiment / stopAutoAndReturn / emergency）都必须
+    //    立即通过 resetAutoProgress() 清零 round/step/loading/subState，
+    //    并发射 autoProgressUpdated(0, N, 0, M) 让右边UI显示“进度: 未开始”。
+    // 2. 启动新自动实验前，如果物理位置不在0（容差0.05mm），必须先执行
+    //    一次安全回零（m_preStartReturnToZeroPending 标记），回零完成后
+    //    才真正进入正式的加载/卸载循环。
+    // 3. 所有路径最终都要保证：下一次点击“开始自动实验”时，是一个干净的、
+    //    从0开始的新会话。
+    //
+    // 当前子状态（可进一步演进为更显式的 AutoPhase 枚举）：
+    //   Idle           - 等待 start
+    //   MovingToTarget - 正在移动到目标位置（正式步 或 启动前回零）
+    //   DwellWaiting   - 到位后停留计时中
+    //
+    // 主要转换：
+    //   startAutoExperiment() → [位置检查] → Pre-return-to-zero? → advance()
+    //   onMotorTargetReached() + !preStartPending → start dwell
+    //   onDwellTimerTimeout() → record → advance()
+    //   advance() 内部根据 loading 标志在加载/卸载间切换，轮次结束时回0并Ready
+    //   任何 stop 路径 → resetAutoProgress() + coordinator.reset + Ready
+    // ============================================================
     AutoSubState m_autoSubState = AutoSubState::Idle;
     int m_autoRound = 0;
     int m_autoStep = 0;
     double m_currentTarget_mm = 0.0;
     bool m_loading = true;  // true=加载, false=卸载
     QTimer m_dwellTimer;
+
+    // 启动前安全检查：如果当前位置不是0，必须先回零后再开始正式实验
+    bool m_preStartReturnToZeroPending = false;
+
+    // 最后已知电机位置（用于启动前安全检查）
+    double m_lastMotorPos_mm = 0.0;
 
     // 急停确认状态（等待轮询确认电机停止后再回零）
     bool m_emergencyStopPending = false;

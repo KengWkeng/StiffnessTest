@@ -6,6 +6,9 @@
 #include <QScatterSeries>
 #include "experiment/ExperimentRunner.h"
 
+// 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
+class QLabel;
+
 class ConfigManager;
 class ModbusRtuAdapter;
 class ExperimentRunner;
@@ -47,6 +50,9 @@ private:
     void lockExtraInfoTable();
     void unlockExtraInfoTable();
 
+    // 创建并布局电机状态位指示灯（每bit一个彩色“灯”）
+    void setupMotorStatusLights();
+
     Ui::MainWindow *ui;
     ConfigManager *m_config;
     ModbusRtuAdapter *m_adapter;
@@ -60,6 +66,11 @@ private:
 
     bool m_connected = false;
     bool m_extraTableLocked = false;
+
+    // 电机状态位指示灯（参考界面1.png设计，每电机7个bit做独立“灯”）
+    // 顺序与 MotorStatus 位定义一致：
+    // 0:到位, 1:回零完成, 2:运行中, 3:故障, 4:使能, 5:正软限位, 6:负软限位
+    QLabel *m_motorStatusLeds[2][7] {};
 };
 
 #endif // MAINWINDOW_H
