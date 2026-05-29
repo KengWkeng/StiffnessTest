@@ -10,7 +10,6 @@
 #include "MotorCoordinator.h"
 #include "DataRecorder.h"
 #include <QThread>
-#include <QDebug>
 #include <cmath>
 
 ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
@@ -222,43 +221,27 @@ void ExperimentRunner::zeroDisplacementSensors()
 
 void ExperimentRunner::startAutoExperiment()
 {
-    // 允许从 Ready 状态直接开始新实验（用户在 AUTO 标签页里重复点击“开始”是很常见的需求）
-    // 以前严格要求必须已经是 AutoTest，导致实验结束后或打断后点按钮完全没反应
+    // 允许从 Ready 状态直接开始新实验（用户在 AUTO 标签页里重复点击是很常见的需求）
     if (m_state == ExperimentState::Ready) {
-        if (!m_zeroSet) {
-            qDebug() << "[ExpRunner] startAutoExperiment blocked: zero not set";
-            return;
-        }
-        qDebug() << "[ExpRunner] 从 Ready 自动进入 AutoTest 模式，准备开始新实验";
+        if (!m_zeroSet) return;
         setState(ExperimentState::AutoTest);
     }
 
-    if (m_state != ExperimentState::AutoTest) {
-        qDebug() << "[ExpRunner] startAutoExperiment blocked: state=" << static_cast<int>(m_state);
+    if (m_state != ExperimentState::AutoTest) return;
+
+    resetAutoProgress();
+    m_coordinator->resetMoveSession();
+
+    // 安全启动检查：如果当前位置不在0，必须先回零
+    const double ZERO_TOLERANCE_MM = 0.05;
+    if (std::abs(m_lastMotorPos_mm) > ZERO_TOLERANCE_MM) {
+        m_preStartReturnToZeroPending = true;
+        double speed = m_config->motorConfigs().first().defaultSpeed;
+        m_coordinator->syncMoveToPosition(0.0, speed);
+        m_autoSubState = AutoSubState::MovingToTarget;
         return;
     }
 
-    qDebug() << "[ExpRunner] startAutoExperiment called, lastPos=" << m_lastMotorPos_mm << "mm";
-
-    // 1. 彻底重置自动实验内部状态 + 通知UI清空右边进度显示
-    resetAutoProgress();
-
-    // 2. 废弃任何残留的旧move会话（版本隔离）
-    m_coordinator->resetMoveSession();
-
-    // 3. 安全启动检查：如果当前位置不在0点，必须先回零
-    const double ZERO_TOLERANCE_MM = 0.05;
-    if (std::abs(m_lastMotorPos_mm) > ZERO_TOLERANCE_MM) {
-        qDebug() << "[ExpRunner] 启动位置非0 ( " << m_lastMotorPos_mm << "mm )，先执行安全回零...";
-        m_preStartReturnToZeroPending = true;
-
-        double speed = m_config->motorConfigs().first().defaultSpeed;
-        m_coordinator->syncMoveToPosition(0.0, speed);
-        m_autoSubState = AutoSubState::MovingToTarget;  // 临时借用，表示正在为启动做准备
-        return;   // 等待这个回零的 bothTargetReached 到达后再真正开始实验
-    }
-
-    // 4. 已经在0附近，直接开始正式实验序列
     advanceAutoSequence();
 }
 
@@ -271,12 +254,9 @@ void ExperimentRunner::resetAutoProgress()
     m_currentTarget_mm = 0.0;
     m_preStartReturnToZeroPending = false;
 
-    // 通知UI立即清空进度显示
     const auto &cfg = m_config->autoTestConfig();
     int totalSteps = static_cast<int>(cfg.endPosition_mm / cfg.stepInterval_mm);
     emit autoProgressUpdated(0, cfg.rounds, 0, totalSteps);
-
-    qDebug() << "[ExpRunner] resetAutoProgress -> UI进度已清零";
 }
 
 void ExperimentRunner::advanceAutoSequence()
@@ -298,11 +278,9 @@ void ExperimentRunner::advanceAutoSequence()
             m_autoRound++;
             emit autoProgressUpdated(m_autoRound, cfg.rounds, 0, totalSteps);
             if (m_autoRound >= cfg.rounds) {
-                // 全部轮次完成 → 回零点
                 double speed = m_config->motorConfigs().first().defaultSpeed;
-                qDebug() << "[ExpRunner] experiment complete, commanding final return to 0";
                 m_coordinator->syncMoveToPosition(0.0, speed);
-                resetAutoProgress();   // 让UI立刻显示“未开始”，即使回零move还在路上
+                resetAutoProgress();
                 setState(ExperimentState::Ready);
                 return;
             }
@@ -313,7 +291,6 @@ void ExperimentRunner::advanceAutoSequence()
 
     m_currentTarget_mm = m_autoStep * cfg.stepInterval_mm;
     double speed = m_config->motorConfigs().first().defaultSpeed;
-    qDebug() << "[ExpRunner] advanceAutoSequence -> moving to" << m_currentTarget_mm << "mm, round" << (m_autoRound+1);
     m_coordinator->syncMoveToPosition(m_currentTarget_mm, speed);
     m_autoSubState = AutoSubState::MovingToTarget;
     emit autoProgressUpdated(m_autoRound + 1, cfg.rounds, m_autoStep, totalSteps);
@@ -323,16 +300,13 @@ void ExperimentRunner::onMotorTargetReached()
 {
     if (m_state != ExperimentState::AutoTest) return;
 
-    // 特殊处理：启动前的安全回零已完成 → 现在可以真正开始正式实验了
+    // 特殊处理：启动前的安全回零已完成
     if (m_preStartReturnToZeroPending) {
         m_preStartReturnToZeroPending = false;
-        qDebug() << "[ExpRunner] 启动前安全回零完成，现在开始正式自动实验序列";
         m_autoSubState = AutoSubState::Idle;
         advanceAutoSequence();
         return;
     }
-
-    qDebug() << "[ExpRunner] onMotorTargetReached (from coordinator), starting dwell" << m_config->effectiveDwellTimeMs() << "ms";
 
     // 到位后启动停留定时器
     int dwell = m_config->effectiveDwellTimeMs();
@@ -344,7 +318,7 @@ void ExperimentRunner::onDwellTimerTimeout()
 {
     if (m_state != ExperimentState::AutoTest) return;
 
-    qDebug() << "[ExpRunner] dwell timeout, target was" << m_currentTarget_mm << "mm, recording + advance";
+
 
     // 停留结束 → 记录1组快照（从数据流缓存取当前最新值）
     DataPoint dp;
@@ -371,14 +345,10 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 
 void ExperimentRunner::stopExperiment()
 {
-    qDebug() << "[ExpRunner] stopExperiment called";
     m_coordinator->syncStop();
     m_dwellTimer.stop();
-
-    // 打断实验时主动废弃当前同步移动 + 重置自动实验进度（关键！让UI和内部状态干净）
     m_coordinator->resetMoveSession();
     resetAutoProgress();
-
     setState(ExperimentState::Ready);
 }
 
@@ -390,15 +360,9 @@ void ExperimentRunner::stopAllMotors()
 
 void ExperimentRunner::stopAutoAndReturn()
 {
-    qDebug() << "[ExpRunner] stopAutoAndReturn (emergency path)";
-
-    // 立即重置UI和内部自动状态（右边进度会立刻变回“未开始”）
     resetAutoProgress();
-
-    // 废弃当前 move 会话
     m_coordinator->resetMoveSession();
-
-    emergencyStop();  // P0急停 + 轮询确认停止 + 回零 + setState(Ready)
+    emergencyStop();
 }
 
 void ExperimentRunner::emergencyStop()
@@ -429,20 +393,14 @@ void ExperimentRunner::emergencyStop()
 
 void ExperimentRunner::onEmergencyStopConfirmed()
 {
-    qDebug() << "[ExpRunner] onEmergencyStopConfirmed -> return to zero";
-
-    // 废弃残留move
     m_coordinator->resetMoveSession();
 
-    // 急停已确认 → 先清除急停位 → 再回零
     for (auto *motor : m_motorPtrs)
         motor->clearEmergency();
+
     double speed = m_config->motorConfigs().first().defaultSpeed;
     m_coordinator->syncMoveToPosition(0.0, speed);
-
-    // 回零完成后也确保自动实验状态干净（UI进度清零）
     resetAutoProgress();
-
     setState(ExperimentState::Ready);
 }
 
