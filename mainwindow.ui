@@ -1270,7 +1270,7 @@
                <widget class="QGroupBox" name="manualDataGroup">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-                  <horstretch>3</horstretch>
+                  <horstretch>2</horstretch>
                   <verstretch>0</verstretch>
                  </sizepolicy>
                 </property>
@@ -1338,14 +1338,14 @@
               <item>
                <widget class="QGroupBox" name="manualControlGroup">
                 <property name="sizePolicy">
-                 <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
-                  <horstretch>1</horstretch>
+                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>2</horstretch>
                   <verstretch>0</verstretch>
                  </sizepolicy>
                 </property>
                 <property name="minimumSize">
                  <size>
-                  <width>200</width>
+                  <width>400</width>
                   <height>0</height>
                  </size>
                 </property>

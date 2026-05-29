@@ -623,30 +623,30 @@ void MainWindow::setupMotorStatusLights()
 
     // ---- 标题 ----
     QLabel *sectionTitle = new QLabel("状态指示灯");
-    sectionTitle->setStyleSheet("font-weight:bold; font-size:14px; padding:4px 0;");
+    sectionTitle->setStyleSheet("font-weight:bold; font-size:16px; padding:6px 0;");
     layout->addWidget(sectionTitle);
 
     // ---- 每电机一行 ----
     for (int m = 0; m < 2; ++m) {
         QHBoxLayout *row = new QHBoxLayout();
-        row->setSpacing(6);
+        row->setSpacing(12);  // 增加间距
 
         QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
-        title->setStyleSheet("font-weight:bold; font-size:13px;");
-        title->setFixedWidth(55);
+        title->setStyleSheet("font-weight:bold; font-size:15px;");
+        title->setFixedWidth(70);
         row->addWidget(title);
 
         for (int b = 0; b < 7; ++b) {
             // 方框灯：空 QLabel 用 background-color 表示开关状态
             QLabel *led = new QLabel();
-            led->setFixedSize(28, 28);
+            led->setFixedSize(36, 36);  // 放大灯的尺寸
             led->setStyleSheet(
-                "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
+                "QLabel { background-color: #555555; border: none; border-radius: 4px; }"
             );
             m_motorStatusLeds[m][b] = led;
 
             QLabel *nameLabel = new QLabel(bitNames[b]);
-            nameLabel->setStyleSheet("font-size: 12px; border: none; background: transparent;");
+            nameLabel->setStyleSheet("font-size: 14px; border: none; background: transparent;");
 
             row->addWidget(led);
             row->addWidget(nameLabel);
@@ -657,24 +657,24 @@ void MainWindow::setupMotorStatusLights()
 
     // ---- 系统状态行（预留） ----
     QHBoxLayout *sysRow = new QHBoxLayout();
-    sysRow->setSpacing(6);
+    sysRow->setSpacing(12);  // 增加间距
 
     QLabel *sysTitle = new QLabel("系统:");
-    sysTitle->setStyleSheet("font-weight:bold; font-size:13px;");
-    sysTitle->setFixedWidth(55);
+    sysTitle->setStyleSheet("font-weight:bold; font-size:15px;");
+    sysTitle->setFixedWidth(70);
     sysRow->addWidget(sysTitle);
 
     const QStringList sysBitNames = {"通信", "报警", "备用1", "备用2"};
     for (int i = 0; i < 4; ++i) {
         QLabel *sled = new QLabel();
-        sled->setFixedSize(28, 28);
+        sled->setFixedSize(36, 36);  // 放大灯的尺寸
         sled->setStyleSheet(
-            "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
+            "QLabel { background-color: #555555; border: none; border-radius: 4px; }"
         );
         m_systemStatusLeds[i] = sled;
 
         QLabel *sname = new QLabel(sysBitNames[i]);
-        sname->setStyleSheet("font-size: 12px; border: none; background: transparent;");
+        sname->setStyleSheet("font-size: 14px; border: none; background: transparent;");
 
         sysRow->addWidget(sled);
         sysRow->addWidget(sname);
