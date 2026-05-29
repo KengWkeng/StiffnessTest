@@ -28,6 +28,9 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     ui->setupUi(this);
     setWindowTitle("刚度测试控制系统");
 
+    // 默认全屏启动
+    showMaximized();
+
     // 初始化 QChart
     m_f1d1Series = new QScatterSeries();
     m_f1d1Series->setName("F1-D1");
@@ -51,6 +54,11 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     ui->chart1View->setRenderHint(QPainter::Antialiasing);
     ui->chart2View->setChart(m_chart2);
     ui->chart2View->setRenderHint(QPainter::Antialiasing);
+
+    // 设置左右面板的初始比例 (左:右 = 55:45)
+    QList<int> sizes;
+    sizes << 550 << 450;  // 总宽度1000的比例
+    ui->mainSplitter->setSizes(sizes);
 
     // 隐藏 extraInfoTable 垂直表头（.ui 属性在 Qt 6.10 中不支持）
     ui->extraInfoTable->verticalHeader()->setVisible(false);
@@ -359,9 +367,13 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     auto setLed = [](QLabel *led, bool on, const QString &onColor) {
         if (!led) return;
         if (on) {
-            led->setStyleSheet(QString("QLabel { color: %1; font-size: 14px; }").arg(onColor));
+            led->setStyleSheet(QString(
+                "QLabel { background-color: %1; border: 1px solid %1; border-radius: 2px; }"
+            ).arg(onColor));
         } else {
-            led->setStyleSheet("QLabel { color: #555555; font-size: 14px; }"); // 暗灰
+            led->setStyleSheet(
+                "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 2px; }"
+            );
         }
     };
 
@@ -543,7 +555,7 @@ void MainWindow::unlockExtraInfoTable()
     }
 }
 
-// ==================== 电机状态位指示灯（参考界面1.png） ====================
+// ==================== 电机+系统状态位指示灯（方框样式） ====================
 
 void MainWindow::setupMotorStatusLights()
 {
@@ -551,47 +563,69 @@ void MainWindow::setupMotorStatusLights()
         "到位", "回零完成", "运行中", "故障", "使能", "正软限位", "负软限位"
     };
 
-    QGroupBox *group = new QGroupBox("电机状态位 (bit灯 - 参考界面1.png)");
-    QVBoxLayout *mainV = new QVBoxLayout(group);
+    QVBoxLayout *layout = qobject_cast<QVBoxLayout*>(ui->statusLightsContainer->layout());
+    if (!layout) return;
 
+    // ---- 标题 ----
+    QLabel *sectionTitle = new QLabel("状态指示灯");
+    sectionTitle->setStyleSheet("font-weight:bold; font-size:14px; padding:4px 0;");
+    layout->addWidget(sectionTitle);
+
+    // ---- 每电机一行 ----
     for (int m = 0; m < 2; ++m) {
         QHBoxLayout *row = new QHBoxLayout();
+        row->setSpacing(6);
+
         QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
-        title->setStyleSheet("font-weight:bold; font-size:12px;");
+        title->setStyleSheet("font-weight:bold; font-size:13px;");
+        title->setFixedWidth(55);
         row->addWidget(title);
 
         for (int b = 0; b < 7; ++b) {
-            // 灯本体：用 ● 字符 + stylesheet 做彩色圆点
-            QLabel *led = new QLabel("●");
-            led->setAlignment(Qt::AlignCenter);
-            led->setFixedSize(16, 16);
-            led->setStyleSheet("QLabel { color: #555555; font-size: 14px; }"); // 默认灰色（灭）
+            // 方框灯：空 QLabel 用 background-color 表示开关状态
+            QLabel *led = new QLabel();
+            led->setFixedSize(28, 28);
+            led->setStyleSheet(
+                "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 3px; }"
+            );
             m_motorStatusLeds[m][b] = led;
 
             QLabel *nameLabel = new QLabel(bitNames[b]);
-            nameLabel->setStyleSheet("font-size: 11px;");
+            nameLabel->setStyleSheet("font-size: 12px;");
 
             row->addWidget(led);
             row->addWidget(nameLabel);
-            row->addSpacing(6);
         }
         row->addStretch();
-        mainV->addLayout(row);
+        layout->addLayout(row);
     }
 
-    // 把新 group 插入到 monitorLayout 中 sysStatusGroup 后面
-    QVBoxLayout *monitorLayout = ui->monitorScrollWidget->findChild<QVBoxLayout *>("monitorLayout");
-    if (monitorLayout) {
-        int idx = monitorLayout->indexOf(ui->sysStatusGroup);
-        if (idx >= 0) {
-            monitorLayout->insertWidget(idx + 1, group);
-        } else {
-            monitorLayout->addWidget(group);
-        }
-    } else {
-        // 兜底
-        mainV->addWidget(group);
+    // ---- 系统状态行（预留） ----
+    QHBoxLayout *sysRow = new QHBoxLayout();
+    sysRow->setSpacing(6);
+
+    QLabel *sysTitle = new QLabel("系统:");
+    sysTitle->setStyleSheet("font-weight:bold; font-size:13px;");
+    sysTitle->setFixedWidth(55);
+    sysRow->addWidget(sysTitle);
+
+    const QStringList sysBitNames = {"通信", "报警", "备用1", "备用2"};
+    for (int i = 0; i < 4; ++i) {
+        QLabel *sled = new QLabel();
+        sled->setFixedSize(28, 28);
+        sled->setStyleSheet(
+            "QLabel { background-color: #555555; border: 1px solid #777777; border-radius: 3px; }"
+        );
+        m_systemStatusLeds[i] = sled;
+
+        QLabel *sname = new QLabel(sysBitNames[i]);
+        sname->setStyleSheet("font-size: 12px;");
+
+        sysRow->addWidget(sled);
+        sysRow->addWidget(sname);
     }
+    sysRow->addStretch();
+    layout->addLayout(sysRow);
 }
 
 // ==================== 手动加载配置 / 连接设备 ====================

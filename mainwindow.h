@@ -80,10 +80,13 @@ private:
     int m_lastValidTabIndex = 0;  // 用于页面锁定保护
     int m_dataPointCount = 0;     // 当前记录的数据点数量（用于UI显示）
 
-    // 电机状态位指示灯（参考界面1.png设计，每电机7个bit做独立“灯”）
+    // 电机状态位指示灯（方框样式，每电机7个bit）
     // 顺序与 MotorStatus 位定义一致：
     // 0:到位, 1:回零完成, 2:运行中, 3:故障, 4:使能, 5:正软限位, 6:负软限位
     QLabel *m_motorStatusLeds[2][7] {};
+
+    // 系统状态指示灯（预留4个槽位供后续使用）
+    QLabel *m_systemStatusLeds[4] {};
 
     // 手动模式保护提示（位置不为0时显示）
     QLabel *m_manualNotAtZeroWarningLabel = nullptr;
