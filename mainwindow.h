@@ -70,6 +70,8 @@ private:
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
     void showOfflinePopup();         // 合并弹窗（去抖）
+    void showInlineError(const QString &msg);
+    void clearInlineError();
 
     // 图表坐标轴动态更新（带10%边界）
     void updateChartRanges();
@@ -98,6 +100,7 @@ private:
 
     // 系统状态指示灯：0=通信, 1=报警
     QLabel *m_systemStatusLeds[2] {};
+    QLabel *m_errorLabel = nullptr;
 
     // 手动模式保护提示（位置不为0时显示）
     QLabel *m_manualNotAtZeroWarningLabel = nullptr;

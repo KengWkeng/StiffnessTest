@@ -525,9 +525,8 @@ void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 
 void MainWindow::onOverloadAlarm(int channel, double rawValue)
 {
-    QMessageBox::critical(this, "过载报警",
-        QString("力传感器通道%1过载！值: %2 N，已触发急停+回零")
-            .arg(channel).arg(rawValue, 0, 'f', 3));
+    showInlineError(QString("⚠ 力传感器通道%1过载！%2 N，已触发急停+回零")
+        .arg(channel).arg(rawValue, 0, 'f', 3));
 }
 
 void MainWindow::onAutoProgressUpdated(int round, int total, int step, int totalSteps)
@@ -752,7 +751,14 @@ void MainWindow::setupMotorStatusLights()
         sysRow->addWidget(sled);
         sysRow->addWidget(sname);
     }
-    sysRow->addStretch();
+
+    m_errorLabel = new QLabel();
+    m_errorLabel->setWordWrap(true);
+    m_errorLabel->setMinimumHeight(36);
+    m_errorLabel->setStyleSheet(
+        "color:transparent;background:#fafafa;border:1px solid #e0e0e0;"
+        "border-radius:3px;padding:2px 6px;font-size:9pt;");
+    sysRow->addWidget(m_errorLabel, 1);
     containerLayout->addLayout(sysRow);
 }
 
@@ -765,7 +771,7 @@ void MainWindow::onLoadConfig()
     if (filePath.isEmpty()) return;
 
     if (!m_config->loadFromFile(filePath)) {
-        QMessageBox::warning(this, "配置加载失败", m_config->lastError());
+        showInlineError("配置加载失败：" + m_config->lastError());
         return;
     }
     ui->serialStatusLabel->setText(
@@ -911,10 +917,8 @@ void MainWindow::onDeviceOffline(const QString &deviceName, quint8 slaveId)
     // 报警灯变红
     setSystemStatusLed(1, true, "#f44336");
 
-    // 去抖：300ms内多个设备掉线合并为一个弹窗
-    if (!m_offlinePopupVisible) {
-        m_offlinePopupTimer->start(300);
-    }
+    // 去抖：300ms内多个设备掉线合并为一条错误
+    m_offlinePopupTimer->start(300);
 }
 
 void MainWindow::onDeviceOnline(const QString &deviceName, quint8 slaveId)
@@ -923,18 +927,10 @@ void MainWindow::onDeviceOnline(const QString &deviceName, quint8 slaveId)
     qDebug() << "Device online:" << deviceName << "slaveId:" << slaveId;
 
     if (m_offlineDeviceNames.isEmpty()) {
-        // 所有设备恢复：关闭弹窗，状态灯恢复绿色
+        // 所有设备恢复：状态灯恢复绿色，清除错误提示
         setSystemStatusLed(0, true, "#00c853");
         setSystemStatusLed(1, false, "");
-        // 如果弹窗还在显示，关闭它（通过查找子窗口）
-        QWidgetList topLevels = QApplication::topLevelWidgets();
-        for (QWidget *w : topLevels) {
-            if (w->windowTitle() == "设备离线告警" && w->isVisible()) {
-                w->close();
-                m_offlinePopupVisible = false;
-                break;
-            }
-        }
+        clearInlineError();
     }
 }
 
@@ -943,6 +939,7 @@ void MainWindow::onAllDevicesOnlineChanged(bool allOnline)
     if (allOnline) {
         setSystemStatusLed(0, true, "#00c853");  // 通信正常
         setSystemStatusLed(1, false, "");        // 无报警
+        clearInlineError();
     }
 }
 
@@ -950,22 +947,28 @@ void MainWindow::showOfflinePopup()
 {
     if (m_offlineDeviceNames.isEmpty()) return;
 
-    m_offlinePopupVisible = true;
     QStringList sorted = m_offlineDeviceNames.values();
     sorted.sort();
-    QString body = sorted.join("\n");
+    showInlineError("设备离线：" + sorted.join("、"));
+}
 
-    // 模态弹窗：用户必须确认
-    QMessageBox *box = new QMessageBox(this);
-    box->setWindowTitle("设备离线告警");
-    box->setIcon(QMessageBox::Critical);
-    box->setText(QString("以下设备通信超时，请检查硬件连接：\n\n%1").arg(body));
-    box->setStandardButtons(QMessageBox::Ok);
-    box->setAttribute(Qt::WA_DeleteOnClose);
-    connect(box, &QMessageBox::destroyed, this, [this]() {
-        m_offlinePopupVisible = false;
-    });
-    box->show();
+void MainWindow::showInlineError(const QString &msg)
+{
+    if (!m_errorLabel) return;
+    QString cur = m_errorLabel->text();
+    m_errorLabel->setText(cur.isEmpty() ? msg : cur + "\n" + msg);
+    m_errorLabel->setStyleSheet(
+        "color:#c62828;background:#ffebee;border:1px solid #ef9a9a;"
+        "border-radius:3px;padding:2px 6px;font-size:9pt;");
+}
+
+void MainWindow::clearInlineError()
+{
+    if (!m_errorLabel) return;
+    m_errorLabel->clear();
+    m_errorLabel->setStyleSheet(
+        "color:transparent;background:#fafafa;border:1px solid #e0e0e0;"
+        "border-radius:3px;padding:2px 6px;font-size:9pt;");
 }
 
 
