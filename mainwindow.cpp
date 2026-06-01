@@ -257,6 +257,11 @@ void MainWindow::setupUiConnections()
     // --- MANUAL 模式: 停止所有电机 ---
     connect(ui->manualStopAllBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAllMotors);
 
+    // --- MANUAL 模式: 传感器校准（与 PREP 页相同功能） ---
+    connect(ui->manualSetZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
+    connect(ui->manualLoadCellZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::setLoadCellZero);
+    connect(ui->manualDispZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::zeroDisplacementSensors);
+
     // --- MANUAL 模式: 新建实验 ---
     connect(ui->manualNewExperimentBtn, &QPushButton::clicked, this, [this]() {
         QString desc = ui->manualExperimentNameEdit->text();
@@ -962,4 +967,5 @@ void MainWindow::showOfflinePopup()
     });
     box->show();
 }
+
 

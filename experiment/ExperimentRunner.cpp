@@ -51,10 +51,25 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
     auto presence = m_config->devicePresence();
 
     // === 创建电机实例 ===
-    for (const auto &cfg : m_config->motorConfigs()) {
-        auto *motor = new ModbusMotor(cfg, adapter);
-        motor->initialize();  // 发送初始化命令（方向/速度/限位停车）
-        m_motorPtrs.append(motor);
+    // Motor_Left → 槽位0，Motor_Right → 槽位1，其余按数组顺序追加
+    {
+        IMotor *motorLeft = nullptr;
+        IMotor *motorRight = nullptr;
+        QVector<IMotor*> otherMotors;
+        for (const auto &cfg : m_config->motorConfigs()) {
+            auto *motor = new ModbusMotor(cfg, adapter);
+            motor->initialize();
+            if (cfg.name == "Motor_Left")
+                motorLeft = motor;
+            else if (cfg.name == "Motor_Right")
+                motorRight = motor;
+            else
+                otherMotors.append(motor);
+        }
+        if (motorLeft)  m_motorPtrs.append(motorLeft);
+        if (motorRight) m_motorPtrs.append(motorRight);
+        for (int i = 0; i < otherMotors.size(); ++i)
+            m_motorPtrs.append(otherMotors[i]);
     }
     m_coordinator->setMotors(m_motorPtrs);
 
@@ -76,16 +91,36 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
     }
 
     // === 创建位移传感器实例 ===
-    for (const auto &cfg : m_config->displacementSensorConfigs()) {
-        auto *disp = new ModbusDisplacementSensor(cfg, adapter);
-        m_dispPtrs.append(disp);
-        int idx = m_dispPtrs.size() - 1;
-        connect(disp, &IDisplacementSensor::displacementRead, this,
-                [this, idx](double v) {
-                    if (idx == 0)      m_cachedDispSensor1 = v;
-                    else if (idx == 1) m_cachedDispSensor2 = v;
-                    emit displacementUpdated(idx, v);
-                });
+    // DisplacementSensor_1 → 槽位0，DisplacementSensor_2 → 槽位1，其余按数组顺序追加
+    {
+        ModbusDisplacementSensor *disp1 = nullptr;
+        ModbusDisplacementSensor *disp2 = nullptr;
+        QVector<ModbusDisplacementSensor*> otherDisp;
+        for (const auto &cfg : m_config->displacementSensorConfigs()) {
+            auto *disp = new ModbusDisplacementSensor(cfg, adapter);
+            if (cfg.name == "DisplacementSensor_1")
+                disp1 = disp;
+            else if (cfg.name == "DisplacementSensor_2")
+                disp2 = disp;
+            else
+                otherDisp.append(disp);
+        }
+
+        auto connectDisp = [this](ModbusDisplacementSensor *disp, int idx) {
+            m_dispPtrs.append(disp);
+            connect(disp, &IDisplacementSensor::displacementRead, this,
+                    [this, idx](double v) {
+                        if (idx == 0)      m_cachedDispSensor1 = v;
+                        else if (idx == 1) m_cachedDispSensor2 = v;
+                        emit displacementUpdated(idx, v);
+                    });
+        };
+
+        if (disp1) connectDisp(disp1, 0);
+        if (disp2) connectDisp(disp2, 1);
+        int nextIdx = 2;
+        for (int i = 0; i < otherDisp.size(); ++i)
+            connectDisp(otherDisp[i], nextIdx++);
     }
 
     // === 连接电机信号 ===
