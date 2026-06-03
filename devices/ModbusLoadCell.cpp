@@ -51,16 +51,12 @@ void ModbusLoadCell::onAdapterReply(quint8 slaveId, quint16 addr, QVector<quint1
         return;
     }
 
-    // 过载检测
-    if (qAbs(raw1) > m_config.rawAlarmLimit) {
+    // 过载检测：只报警，不中断数据更新
+    if (qAbs(raw1) > m_config.rawAlarmLimit)
         emit overloadAlarm(1, raw1);
-        return;
-    }
-    if (qAbs(raw2) > m_config.rawAlarmLimit) {
+    if (qAbs(raw2) > m_config.rawAlarmLimit)
         emit overloadAlarm(2, raw2);
-        return;
-    }
 
-    // 正常输出：原始值(N) + 显示值（减去偏移）
+    // 始终输出数据，让 UI 持续显示实际值
     emit forceRead(raw1, raw2, raw1 - m_zeroCh1, raw2 - m_zeroCh2);
 }

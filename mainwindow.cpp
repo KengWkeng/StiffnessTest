@@ -525,7 +525,7 @@ void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 
 void MainWindow::onOverloadAlarm(int channel, double rawValue)
 {
-    showInlineError(QString("⚠ 力传感器通道%1过载！%2 N，已触发急停+回零")
+    showInlineError("overload", QString("⚠ 力传感器通道%1过载！%2 N")
         .arg(channel).arg(rawValue, 0, 'f', 3));
 }
 
@@ -771,7 +771,7 @@ void MainWindow::onLoadConfig()
     if (filePath.isEmpty()) return;
 
     if (!m_config->loadFromFile(filePath)) {
-        showInlineError("配置加载失败：" + m_config->lastError());
+        showInlineError("config", "配置加载失败：" + m_config->lastError());
         return;
     }
     ui->serialStatusLabel->setText(
@@ -930,7 +930,7 @@ void MainWindow::onDeviceOnline(const QString &deviceName, quint8 slaveId)
         // 所有设备恢复：状态灯恢复绿色，清除错误提示
         setSystemStatusLed(0, true, "#00c853");
         setSystemStatusLed(1, false, "");
-        clearInlineError();
+        clearInlineError("offline");
     }
 }
 
@@ -939,7 +939,7 @@ void MainWindow::onAllDevicesOnlineChanged(bool allOnline)
     if (allOnline) {
         setSystemStatusLed(0, true, "#00c853");  // 通信正常
         setSystemStatusLed(1, false, "");        // 无报警
-        clearInlineError();
+        clearInlineError("offline");
     }
 }
 
@@ -949,26 +949,37 @@ void MainWindow::showOfflinePopup()
 
     QStringList sorted = m_offlineDeviceNames.values();
     sorted.sort();
-    showInlineError("设备离线：" + sorted.join("、"));
+    showInlineError("offline", "设备离线：" + sorted.join("、"));
 }
 
-void MainWindow::showInlineError(const QString &msg)
+void MainWindow::showInlineError(const QString &key, const QString &msg)
+{
+    m_inlineErrors[key] = msg;
+    refreshErrorLabel();
+}
+
+void MainWindow::clearInlineError(const QString &key)
+{
+    if (key.isEmpty())
+        m_inlineErrors.clear();
+    else
+        m_inlineErrors.remove(key);
+    refreshErrorLabel();
+}
+
+void MainWindow::refreshErrorLabel()
 {
     if (!m_errorLabel) return;
-    QString cur = m_errorLabel->text();
-    m_errorLabel->setText(cur.isEmpty() ? msg : cur + "\n" + msg);
-    m_errorLabel->setStyleSheet(
-        "color:#c62828;background:#ffebee;border:1px solid #ef9a9a;"
-        "border-radius:3px;padding:2px 6px;font-size:9pt;");
+    if (m_inlineErrors.isEmpty()) {
+        m_errorLabel->clear();
+        m_errorLabel->setStyleSheet(
+            "color:transparent;background:#fafafa;border:1px solid #e0e0e0;"
+            "border-radius:3px;padding:2px 6px;font-size:9pt;");
+    } else {
+        m_errorLabel->setText(QStringList(m_inlineErrors.values()).join("\n"));
+        m_errorLabel->setStyleSheet(
+            "color:#c62828;background:#ffebee;border:1px solid #ef9a9a;"
+            "border-radius:3px;padding:2px 6px;font-size:9pt;");
+    }
 }
-
-void MainWindow::clearInlineError()
-{
-    if (!m_errorLabel) return;
-    m_errorLabel->clear();
-    m_errorLabel->setStyleSheet(
-        "color:transparent;background:#fafafa;border:1px solid #e0e0e0;"
-        "border-radius:3px;padding:2px 6px;font-size:9pt;");
-}
-
 

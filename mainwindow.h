@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QChart>
 #include <QScatterSeries>
+#include <QMap>
 #include "experiment/ExperimentRunner.h"
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
@@ -70,8 +71,9 @@ private:
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
     void showOfflinePopup();         // 合并弹窗（去抖）
-    void showInlineError(const QString &msg);
-    void clearInlineError();
+    void showInlineError(const QString &key, const QString &msg);
+    void clearInlineError(const QString &key = QString());
+    void refreshErrorLabel();
 
     // 图表坐标轴动态更新（带10%边界）
     void updateChartRanges();
@@ -118,6 +120,7 @@ private:
     QSet<QString> m_offlineDeviceNames;
     QTimer *m_offlinePopupTimer = nullptr;
     bool m_offlinePopupVisible = false;
+    QMap<QString, QString> m_inlineErrors; // key → 消息，同key覆盖，不同key并存
 };
 
 #endif // MAINWINDOW_H

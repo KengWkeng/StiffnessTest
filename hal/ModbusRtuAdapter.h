@@ -81,7 +81,7 @@ private:
     QHash<quint8, int> m_slaveTimeouts;
     QHash<quint8, bool> m_slaveOffline; // 当前是否已标记掉线
     static constexpr int MAX_CONSECUTIVE_TIMEOUTS = 3;
-    static constexpr int SLAVE_TIMEOUT_THRESHOLD = 2; // 单设备2次连续超时即告警
+    static constexpr int SLAVE_TIMEOUT_THRESHOLD = 1; // 单设备1次超时即告警
 
     int m_timeoutMs = 500;
     int m_numberOfRetries = 3;

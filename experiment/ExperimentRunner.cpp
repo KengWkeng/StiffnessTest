@@ -448,7 +448,6 @@ void ExperimentRunner::onDwellTimerTimeout()
 void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 {
     emit overloadAlarm(channel, rawValue);
-    emergencyStop();  // 过载 → 急停+回零
 }
 
 // ==================== 停止/急停 ====================
