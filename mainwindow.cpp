@@ -684,7 +684,7 @@ void MainWindow::setupMotorStatusLights()
     // 动态创建容器（不在 .ui 中，避免 Designer 误删）
     QWidget *container = new QWidget();
     container->setObjectName("statusLightsContainer");
-    container->setStyleSheet("background:#f8f8f8;border:1px solid #e0e0e0;border-radius:3px");
+    container->setStyleSheet("QWidget#statusLightsContainer{background:#f8f8f8;border:1px solid #e0e0e0;border-radius:3px}");
     QVBoxLayout *containerLayout = new QVBoxLayout(container);
     containerLayout->setContentsMargins(8, 6, 8, 6);
     containerLayout->setSpacing(4);

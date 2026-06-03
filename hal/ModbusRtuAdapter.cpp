@@ -252,11 +252,14 @@ void ModbusRtuAdapter::onModbusReplyFinished()
         for (uint i = 0; i < unit.valueCount(); ++i)
             values.append(unit.value(i));
         emit replyReceived(slaveId, unit.startAddress(), values, ts);
-    } else if (reply->error() == QModbusDevice::TimeoutError) {
-        m_consecutiveTimeouts++;
+    } else {
+        // TimeoutError / ProtocolError / ReplyAbortedError 等所有失败都计入超时
         recordSlaveTimeout(slaveId);
-        if (m_consecutiveTimeouts >= MAX_CONSECUTIVE_TIMEOUTS)
-            emit busFault();
+        if (reply->error() == QModbusDevice::TimeoutError) {
+            m_consecutiveTimeouts++;
+            if (m_consecutiveTimeouts >= MAX_CONSECUTIVE_TIMEOUTS)
+                emit busFault();
+        }
     }
 
     m_busy = false;

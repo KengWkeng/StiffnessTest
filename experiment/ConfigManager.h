@@ -32,8 +32,8 @@ struct MotorConfig {
     double softLimitForward_mm = 50.0;
     double softLimitReverse_mm = -50.0;
 
-    // 脉冲常数：2500 pulses/rev / 0.25 mm/rev = 10000 pulses/mm（最小分度 0.0001mm）
-    static constexpr double kPulsesPerMm = 10000.0;
+    // 脉冲常数：25000 pulses/rev / 0.25 mm/rev = 100000 pulses/mm（最小分度 0.00001mm）
+    static constexpr double kPulsesPerMm = 100000.0;
 
     double mmToPulses(double mm) const {
         return mm * kPulsesPerMm;
