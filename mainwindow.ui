@@ -191,6 +191,41 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="goHomeButton">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>110</width>
+            <height>42</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>180</width>
+            <height>48</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <family>Microsoft YaHei</family>
+            <pointsize>-1</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton{background-color:#ff9800;color:white;border:2px solid #e65100;border-radius:6px;padding:8px 16px;font-weight:bold;font-size:14px}QPushButton:hover{background-color:#f57c00}QPushButton:pressed{background-color:#e65100}</string>
+          </property>
+          <property name="text">
+           <string>回零</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="emergencyButton">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
@@ -221,7 +256,7 @@
            <string notr="true">QPushButton{background-color:#dc3545;color:white;border:2px solid #a71d2a;border-radius:6px;padding:8px 16px;font-weight:bold;font-size:14px}QPushButton:hover{background-color:#c82333}QPushButton:pressed{background-color:#bd2130}</string>
           </property>
           <property name="text">
-           <string>急停+回零</string>
+           <string>急停</string>
           </property>
          </widget>
         </item>
@@ -889,7 +924,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QPushButton" name="stopM1Btn">
+                  <widget class="QPushButton" name="prepEmergencyBtn">
                    <property name="minimumSize">
                     <size>
                      <width>110</width>
@@ -898,15 +933,16 @@
                    </property>
                    <property name="font">
                     <font>
+                     <family>Microsoft YaHei</family>
                      <pointsize>14</pointsize>
                      <bold>true</bold>
                     </font>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
+                    <string notr="true">QPushButton{background-color:#dc3545;color:white;border:2px solid #a71d2a;border-radius:3px;font-weight:bold;font-size:14px}QPushButton:hover{background-color:#c82333}QPushButton:pressed{background-color:#bd2130}</string>
                    </property>
                    <property name="text">
-                    <string>停止 M1</string>
+                    <string>急停</string>
                    </property>
                   </widget>
                  </item>
@@ -1017,28 +1053,6 @@
                    </property>
                    <property name="text">
                     <string>移动 M2</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="stopM2Btn">
-                   <property name="minimumSize">
-                    <size>
-                     <width>110</width>
-                     <height>44</height>
-                    </size>
-                   </property>
-                   <property name="font">
-                    <font>
-                     <pointsize>14</pointsize>
-                     <bold>true</bold>
-                    </font>
-                   </property>
-                   <property name="styleSheet">
-                    <string notr="true">QPushButton{color:white;background-color:#f44336;border:none;border-radius:3px;font-weight:bold}QPushButton:hover{background:#d32f2f}QPushButton:pressed{background:#b71c1c}</string>
-                   </property>
-                   <property name="text">
-                    <string>停止 M2</string>
                    </property>
                   </widget>
                  </item>

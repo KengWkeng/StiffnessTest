@@ -188,8 +188,9 @@ void MainWindow::setupUiConnections()
         ui->zeroStatusLabel->setText("零点: 已设置");
     });
 
-    // --- 急停按钮 ---
-    connect(ui->emergencyButton, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStop);
+    // --- 急停 / 回零 ---
+    connect(ui->emergencyButton, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
+    connect(ui->goHomeButton, &QPushButton::clicked, m_runner, &ExperimentRunner::goHome);
 
     // --- 加载配置 / 连接设备 ---
     connect(ui->loadConfigButton, &QPushButton::clicked, this, &MainWindow::onLoadConfig);
@@ -204,12 +205,7 @@ void MainWindow::setupUiConnections()
         m_runner->moveMotor(1, ui->m2TargetSpinBox->value(),
                              m_config->motorConfigs().at(1).defaultSpeed);
     });
-    connect(ui->stopM1Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->stopMotor(0);
-    });
-    connect(ui->stopM2Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->stopMotor(1);
-    });
+    connect(ui->prepEmergencyBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
     connect(ui->setZeroButton, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
     connect(ui->loadCellZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::setLoadCellZero);
     connect(ui->dispZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::zeroDisplacementSensors);
@@ -255,7 +251,7 @@ void MainWindow::setupUiConnections()
     });
 
     // --- MANUAL 模式: 停止所有电机 ---
-    connect(ui->manualStopAllBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAllMotors);
+    connect(ui->manualStopAllBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
 
     // --- MANUAL 模式: 传感器校准（与 PREP 页相同功能） ---
     connect(ui->manualSetZeroBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);

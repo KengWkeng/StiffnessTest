@@ -276,12 +276,6 @@ void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed
     m_motorPtrs[motorIndex]->moveToPosition(target_mm, speed);
 }
 
-void ExperimentRunner::stopMotor(int motorIndex)
-{
-    if (motorIndex < 0 || motorIndex >= m_motorPtrs.size()) return;
-    m_motorPtrs[motorIndex]->stop();
-}
-
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
     m_coordinator->syncMoveToPosition(target_mm, speed);
@@ -463,8 +457,7 @@ void ExperimentRunner::stopExperiment()
 
 void ExperimentRunner::stopAllMotors()
 {
-    for (auto *motor : m_motorPtrs)
-        motor->stop();
+    emergencyStopOnly();
 }
 
 void ExperimentRunner::stopAutoAndReturn()
@@ -472,6 +465,22 @@ void ExperimentRunner::stopAutoAndReturn()
     resetAutoProgress();
     m_coordinator->resetMoveSession();
     emergencyStop();
+}
+
+void ExperimentRunner::emergencyStopOnly()
+{
+    auto motorCfgs = m_config->motorConfigs();
+    if (motorCfgs.size() >= 2)
+        m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[1].slaveId);
+    else if (motorCfgs.size() == 1)
+        m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[0].slaveId);
+    m_dwellTimer.stop();
+}
+
+void ExperimentRunner::goHome()
+{
+    double speed = m_config->motorConfigs().first().defaultSpeed;
+    m_coordinator->syncMoveToPosition(0.0, speed);
 }
 
 void ExperimentRunner::emergencyStop()
