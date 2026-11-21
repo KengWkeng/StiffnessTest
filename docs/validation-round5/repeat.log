@@ -1,0 +1,186 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+      Start  1: stiffness_motion_bridge
+    Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  1: stiffness_motion_bridge
+    Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  1: stiffness_motion_bridge
+    Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  1: stiffness_motion_bridge
+    Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  1: stiffness_motion_bridge
+ 1/18 Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  2: motion_admission_capacity
+    Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+      Start  2: motion_admission_capacity
+    Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+      Start  2: motion_admission_capacity
+    Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+      Start  2: motion_admission_capacity
+    Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+      Start  2: motion_admission_capacity
+ 2/18 Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+      Start  3: motion_command_lifecycle
+    Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  3: motion_command_lifecycle
+    Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  3: motion_command_lifecycle
+    Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  3: motion_command_lifecycle
+    Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  3: motion_command_lifecycle
+ 3/18 Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  4: motion_planners
+    Test  #4: motion_planners ..................   Passed    0.00 sec
+      Start  4: motion_planners
+    Test  #4: motion_planners ..................   Passed    0.00 sec
+      Start  4: motion_planners
+    Test  #4: motion_planners ..................   Passed    0.00 sec
+      Start  4: motion_planners
+    Test  #4: motion_planners ..................   Passed    0.00 sec
+      Start  4: motion_planners
+ 4/18 Test  #4: motion_planners ..................   Passed    0.00 sec
+      Start  5: motion_csp_proxy
+    Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+      Start  5: motion_csp_proxy
+    Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+      Start  5: motion_csp_proxy
+    Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+      Start  5: motion_csp_proxy
+    Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+      Start  5: motion_csp_proxy
+ 5/18 Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+      Start  6: motion_constraints
+    Test  #6: motion_constraints ...............   Passed    0.00 sec
+      Start  6: motion_constraints
+    Test  #6: motion_constraints ...............   Passed    0.00 sec
+      Start  6: motion_constraints
+    Test  #6: motion_constraints ...............   Passed    0.00 sec
+      Start  6: motion_constraints
+    Test  #6: motion_constraints ...............   Passed    0.00 sec
+      Start  6: motion_constraints
+ 6/18 Test  #6: motion_constraints ...............   Passed    0.00 sec
+      Start  7: motion_ipc_expiry
+    Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  7: motion_ipc_expiry
+    Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  7: motion_ipc_expiry
+    Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  7: motion_ipc_expiry
+    Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  7: motion_ipc_expiry
+ 7/18 Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  8: motion_virtual_cycle
+    Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+      Start  8: motion_virtual_cycle
+    Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+      Start  8: motion_virtual_cycle
+    Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+      Start  8: motion_virtual_cycle
+    Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+      Start  8: motion_virtual_cycle
+ 8/18 Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+      Start  9: motion_stiffness_facade
+    Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+      Start  9: motion_stiffness_facade
+    Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+      Start  9: motion_stiffness_facade
+    Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+      Start  9: motion_stiffness_facade
+    Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+      Start  9: motion_stiffness_facade
+ 9/18 Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+      Start 10: diagnostic_companion
+    Test #10: diagnostic_companion .............   Passed    0.29 sec
+      Start 10: diagnostic_companion
+    Test #10: diagnostic_companion .............   Passed    0.29 sec
+      Start 10: diagnostic_companion
+    Test #10: diagnostic_companion .............   Passed    0.30 sec
+      Start 10: diagnostic_companion
+    Test #10: diagnostic_companion .............   Passed    0.30 sec
+      Start 10: diagnostic_companion
+10/18 Test #10: diagnostic_companion .............   Passed    0.31 sec
+      Start 11: hardware_inventory
+    Test #11: hardware_inventory ...............   Passed    0.01 sec
+      Start 11: hardware_inventory
+    Test #11: hardware_inventory ...............   Passed    0.01 sec
+      Start 11: hardware_inventory
+    Test #11: hardware_inventory ...............   Passed    0.01 sec
+      Start 11: hardware_inventory
+    Test #11: hardware_inventory ...............   Passed    0.01 sec
+      Start 11: hardware_inventory
+11/18 Test #11: hardware_inventory ...............   Passed    0.01 sec
+      Start 12: readonly_runner
+    Test #12: readonly_runner ..................   Passed    0.02 sec
+      Start 12: readonly_runner
+    Test #12: readonly_runner ..................   Passed    0.02 sec
+      Start 12: readonly_runner
+    Test #12: readonly_runner ..................   Passed    0.01 sec
+      Start 12: readonly_runner
+    Test #12: readonly_runner ..................   Passed    0.01 sec
+      Start 12: readonly_runner
+12/18 Test #12: readonly_runner ..................   Passed    0.01 sec
+      Start 13: hardware_readiness
+    Test #13: hardware_readiness ...............   Passed    0.01 sec
+      Start 13: hardware_readiness
+    Test #13: hardware_readiness ...............   Passed    0.01 sec
+      Start 13: hardware_readiness
+    Test #13: hardware_readiness ...............   Passed    0.01 sec
+      Start 13: hardware_readiness
+    Test #13: hardware_readiness ...............   Passed    0.01 sec
+      Start 13: hardware_readiness
+13/18 Test #13: hardware_readiness ...............   Passed    0.01 sec
+      Start 14: observed_hardware_readiness
+    Test #14: observed_hardware_readiness ......   Passed    0.01 sec
+      Start 14: observed_hardware_readiness
+    Test #14: observed_hardware_readiness ......   Passed    0.02 sec
+      Start 14: observed_hardware_readiness
+    Test #14: observed_hardware_readiness ......   Passed    0.01 sec
+      Start 14: observed_hardware_readiness
+    Test #14: observed_hardware_readiness ......   Passed    0.01 sec
+      Start 14: observed_hardware_readiness
+14/18 Test #14: observed_hardware_readiness ......   Passed    0.01 sec
+      Start 15: observed_readonly_runner
+    Test #15: observed_readonly_runner .........   Passed    0.01 sec
+      Start 15: observed_readonly_runner
+    Test #15: observed_readonly_runner .........   Passed    0.01 sec
+      Start 15: observed_readonly_runner
+    Test #15: observed_readonly_runner .........   Passed    0.02 sec
+      Start 15: observed_readonly_runner
+    Test #15: observed_readonly_runner .........   Passed    0.01 sec
+      Start 15: observed_readonly_runner
+15/18 Test #15: observed_readonly_runner .........   Passed    0.01 sec
+      Start 16: diagnostic
+    Test #16: diagnostic .......................   Passed    0.06 sec
+      Start 16: diagnostic
+    Test #16: diagnostic .......................   Passed    0.06 sec
+      Start 16: diagnostic
+    Test #16: diagnostic .......................   Passed    0.06 sec
+      Start 16: diagnostic
+    Test #16: diagnostic .......................   Passed    0.06 sec
+      Start 16: diagnostic
+16/18 Test #16: diagnostic .......................   Passed    0.06 sec
+      Start 17: planning_config
+    Test #17: planning_config ..................   Passed    0.02 sec
+      Start 17: planning_config
+    Test #17: planning_config ..................   Passed    0.02 sec
+      Start 17: planning_config
+    Test #17: planning_config ..................   Passed    0.02 sec
+      Start 17: planning_config
+    Test #17: planning_config ..................   Passed    0.02 sec
+      Start 17: planning_config
+17/18 Test #17: planning_config ..................   Passed    0.02 sec
+      Start 18: simulated_business
+    Test #18: simulated_business ...............   Passed    0.26 sec
+      Start 18: simulated_business
+    Test #18: simulated_business ...............   Passed    0.23 sec
+      Start 18: simulated_business
+    Test #18: simulated_business ...............   Passed    0.22 sec
+      Start 18: simulated_business
+    Test #18: simulated_business ...............   Passed    0.22 sec
+      Start 18: simulated_business
+18/18 Test #18: simulated_business ...............   Passed    0.22 sec
+
+100% tests passed, 0 tests failed out of 18
+
+Total Test time (real) =   3.45 sec

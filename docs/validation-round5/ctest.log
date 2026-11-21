@@ -1,0 +1,2701 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: stiffness_motion_bridge
+
+1: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/test_stiffness_motion_bridge
+1: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline
+1: Test timeout computed to be: 1500
+1: PASS: refuses to invent missing thresholds
+1: PASS: startBalance with complete criteria
+1: PASS: starts in contact seek
+1: PASS: StartBalance ingested via MotionClient
+1: PASS: cannot enter B before qualification
+1: PASS: s = (qL+qR)/2
+1: PASS: b = (qL-qR)/2
+1: PASS: jaw closure is 2s
+1: PASS: s,b from application axes, not raw sensors
+1: PASS: zero-force quality update
+1: PASS: zero force is not balance
+1: PASS: not qualified
+1: PASS: contact but window incomplete
+1: PASS: window not yet satisfied
+1: PASS: not qualified before window
+1: PASS: window elapsed
+1: PASS: qualified after window
+1: PASS: phase becomes qualified
+1: PASS: B starts only after qualified
+1: PASS: in phase B
+1: PASS: phase B keeps the balance offset
+1: PASS: quality drop in B triggers software stop
+1: PASS: imbalance latched
+1: PASS: quality drop in B does not silently return to A
+1: PASS: previous sample kept
+1: PASS: velocity from homologous samples
+1: PASS: 1 mm over 1 s is 1 mm/s
+1: PASS: repeated seq is HeldRepeat, not a new measurement
+1: PASS: invalid sample has no velocity
+1: PASS: timeout case start
+1: PASS: refresh after sensor timeout
+1: PASS: timed-out force is not valid
+1: PASS: timeout prevents qualification
+1: PASS: no-velocity start
+1: PASS: refresh without measured velocity
+1: PASS: missing velocity is not settled
+1: PASS: do not invent velocity to qualify
+1: test_stiffness_motion_bridge: all 37 tests passed
+ 1/18 Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+test 2
+      Start  2: motion_admission_capacity
+
+2: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_admission_capacity
+2: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+2: Test timeout computed to be: 1500
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: terminal history remains bounded at 32
+2: PASS: explicit safe session rotation
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: terminal history remains bounded at 32
+2: PASS: explicit safe session rotation
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: 96 submissions enqueue
+2: PASS: 96 admissions succeed with explicit rotations
+2: PASS: every dequeued command has receipt
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: bounded history rotation advanced epoch twice
+2: PASS: terminal ID replay refused in same epoch
+2: PASS: replay rejection acknowledged
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: preload 31 entries
+2: PASS: queue admits two before table-capacity check
+2: PASS: table competition produces explicit full
+2: PASS: no partial ready-batch admission
+2: PASS: first member receives rollback rejection
+2: PASS: failing member receives capacity rejection
+2: PASS: nonterminal entries prevent session reset
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: fill command queue
+2: PASS: queue full rejected before consumption
+2: PASS: fill bounded receipt channel
+2: PASS: fill bounded receipt channel
+2: PASS: fill bounded receipt channel
+2: PASS: fill bounded receipt channel
+2: PASS: 32 receipts retained without overwrite
+2: PASS: queued before table refusal is still only queue-admitted
+2: PASS: receipt backpressure keeps command in queue
+2: PASS: all original receipts retained
+2: PASS: cancel queued behind ordinary full-table command
+2: PASS: ordinary table full reported after control
+2: PASS: cancel processed despite normal table exhaustion
+2: PASS: control and ordinary refusal both have receipts, no ticket loss
+2: PASS: all-terminal drained state can rotate
+2: PASS: pending receipt/nonterminal prevent rotation
+2: PASS: stale client cancel rejected after rotation
+2: PASS: stale cancel cannot touch new epoch ticket
+2: PASS: stale control refusal acknowledged
+2: PASS: fresh client cancellation confirmed
+2: PASS: stale ordinary client rejected after rotation
+2: PASS: stale ordinary rejection is explicit and does not reserve ID
+2: PASS: fresh epoch may use ID refused from stale epoch
+2: PASS: same-ready-batch cancellation accepted after new command admission
+2: PASS: new command cannot evade its queued cancellation
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: enqueue receipt-pressure expiry fixture
+2: PASS: expiry does not bypass receipt backpressure
+2: PASS: existing command expires even when receipts cannot drain
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: terminal table still cannot discard unacknowledged receipt
+2: PASS: future queued envelope independently prevents rotation
+2: PASS: accept
+2: PASS: activate
+2: PASS: complete
+2: PASS: rotation succeeds only after both guards clear
+2: test_admission_capacity: all 719 tests passed
+ 2/18 Test  #2: motion_admission_capacity ........   Passed    0.00 sec
+test 3
+      Start  3: motion_command_lifecycle
+
+3: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_command_lifecycle
+3: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+3: Test timeout computed to be: 1500
+3: PASS: Received->Accepted
+3: PASS: Received->Rejected
+3: PASS: Received cannot skip to Active
+3: PASS: terminal cannot return
+3: PASS: Active->Stopping
+3: PASS: Stopping->Completed
+3: PASS: Stopping cannot return to Active
+3: PASS: receive ok
+3: PASS: stored as Received
+3: PASS: duplicate in-flight id
+3: PASS: accept
+3: PASS: activate
+3: PASS: complete from Active
+3: PASS: terminal id cannot re-enter
+3: PASS: stale session rejected
+3: PASS: already expired not received as target
+3: PASS: receive expiring later
+3: PASS: expireAt rejects received expired command
+3: PASS: client submit
+3: PASS: ingested
+3: PASS: accepted
+3: PASS: cancel queued
+3: PASS: accepted command cancelled
+3: PASS: protective latch
+3: PASS: protective is independent of command queue
+3: test_command_lifecycle: all 25 tests passed
+ 3/18 Test  #3: motion_command_lifecycle .........   Passed    0.00 sec
+test 4
+      Start  4: motion_planners
+
+4: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_planners
+4: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+4: Test timeout computed to be: 1500
+4: PASS: trapezoid 1m ok
+4: PASS: trapezoid 1m no cruise
+4: PASS: trapezoid 1m duration 2s
+4: PASS: trapezoid midpoint position 0.5 m
+4: PASS: trapezoid midpoint velocity 1 m/s
+4: PASS: trapezoid ends at 1 m
+4: PASS: trapezoid ends at 0 vel
+4: PASS: trapezoid marked ended
+4: PASS: trapezoid 2m has cruise
+4: PASS: trapezoid 2m duration 3s
+4: PASS: short trapezoid no cruise
+4: PASS: short trapezoid duration 1s
+4: PASS: short peak vel 0.5
+4: PASS: negative trapezoid ok
+4: PASS: negative ends at 0
+4: PASS: zero move ok
+4: PASS: too-short stop distance is infeasible, not relaxed
+4: PASS: v0>vmax infeasible
+4: PASS: end outside limits
+4: PASS: sample after end is clamped
+4: PASS: clamped sample stays at planned end
+4: PASS: s-curve 2m ok
+4: PASS: s-curve kind
+4: PASS: s-curve 2m duration 3.5s
+4: PASS: s-curve has hold and cruise
+4: PASS: s-curve ends at 2 m
+4: PASS: s-curve ends at 0 vel
+4: PASS: s-curve ends at 0 acc
+4: PASS: short s-curve ok
+4: PASS: short s-curve skips cruise
+4: PASS: short s-curve end
+4: PASS: s-curve did not relax vmax
+4: PASS: s-curve did not relax jmax
+4: PASS: s-curve nonzero boundary unsupported, not silently planned
+4: PASS: 1 mm trapezoid for count test
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: apply cmd
+4: PASS: 1 mm = 10000 counts at 100 nm/count fixture
+4: PASS: count sequence has no huge single-step jump
+4: test_planners: all 58 tests passed
+ 4/18 Test  #4: motion_planners ..................   Passed    0.00 sec
+test 5
+      Start  5: motion_csp_proxy
+
+5: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_csp_proxy
+5: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+5: Test timeout computed to be: 1500
+5: PASS: configure proxy
+5: PASS: activate from command state
+5: PASS: step 1
+5: PASS: accel limited to 0.1 m/s
+5: PASS: position integrated from command vel
+5: PASS: step 2
+5: PASS: second step vel 0.2
+5: PASS: integrates command state, not measured q
+5: PASS: expired intent step
+5: PASS: expired intent does not keep accelerating as old target
+5: PASS: onConstrained updates command integrator
+5: PASS: load segment
+5: PASS: activate player
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player step
+5: PASS: player finishes
+5: PASS: player ends near 1 m
+5: test_csp_proxy: all 35 tests passed
+ 5/18 Test  #5: motion_csp_proxy .................   Passed    0.00 sec
+test 6
+      Start  6: motion_constraints
+
+6: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_constraints
+6: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+6: Test timeout computed to be: 1500
+6: PASS: unconstrained scale 1
+6: PASS: unconstrained method
+6: PASS: scale reduced
+6: PASS: group sync flag
+6: PASS: axis 1 stopped at limit
+6: PASS: both axes share the same scaled increment
+6: PASS: axis 2 did not keep original progress
+6: PASS: zero dt holds
+6: test_constraints: all 8 tests passed
+ 6/18 Test  #6: motion_constraints ...............   Passed    0.00 sec
+test 7
+      Start  7: motion_ipc_expiry
+
+7: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_ipc_expiry
+7: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+7: Test timeout computed to be: 1500
+7: PASS: push a
+7: PASS: not yet valid
+7: PASS: valid at cycle 5
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: fill
+7: PASS: full queue rejects
+7: PASS: seq lock read
+7: PASS: injected seq-lock failure
+7: PASS: failed read invalidates output; must not apply as new target
+7: PASS: submit expiring cmd
+7: PASS: received
+7: PASS: expired command rejected, not reused as target
+7: PASS: first snapshot ok
+7: PASS: client treats seq-lock failure as no valid snapshot
+7: test_ipc_expiry: all 44 tests passed
+ 7/18 Test  #7: motion_ipc_expiry ................   Passed    0.00 sec
+test 8
+      Start  8: motion_virtual_cycle
+
+8: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_virtual_cycle
+8: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+8: Test timeout computed to be: 1500
+8: PASS: nominal dt
+8: PASS: clock marks missed grid
+8: PASS: clock clamps integration
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: mathematical reference terminal
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: terminal never replays output
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: bounded receipts retain mathematical terminal
+8: PASS: new binding refuses undrained receipts without partial submit
+8: PASS: queue one control behind full receipts
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: full receipts retain ingress control
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: no receipt overwritten
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: retained control gets exactly one receipt
+8: PASS: ticket exists
+8: PASS: backpressure never replays final output or drops terminal
+8: BACKPRESSURE receipts=32 retained_control=1 terminal_preserved=1 output_replay=0
+8: PASS: drained mathematical terminal can rotate
+8: SYNTHETIC_REFERENCE outputs=20 independent_q=0 hardwareFeedbackValid=0
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: S-curve mathematical terminal only
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: explicit feedback age boundary inclusive
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue cancellation fault injection
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancel transition error not masked or treated as successful stop
+8: PASS: ticket exists
+8: PASS: cancel failure freezes output and faults ticket
+8: PASS: cancel failure receipt retained
+8: PASS: unassembled runtime cannot invent ticket/output
+8: PASS: invalid clock refuses execution
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first committed output
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: apply failure propagated
+8: PASS: attempt not rolled back
+8: PASS: failed apply distinct from preflight
+8: PASS: failed apply keeps committed progress/output
+8: PASS: ticket exists
+8: PASS: failed output is not successful ticket
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failure retained, no retry replay
+8: OUTPUT_FAILURE attempted=2 successful=1 failed=1 progress_preserved=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failed first apply creates no fake Hold/output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: test injects malformed segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: meaningful constrained step rejected rather than silently retimed
+8: PASS: constrained trial never commits
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: Accepted transition failure precedes any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: zero age threshold rejected
+8: PASS: negative age threshold rejected
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first timestamp zero allowed when actually fresh
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: explicit tight age
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: age recomputed, source-reported zero age cannot hide staleness
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: dual group rejected before any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: cancel before activation rejects Received
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: activate before cancel
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: active cancel is logical freeze, not stopped completion
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: Hold is not confirmed terminal stop
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: last live cycle
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: expiry faults before player step
+8: PASS: expired command never reused as target
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: successful apply cannot be rolled back by state failure
+8: PASS: ticket exists
+8: PASS: applied truth retained, ticket not falsely active
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: completion failure preserves actual table state
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: terminal transition retry succeeds
+8: PASS: terminal retry never replays final output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: oversized async SDO deferred
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: deferred SDO does not crowd output
+8: SYNTHETIC_ONLY source=TEST_SYNTHETIC_TICK allocations_in_cycle=0 no hardware/time-sync/physical-stop claim
+8: test_virtual_cycle: all 1384 tests passed
+ 8/18 Test  #8: motion_virtual_cycle .............   Passed    0.00 sec
+test 9
+      Start  9: motion_stiffness_facade
+
+9: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_stiffness_facade
+9: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+9: Test timeout computed to be: 1500
+9: PASS: s = (qL+qR)/2
+9: PASS: b = (qL-qR)/2
+9: PASS: qL = s+b
+9: PASS: qR = s-b
+9: PASS: refuses to invent missing thresholds
+9: PASS: startBalance with complete criteria
+9: PASS: starts in contact seek
+9: PASS: cannot enter B before qualification
+9: PASS: note zero-force quality
+9: PASS: zero force is not balance
+9: PASS: not qualified
+9: PASS: qualified quality
+9: PASS: qualified accepted
+9: PASS: phase becomes qualified
+9: PASS: B starts from qualified
+9: PASS: in phase B
+9: PASS: quality drop in B
+9: PASS: quality drop does not silently return to A
+9: PASS: stop
+9: PASS: stopping
+9: test_stiffness_facade: all 20 tests passed
+ 9/18 Test  #9: motion_stiffness_facade ..........   Passed    0.00 sec
+test 10
+      Start 10: diagnostic_companion
+
+10: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tools/ethercat-diagnostics/test_diagnostic_companion "/workspace/StiffnessTest-qt6-modular/configs/ethercat-bench-observed-readonly.json"
+10: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tools/ethercat-diagnostics
+10: Test timeout computed to be: 1500
+10: WORKER_DESTROYED_EVIDENCE context=async-joined destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=async-joined destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=async-joined destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=async-joined destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=async-joined destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=immediate-delete-no-loop destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=in-flight-delete destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=explicit-join-no-loop destroyedCount=1 QPointerNull=1
+10: WORKER_DESTROYED_EVIDENCE context=timeout-false-then-joined destroyedCount=1 QPointerNull=1
+10: 117 companion assertions passed (TEST_SIMULATION; QCoreApplication only)
+10/18 Test #10: diagnostic_companion .............   Passed    0.33 sec
+test 11
+      Start 11: hardware_inventory
+
+11: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_hardware_inventory "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-readonly.json"
+11: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+11: Test timeout computed to be: 1500
+11: PASS: profile argument
+11: PASS: open bench profile
+11: PASS: unresolved profile accepted for inventory only
+11: PASS: unsafe commissioning flag rejected
+11: PASS: missing commissioning flag rejected
+11: PASS: unsafe commissioning flag rejected
+11: PASS: missing commissioning flag rejected
+11: PASS: unsafe commissioning flag rejected
+11: PASS: missing commissioning flag rejected
+11: PASS: unsafe commissioning flag rejected
+11: PASS: missing commissioning flag rejected
+11: PASS: unknown version rejected
+11: PASS: serial disabled explicitly
+11: PASS: legacy device mixing rejected
+11: PASS: legacy device mixing rejected
+11: PASS: legacy device mixing rejected
+11: PASS: duplicate logical device rejected
+11: PASS: unknown identity cannot be verified
+11: PASS: alias zero allowed at distinct positions
+11: PASS: duplicate alias and position rejected
+11: PASS: missing device reference rejected
+11: PASS: AI not a motor encoder
+11: PASS: zero position scale rejected
+11: PASS: zero direction rejected
+11: PASS: serial displacement not encoder
+11: PASS: force input must use AI
+11: PASS: zero force scale rejected
+11: PASS: fractional channel rejected
+11: PASS: unknown force PDO not verified
+11: PASS: unknown data type rejected
+11: PASS: PDO must include typed metadata
+11: PASS: temporary fixture directory
+11: PASS: write fixture
+11: PASS: ConfigManager parses inventory
+11: PASS: EtherCAT profile selected
+11: PASS: no phantom serial hardware
+11: PASS: write fixture
+11: PASS: failed load keeps prior profile
+11: PASS: write fixture
+11: PASS: legacy profile compatible
+11: PASS: reload does not append devices
+11: PASS: missing loadcell is absent in legacy profile
+11: PASS: switch back clears legacy devices
+11: All 43 inventory/config checks passed
+11/18 Test #11: hardware_inventory ...............   Passed    0.01 sec
+test 12
+      Start 12: readonly_runner
+
+12: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_readonly_runner "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-readonly.json"
+12: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+12: Test timeout computed to be: 1500
+12: PASS: fixture argument
+12: PASS: read-only profile loaded
+12: PASS: initialization rejected before adapter access
+12: PASS: no serial hardware created
+12: PASS: all eleven legacy write/experiment entries rejected
+12: PASS: unverified configured move rejected
+12: PASS: unknown business axis rejected
+12: PASS: legacy delayed callback callable without hardware
+12: PASS: stop and delayed callback also fail closed
+12: PASS: runner remains idle
+12: PASS: physical serial entry disabled before client creation
+12: PASS: open simulated configuration
+12: PASS: load TEST_SIMULATION mechanics
+12: PASS: business millimetre intent reaches configured core planner
+12: PASS: configured velocity reaches core in SI
+12: PASS: configured jerk reaches core in SI
+12: PASS: successful planning never enables execution or legacy speed override
+12: All read-only runner checks passed
+12/18 Test #12: readonly_runner ..................   Passed    0.06 sec
+test 13
+      Start 13: hardware_readiness
+
+13: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_hardware_readiness "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-readonly.json"
+13: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+13: Test timeout computed to be: 1500
+13: PASS: fixture path
+13: PASS: open observed inventory
+13: PASS: observed version2 parses
+13: PASS: bench incomplete and never motion ready
+13: PASS: historical presence is not live online state
+13: PASS: future servo explicitly disabled
+13: PASS: profile cannot forge live validity
+13: PASS: example-only complete fixture parses
+13: PASS: complete config still needs actual runtime
+13: PASS: example fresh dual measurement still cannot authorize motion
+13: PASS: missing second axis blocks dual measurement
+13: PASS: identity mismatch blocks
+13: PASS: invalid WKC blocks
+13: PASS: partial scan blocks
+13: PASS: stale encoder blocks
+13: PASS: repeated force sequence blocks
+13: PASS: future sample timestamp blocks
+13: PASS: no invented freshness threshold
+13: PASS: invalid force feedback blocks
+13: PASS: partial scan unknown is not confirmed missing
+13: PASS: complete scan missing state
+13: PASS: example raw to volts to newtons
+13: PASS: invalid sample clears both force outputs
+13: PASS: raw range exceeded is invalid
+13: PASS: electrical range exceeded is invalid
+13: PASS: NaN raw is invalid
+13: PASS: explicit negative force direction supported
+13: PASS: explicit milliamp calibration supported
+13: PASS: observed PREOP zero cannot become calibrated force
+13: PASS: example encoder origin scale inward sign
+13: PASS: invalid encoder clears prior mm
+13: PASS: unbound real axis does not become zero mm
+13: PASS: object name not accepted as electrical unit
+13: PASS: direct and staged force calibration cannot mix
+13: PASS: verified encoder cannot omit conversion
+13: PASS: verified wiring cannot omit channel
+13: PASS: PDO bit width must match int16
+13: PASS: version1 inventory import remains accepted
+13: PASS: version1 cannot accidentally grant new readiness
+13: All 39 readiness/calibration checks passed
+13/18 Test #13: hardware_readiness ...............   Passed    0.01 sec
+test 14
+      Start 14: observed_hardware_readiness
+
+14: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_hardware_readiness "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+14: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+14: Test timeout computed to be: 1500
+14: PASS: fixture path
+14: PASS: open observed inventory
+14: PASS: observed version2 parses
+14: PASS: bench incomplete and never motion ready
+14: PASS: historical presence is not live online state
+14: PASS: future servo explicitly disabled
+14: PASS: profile cannot forge live validity
+14: PASS: example-only complete fixture parses
+14: PASS: complete config still needs actual runtime
+14: PASS: example fresh dual measurement still cannot authorize motion
+14: PASS: missing second axis blocks dual measurement
+14: PASS: identity mismatch blocks
+14: PASS: invalid WKC blocks
+14: PASS: partial scan blocks
+14: PASS: stale encoder blocks
+14: PASS: repeated force sequence blocks
+14: PASS: future sample timestamp blocks
+14: PASS: no invented freshness threshold
+14: PASS: invalid force feedback blocks
+14: PASS: partial scan unknown is not confirmed missing
+14: PASS: complete scan missing state
+14: PASS: example raw to volts to newtons
+14: PASS: invalid sample clears both force outputs
+14: PASS: raw range exceeded is invalid
+14: PASS: electrical range exceeded is invalid
+14: PASS: NaN raw is invalid
+14: PASS: explicit negative force direction supported
+14: PASS: explicit milliamp calibration supported
+14: PASS: observed PREOP zero cannot become calibrated force
+14: PASS: example encoder origin scale inward sign
+14: PASS: invalid encoder clears prior mm
+14: PASS: unbound real axis does not become zero mm
+14: PASS: object name not accepted as electrical unit
+14: PASS: direct and staged force calibration cannot mix
+14: PASS: verified encoder cannot omit conversion
+14: PASS: verified wiring cannot omit channel
+14: PASS: PDO bit width must match int16
+14: PASS: version1 inventory import remains accepted
+14: PASS: version1 cannot accidentally grant new readiness
+14: All 39 readiness/calibration checks passed
+14/18 Test #14: observed_hardware_readiness ......   Passed    0.02 sec
+test 15
+      Start 15: observed_readonly_runner
+
+15: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_readonly_runner "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+15: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+15: Test timeout computed to be: 1500
+15: PASS: fixture argument
+15: PASS: read-only profile loaded
+15: PASS: initialization rejected before adapter access
+15: PASS: no serial hardware created
+15: PASS: all eleven legacy write/experiment entries rejected
+15: PASS: unverified configured move rejected
+15: PASS: unknown business axis rejected
+15: PASS: legacy delayed callback callable without hardware
+15: PASS: stop and delayed callback also fail closed
+15: PASS: runner remains idle
+15: PASS: physical serial entry disabled before client creation
+15: PASS: open simulated configuration
+15: PASS: load TEST_SIMULATION mechanics
+15: PASS: business millimetre intent reaches configured core planner
+15: PASS: configured velocity reaches core in SI
+15: PASS: configured jerk reaches core in SI
+15: PASS: successful planning never enables execution or legacy speed override
+15: All read-only runner checks passed
+15/18 Test #15: observed_readonly_runner .........   Passed    0.02 sec
+test 16
+      Start 16: diagnostic
+
+16: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_diagnostic "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+16: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+16: Test timeout computed to be: 1500
+16: 471 diagnostic assertions passed (FAKE only; no hardware)
+16/18 Test #16: diagnostic .......................   Passed    0.06 sec
+test 17
+      Start 17: planning_config
+
+17: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_planning_config "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+17: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+17: Test timeout computed to be: 1500
+17: 3060 planning assertions passed (TEST-ONLY; no runtime)
+17/18 Test #17: planning_config ..................   Passed    0.02 sec
+test 18
+      Start 18: simulated_business
+
+18: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_simulated_business "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+18: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+18: Test timeout computed to be: 1500
+18: EXPECTED_OFFLINE_STATUS 当前仅支持离线软件验证：IgH执行/周期反馈尚未接入，不使用旧串口兜底，不发送设备命令。
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Application coordinates or verified encoder conversion missing
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=5 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit start required for every distinct application axis
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit verified mechanical position boundaries required
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：start or end outside position limits
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Configuration changed; simulated cancellation requested
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS 模拟模式已关闭；真实硬件连接和运动仍禁止。
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: CONFIG_STOP_FINAL fault=0 state=5 status=0 endpoints=0 hardwareFeedbackValid=0
+18: CONFIG_STOP_ROTATED fault=0 original_hash_preserved=1 unknown_limits_still_rejected=1
+18: CONFIG_STOP_CANCEL_ERROR status=10 reason=TEST injected transition failure; state unchanged
+18: CONFIG_STOP_FINAL fault=1 state=5 status=0 endpoints=0 hardwareFeedbackValid=0
+18: CONFIG_STOP_ROTATED fault=1 original_hash_preserved=1 unknown_limits_still_rejected=1
+18: CONFIG_STOP_FINAL fault=2 state=5 status=0 endpoints=0 hardwareFeedbackValid=0
+18: CONFIG_STOP_ROTATED fault=2 original_hash_preserved=1 unknown_limits_still_rejected=1
+18: CAPACITY_EVIDENCE 96 dual-axis commands, explicit rotations at 33/65, no partial ticket or false feedback
+18: 755 simulated business assertions passed; no physical feedback or execution
+18/18 Test #18: simulated_business ...............   Passed    0.22 sec
+
+100% tests passed, 0 tests failed out of 18
+
+Total Test time (real) =   0.77 sec

@@ -1,0 +1,1415 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+    Start 8: motion_virtual_cycle
+
+8: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_virtual_cycle
+8: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+8: Test timeout computed to be: 1500
+8: PASS: nominal dt
+8: PASS: clock marks missed grid
+8: PASS: clock clamps integration
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: mathematical reference terminal
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: terminal never replays output
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: bounded receipts retain mathematical terminal
+8: PASS: new binding refuses undrained receipts without partial submit
+8: PASS: queue one control behind full receipts
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: full receipts retain ingress control
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: no receipt overwritten
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: retained control gets exactly one receipt
+8: PASS: ticket exists
+8: PASS: backpressure never replays final output or drops terminal
+8: BACKPRESSURE receipts=32 retained_control=1 terminal_preserved=1 output_replay=0
+8: PASS: drained mathematical terminal can rotate
+8: SYNTHETIC_REFERENCE outputs=20 independent_q=0 hardwareFeedbackValid=0
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: S-curve mathematical terminal only
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: explicit feedback age boundary inclusive
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue cancellation fault injection
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancel transition error not masked or treated as successful stop
+8: PASS: ticket exists
+8: PASS: cancel failure freezes output and faults ticket
+8: PASS: cancel failure receipt retained
+8: PASS: unassembled runtime cannot invent ticket/output
+8: PASS: invalid clock refuses execution
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first committed output
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: apply failure propagated
+8: PASS: attempt not rolled back
+8: PASS: failed apply distinct from preflight
+8: PASS: failed apply keeps committed progress/output
+8: PASS: ticket exists
+8: PASS: failed output is not successful ticket
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failure retained, no retry replay
+8: OUTPUT_FAILURE attempted=2 successful=1 failed=1 progress_preserved=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failed first apply creates no fake Hold/output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: test injects malformed segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: meaningful constrained step rejected rather than silently retimed
+8: PASS: constrained trial never commits
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: Accepted transition failure precedes any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: zero age threshold rejected
+8: PASS: negative age threshold rejected
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first timestamp zero allowed when actually fresh
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: explicit tight age
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: age recomputed, source-reported zero age cannot hide staleness
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: dual group rejected before any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: cancel before activation rejects Received
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: activate before cancel
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: active cancel is logical freeze, not stopped completion
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: Hold is not confirmed terminal stop
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: last live cycle
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: expiry faults before player step
+8: PASS: expired command never reused as target
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: successful apply cannot be rolled back by state failure
+8: PASS: ticket exists
+8: PASS: applied truth retained, ticket not falsely active
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: completion failure preserves actual table state
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: terminal transition retry succeeds
+8: PASS: terminal retry never replays final output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: oversized async SDO deferred
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: deferred SDO does not crowd output
+8: SYNTHETIC_ONLY source=TEST_SYNTHETIC_TICK allocations_in_cycle=0 no hardware/time-sync/physical-stop claim
+8: test_virtual_cycle: all 1384 tests passed
+1/1 Test #8: motion_virtual_cycle .............   Passed    0.00 sec
+
+The following tests passed:
+	motion_virtual_cycle
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
