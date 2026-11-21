@@ -38,7 +38,10 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_stream << "# 说明: " << description << "\n";
 
     // 初始化固定列（表头在首次采集时写入）
-    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)"};
+    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)",
+                       "F1有效", "F2有效", "F1序号", "F2序号", "F1接收ms", "F2接收ms",
+                       "D1有效", "D2有效", "D1序号", "D2序号", "D1接收ms", "D2接收ms",
+                       "s(mm)", "b(mm)", "坐标有效", "阶段"};
     m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
@@ -83,6 +86,38 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
             row.append(QString::number(point.force2, 'f', 3));
         } else if (col == "D2(mm)") {
             row.append(QString::number(point.disp2, 'f', 3));
+        } else if (col == "F1有效") {
+            row.append(point.force1Valid ? "1" : "0");
+        } else if (col == "F2有效") {
+            row.append(point.force2Valid ? "1" : "0");
+        } else if (col == "F1序号") {
+            row.append(QString::number(point.force1Seq));
+        } else if (col == "F2序号") {
+            row.append(QString::number(point.force2Seq));
+        } else if (col == "F1接收ms") {
+            row.append(QString::number(point.force1ReceiveTimeMs));
+        } else if (col == "F2接收ms") {
+            row.append(QString::number(point.force2ReceiveTimeMs));
+        } else if (col == "D1有效") {
+            row.append(point.disp1Valid ? "1" : "0");
+        } else if (col == "D2有效") {
+            row.append(point.disp2Valid ? "1" : "0");
+        } else if (col == "D1序号") {
+            row.append(QString::number(point.disp1Seq));
+        } else if (col == "D2序号") {
+            row.append(QString::number(point.disp2Seq));
+        } else if (col == "D1接收ms") {
+            row.append(QString::number(point.disp1ReceiveTimeMs));
+        } else if (col == "D2接收ms") {
+            row.append(QString::number(point.disp2ReceiveTimeMs));
+        } else if (col == "s(mm)") {
+            row.append(point.coordinatesValid ? QString::number(point.s_mm, 'f', 4) : "");
+        } else if (col == "b(mm)") {
+            row.append(point.coordinatesValid ? QString::number(point.b_mm, 'f', 4) : "");
+        } else if (col == "坐标有效") {
+            row.append(point.coordinatesValid ? "1" : "0");
+        } else if (col == "阶段") {
+            row.append(point.stiffnessPhase);
         } else {
             // 附加字段：在 extraFields 中查找
             bool found = false;

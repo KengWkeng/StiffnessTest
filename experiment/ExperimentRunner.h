@@ -6,6 +6,8 @@
 #include <QElapsedTimer>
 #include <QSet>
 #include "hal/ModbusTypes.h"
+#include "StiffnessMotionBridge.h"
+#include "DataRecorder.h"
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -51,6 +53,15 @@ public:
 
     // 实验控制
     void startAutoExperiment();
+    // 两阶段刚度加载：只经 MotionClient / StiffnessFacade，界面不得直接写设备。
+    // 不代填未验证阈值，不自动进入阶段 B。软件停止不是硬件 STO，也不自动回零。
+    bool startForceBalance(const motion::StiffnessFacadeRequest &req);
+    bool startSynchronousLoading();
+    bool requestSoftwareStop();
+    motion::StiffnessFacadeStatus stiffnessFacadeStatus() const;
+    stiffness::CoordinateStatus stiffnessCoordinates() const;
+    const stiffness::SensorCache &stiffnessSensors() const;
+
     void stopExperiment();
     void stopAllMotors();
     void stopAutoAndReturn();
@@ -89,6 +100,7 @@ signals:
     void autoProgressUpdated(int round, int totalRounds, int step, int totalSteps);
     void autoStepCompleted(double pos_mm);
     void errorOccurred(const QString &msg);
+    void stiffnessStatusUpdated();
     void deviceOffline(const QString &deviceName, quint8 slaveId);
     void deviceOnline(const QString &deviceName, quint8 slaveId);
     void allDevicesOnlineChanged(bool allOnline); // 用于状态灯
@@ -102,6 +114,13 @@ private slots:
 private:
     void setState(ExperimentState s);
     void buildPollingList();
+    motion::TimeNs monotonicNow() const;
+    void ingestDisplacementSample(int idx, double valueMm, qint64 receiveTimeMs, quint64 seq, bool valid);
+    void ingestForceSamples(double f1, double f2);
+    void refreshStiffnessQuality();
+    DataPoint makeRecordPoint(const QVector<QPair<QString, QString>> &extraFields = {}) const;
+    bool stiffnessSessionActive() const;
+
     void startPolling();
     void advanceAutoSequence();
 
@@ -167,6 +186,11 @@ private:
     double m_cachedForce2 = 0.0;
     double m_cachedDispSensor1 = 0.0;  // mm
     double m_cachedDispSensor2 = 0.0;  // mm
+
+    stiffness::StiffnessMotionBridge m_motion;
+    QElapsedTimer m_monoClock;
+    quint64 m_forceSeq = 0;
+
 
     // 设备名称映射（slaveId → 名称列表）和离线状态追踪
     QHash<quint8, QStringList> m_slaveToNames;

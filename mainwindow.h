@@ -9,6 +9,11 @@
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
 class QLabel;
+class QCheckBox;
+class QDoubleSpinBox;
+class QSpinBox;
+class QPushButton;
+class QGroupBox;
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -45,6 +50,10 @@ private slots:
     void onDeviceOffline(const QString &deviceName, quint8 slaveId);
     void onDeviceOnline(const QString &deviceName, quint8 slaveId);
     void onAllDevicesOnlineChanged(bool allOnline);
+    void onStiffnessStatusUpdated();
+    void onStartForceBalance();
+    void onStartSynchronousLoading();
+    void onSoftwareStop();
 
     // 数据记录与图表
     void onRecordingStarted(const QString &filePath);
@@ -67,6 +76,8 @@ private:
 
     // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();
+    void setupStiffnessControls();
+    void refreshStiffnessControls();
     void setSystemStatusLed(int index, bool on, const QString &onColor);
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
@@ -121,6 +132,28 @@ private:
     QTimer *m_offlinePopupTimer = nullptr;
     bool m_offlinePopupVisible = false;
     QMap<QString, QString> m_inlineErrors; // key → 消息，同key覆盖，不同key并存
+
+    // 两阶段加载控件（经 ExperimentRunner → MotionClient / StiffnessFacade）
+    QGroupBox *m_stiffnessGroup = nullptr;
+    QCheckBox *m_critContactChk = nullptr;
+    QCheckBox *m_critForceDiffChk = nullptr;
+    QCheckBox *m_critVelSettleChk = nullptr;
+    QCheckBox *m_critWindowChk = nullptr;
+    QCheckBox *m_critTimeoutChk = nullptr;
+    QCheckBox *m_loadingIncChk = nullptr;
+    QDoubleSpinBox *m_critContactSpin = nullptr;
+    QDoubleSpinBox *m_critForceDiffSpin = nullptr;
+    QDoubleSpinBox *m_critVelSettleSpin = nullptr;
+    QSpinBox *m_critWindowSpin = nullptr;
+    QSpinBox *m_critTimeoutSpin = nullptr;
+    QDoubleSpinBox *m_loadingIncSpin = nullptr;
+    QLabel *m_stiffnessPhaseLabel = nullptr;
+    QLabel *m_stiffnessCoordLabel = nullptr;
+    QLabel *m_stiffnessQualityLabel = nullptr;
+    QPushButton *m_startBalanceBtn = nullptr;
+    QPushButton *m_startPhaseBBtn = nullptr;
+    QPushButton *m_softwareStopBtn = nullptr;
 };
+
 
 #endif // MAINWINDOW_H

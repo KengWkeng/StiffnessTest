@@ -17,6 +17,12 @@
 #include <QVBoxLayout>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QCheckBox>
+#include <QDoubleSpinBox>
+#include <QSpinBox>
+#include <QPushButton>
+#include <QFormLayout>
+#include <QSignalBlocker>
 #include <QSettings>
 #include <QApplication>
 #include <QCoreApplication>
@@ -131,6 +137,7 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     connect(m_offlinePopupTimer, &QTimer::timeout, this, &MainWindow::showOfflinePopup);
 
     setupUiConnections();
+    setupStiffnessControls();
     applyModeGuard();
     updateAutoTestLabels();
     setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
@@ -182,6 +189,7 @@ void MainWindow::setupUiConnections()
 {
     // --- 状态机 ---
     connect(m_runner, &ExperimentRunner::stateChanged, this, &MainWindow::onStateChanged);
+    connect(m_runner, &ExperimentRunner::stiffnessStatusUpdated, this, &MainWindow::onStiffnessStatusUpdated);
     connect(m_runner, &ExperimentRunner::zeroSetComplete, this, [this]() {
         updateInputLimits();
         applyModeGuard();
@@ -408,6 +416,7 @@ void MainWindow::applyModeGuard()
 
     ui->tabWidget->setTabEnabled(1, canAccessAdvancedTabs);  // MANUAL tab
     ui->tabWidget->setTabEnabled(2, canAccessAdvancedTabs);  // AUTO tab
+    refreshStiffnessControls();
 }
 
 void MainWindow::updateManualZeroWarning()
@@ -986,3 +995,218 @@ void MainWindow::refreshErrorLabel()
     }
 }
 
+
+
+// ==================== 两阶段对称加载（MotionClient / StiffnessFacade） ====================
+
+void MainWindow::setupStiffnessControls()
+{
+    if (!ui->autoControlGroup)
+        return;
+    auto *parentWidget = ui->autoControlGroup->parentWidget();
+    auto *parentLayout = parentWidget ? qobject_cast<QVBoxLayout*>(parentWidget->layout()) : nullptr;
+    if (!parentLayout)
+        return;
+
+    m_stiffnessGroup = new QGroupBox(QStringLiteral("两阶段对称加载（经运动接口）"), parentWidget);
+    m_stiffnessGroup->setStyleSheet(ui->autoControlGroup->styleSheet());
+    auto *outer = new QVBoxLayout(m_stiffnessGroup);
+
+    auto *note = new QLabel(QStringLiteral(
+        "下列阈值须由操作者显式勾选填写，软件不代填未验证值。"
+        "阶段 B 不会自动开始。s=(qL+qR)/2 为平均单侧进给，夹口总闭合量为 2s；阶段 B 保留平衡偏置。"
+        "软件停止不是硬件 STO / 急停，也不会自动回零。"));
+    note->setWordWrap(true);
+    note->setStyleSheet("color:#555;font-weight:normal;");
+    outer->addWidget(note);
+
+    auto *form = new QFormLayout();
+    auto addCriterion = [&](const QString &title, QCheckBox **chk, QWidget *editor) {
+        *chk = new QCheckBox(QStringLiteral("已填写"));
+        (*chk)->setChecked(false);
+        auto *row = new QWidget();
+        auto *h = new QHBoxLayout(row);
+        h->setContentsMargins(0, 0, 0, 0);
+        h->addWidget(*chk);
+        h->addWidget(editor, 1);
+        form->addRow(title, row);
+    };
+
+    m_critContactSpin = new QDoubleSpinBox();
+    m_critContactSpin->setRange(0.0, 1.0e6);
+    m_critContactSpin->setDecimals(3);
+    m_critContactSpin->setSuffix(QStringLiteral(" N"));
+    addCriterion(QStringLiteral("接触力阈值"), &m_critContactChk, m_critContactSpin);
+
+    m_critForceDiffSpin = new QDoubleSpinBox();
+    m_critForceDiffSpin->setRange(0.0, 1.0e6);
+    m_critForceDiffSpin->setDecimals(3);
+    m_critForceDiffSpin->setSuffix(QStringLiteral(" N"));
+    addCriterion(QStringLiteral("力差上限"), &m_critForceDiffChk, m_critForceDiffSpin);
+
+    m_critVelSettleSpin = new QDoubleSpinBox();
+    m_critVelSettleSpin->setRange(0.0, 1.0e6);
+    m_critVelSettleSpin->setDecimals(4);
+    m_critVelSettleSpin->setSuffix(QStringLiteral(" mm/s"));
+    addCriterion(QStringLiteral("速度沉降上限"), &m_critVelSettleChk, m_critVelSettleSpin);
+
+    m_critWindowSpin = new QSpinBox();
+    m_critWindowSpin->setRange(1, 1000000);
+    m_critWindowSpin->setSuffix(QStringLiteral(" ms"));
+    addCriterion(QStringLiteral("稳定窗口"), &m_critWindowChk, m_critWindowSpin);
+
+    m_critTimeoutSpin = new QSpinBox();
+    m_critTimeoutSpin->setRange(1, 1000000);
+    m_critTimeoutSpin->setSuffix(QStringLiteral(" ms"));
+    addCriterion(QStringLiteral("传感器超时"), &m_critTimeoutChk, m_critTimeoutSpin);
+
+    m_loadingIncSpin = new QDoubleSpinBox();
+    m_loadingIncSpin->setRange(-1.0e6, 1.0e6);
+    m_loadingIncSpin->setDecimals(4);
+    m_loadingIncSpin->setSuffix(QStringLiteral(" mm"));
+    addCriterion(QStringLiteral("阶段 B 同步位移增量"), &m_loadingIncChk, m_loadingIncSpin);
+
+    outer->addLayout(form);
+
+    m_stiffnessPhaseLabel = new QLabel(QStringLiteral("阶段: 空闲"));
+    m_stiffnessCoordLabel = new QLabel(QStringLiteral("s, b: 应用轴坐标尚未接入（不把位移传感器自动当作电机 q）"));
+    m_stiffnessQualityLabel = new QLabel(QStringLiteral("平衡质量: —"));
+    m_stiffnessCoordLabel->setWordWrap(true);
+    m_stiffnessQualityLabel->setWordWrap(true);
+    outer->addWidget(m_stiffnessPhaseLabel);
+    outer->addWidget(m_stiffnessCoordLabel);
+    outer->addWidget(m_stiffnessQualityLabel);
+
+    auto *btns = new QHBoxLayout();
+    m_startBalanceBtn = new QPushButton(QStringLiteral("开始力平衡（阶段 A）"));
+    m_startPhaseBBtn = new QPushButton(QStringLiteral("开始同步位移加载（阶段 B）"));
+    m_softwareStopBtn = new QPushButton(QStringLiteral("软件停止"));
+    m_startPhaseBBtn->setEnabled(false);
+    m_softwareStopBtn->setToolTip(QStringLiteral("软件停止不是硬件 STO / 急停，也不会自动回零。"));
+    btns->addWidget(m_startBalanceBtn);
+    btns->addWidget(m_startPhaseBBtn);
+    btns->addWidget(m_softwareStopBtn);
+    btns->addStretch();
+    outer->addLayout(btns);
+
+    const int idx = parentLayout->indexOf(ui->autoControlGroup);
+    parentLayout->insertWidget(idx, m_stiffnessGroup);
+
+    connect(m_startBalanceBtn, &QPushButton::clicked, this, &MainWindow::onStartForceBalance);
+    connect(m_startPhaseBBtn, &QPushButton::clicked, this, &MainWindow::onStartSynchronousLoading);
+    connect(m_softwareStopBtn, &QPushButton::clicked, this, &MainWindow::onSoftwareStop);
+    refreshStiffnessControls();
+}
+
+void MainWindow::refreshStiffnessControls()
+{
+    if (!m_startPhaseBBtn)
+        return;
+    const auto st = m_runner->stiffnessFacadeStatus();
+    const bool qualified = st.phase == motion::StiffnessPhase::BalanceQualified;
+    m_startPhaseBBtn->setEnabled(qualified);
+    onStiffnessStatusUpdated();
+}
+
+void MainWindow::onStiffnessStatusUpdated()
+{
+    if (!m_stiffnessPhaseLabel)
+        return;
+    const auto st = m_runner->stiffnessFacadeStatus();
+    const char *phase = "空闲";
+    switch (st.phase) {
+    case motion::StiffnessPhase::Idle: phase = "空闲"; break;
+    case motion::StiffnessPhase::ContactSeek: phase = "寻找接触"; break;
+    case motion::StiffnessPhase::Balancing: phase = "力平衡中"; break;
+    case motion::StiffnessPhase::BalanceQualified: phase = "平衡已合格"; break;
+    case motion::StiffnessPhase::SynchronousLoading: phase = "同步位移加载"; break;
+    case motion::StiffnessPhase::Stopping: phase = "软件停止中"; break;
+    case motion::StiffnessPhase::Faulted: phase = "故障锁存"; break;
+    }
+    m_stiffnessPhaseLabel->setText(QStringLiteral("阶段: %1").arg(QString::fromUtf8(phase)));
+
+    const auto coord = m_runner->stiffnessCoordinates();
+    if (coord.valid && coord.fromApplicationAxes) {
+        m_stiffnessCoordLabel->setText(
+            QStringLiteral("s=%1 mm（平均单侧进给，总闭合 2s=%2 mm），b=%3 mm（差动偏置）")
+                .arg(coord.s.mm(), 0, 'f', 4)
+                .arg(2.0 * coord.s.mm(), 0, 'f', 4)
+                .arg(coord.b.mm(), 0, 'f', 4));
+    } else {
+        m_stiffnessCoordLabel->setText(
+            QStringLiteral("s, b: 应用轴坐标尚未接入（不把位移传感器自动当作电机 q）"));
+    }
+
+    const auto q = st.quality;
+    m_stiffnessQualityLabel->setText(
+        QStringLiteral("平衡质量: 力有效 L/R=%1/%2，可配对=%3，接触=%4，力差=%5，速度沉降=%6，窗口=%7，保护清除=%8，合格=%9")
+            .arg(q.leftForceValid ? "是" : "否")
+            .arg(q.rightForceValid ? "是" : "否")
+            .arg(q.pairable ? "是" : "否")
+            .arg(q.contactEstablished ? "是" : "否")
+            .arg(q.forceDifferenceOk ? "是" : "否")
+            .arg(q.velocitySettled ? "是" : "否")
+            .arg(q.windowSatisfied ? "是" : "否")
+            .arg(q.protectiveClear ? "是" : "否")
+            .arg(q.qualified ? "是" : "否"));
+    m_startPhaseBBtn->setEnabled(st.phase == motion::StiffnessPhase::BalanceQualified);
+}
+
+void MainWindow::onStartForceBalance()
+{
+    motion::StiffnessFacadeRequest req{};
+    req.left = motion::AxisId{1};
+    req.right = motion::AxisId{2};
+
+    auto require = [](QCheckBox *chk) { return chk && chk->isChecked(); };
+    if (require(m_critContactChk)) {
+        req.criteria.contactThresholdProvided = true;
+        req.criteria.contactThreshold = motion::Newtons::from_n(m_critContactSpin->value());
+    }
+    if (require(m_critForceDiffChk)) {
+        req.criteria.forceDifferenceProvided = true;
+        req.criteria.forceDifferenceMax = motion::Newtons::from_n(m_critForceDiffSpin->value());
+    }
+    if (require(m_critVelSettleChk)) {
+        req.criteria.velocitySettleProvided = true;
+        req.criteria.velocitySettleMax = motion::MetresPerSecond::from_mm_s(m_critVelSettleSpin->value());
+    }
+    if (require(m_critWindowChk)) {
+        req.criteria.windowProvided = true;
+        req.criteria.stableWindow = motion::DurationNs::from_ms(m_critWindowSpin->value());
+    }
+    if (require(m_critTimeoutChk)) {
+        req.criteria.sensorTimeoutProvided = true;
+        req.criteria.sensorTimeout = motion::DurationNs::from_ms(m_critTimeoutSpin->value());
+    }
+    if (require(m_loadingIncChk)) {
+        req.loadingIncrementProvided = true;
+        req.loadingIncrement = motion::Metres::from_mm(m_loadingIncSpin->value());
+    }
+
+    if (!motion::balanceCriteriaComplete(req.criteria)) {
+        QMessageBox::warning(this, QStringLiteral("判据不完整"),
+            QStringLiteral("请勾选并填写全部平衡判据。软件不代填未验证阈值。"));
+        return;
+    }
+    if (!m_runner->startForceBalance(req)) {
+        QMessageBox::warning(this, QStringLiteral("无法开始力平衡"),
+            QStringLiteral("请确认已在自动测试模式且零点已设置，并检查判据是否完整。"));
+    }
+}
+
+void MainWindow::onStartSynchronousLoading()
+{
+    if (!m_runner->startSynchronousLoading()) {
+        QMessageBox::warning(this, QStringLiteral("无法进入阶段 B"),
+            QStringLiteral("须先达到“平衡已合格”，并且已填写同步位移增量。阶段 B 不会自动开始。"));
+    }
+}
+
+void MainWindow::onSoftwareStop()
+{
+    if (!m_runner->requestSoftwareStop()) {
+        QMessageBox::information(this, QStringLiteral("软件停止"),
+            QStringLiteral("当前没有可停止的刚度加载会话。软件停止不是硬件 STO，也不会自动回零。"));
+    }
+}

@@ -12,6 +12,15 @@ struct DataPoint {
     QTime time;
     double force1 = 0.0, force2 = 0.0;  // N
     double disp1 = 0.0, disp2 = 0.0;    // mm
+    bool force1Valid = false, force2Valid = false;
+    bool disp1Valid = false, disp2Valid = false;
+    quint64 force1Seq = 0, force2Seq = 0;
+    quint64 disp1Seq = 0, disp2Seq = 0;
+    qint64 force1ReceiveTimeMs = 0, force2ReceiveTimeMs = 0;
+    qint64 disp1ReceiveTimeMs = 0, disp2ReceiveTimeMs = 0;
+    double s_mm = 0.0, b_mm = 0.0;  // 平均单侧进给与差动偏置；无效时 coordinatesValid=false
+    bool coordinatesValid = false;
+    QString stiffnessPhase;
     // 手动模式附加字段: {name, value}
     QVector<QPair<QString, QString>> extraFields;
 };

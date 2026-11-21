@@ -27,6 +27,7 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
     // 停留定时器
     connect(&m_dwellTimer, &QTimer::timeout, this, &ExperimentRunner::onDwellTimerTimeout);
     m_dwellTimer.setSingleShot(true);
+    m_monoClock.start();
 }
 
 ExperimentRunner::~ExperimentRunner()
@@ -85,6 +86,7 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
                 [this](double r1, double r2, double d1, double d2) {
                     m_cachedForce1 = d1;
                     m_cachedForce2 = d2;
+                    ingestForceSamples(d1, d2);
                     emit loadCellUpdated(r1, r2, d1, d2);
                 });
         connect(m_loadCell, &ILoadCell::overloadAlarm, this,
@@ -115,7 +117,10 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
                         else if (idx == 1) m_cachedDispSensor2 = v;
                         emit displacementUpdated(idx, v);
                     });
-            // displacementSample 已保留接收时刻与序号；缓存/记录器待接口头冻结后接入。
+            connect(disp, &IDisplacementSensor::displacementSample, this,
+                    [this, idx](double v, qint64 receiveTimeMs, quint64 seq, bool valid) {
+                        ingestDisplacementSample(idx, v, receiveTimeMs, seq, valid);
+                    });
             // 适配器的 deviceTimeout 已映射为 deviceOffline，这里去掉纯超时以免重复告警。
             connect(disp, &IDisplacementSensor::communicationFailed, this,
                     [this](const QString &reason) {
@@ -357,9 +362,10 @@ bool ExperimentRunner::isAutoExperimentRunning() const
     if (m_state != ExperimentState::AutoTest)
         return false;
 
-    // 运行中的状态：正在移动或停留等待（不允许切出页面）
+    // 运行中的状态：正在移动或停留等待，或两阶段刚度会话进行中（不允许切出页面）
     return m_autoSubState == AutoSubState::MovingToTarget ||
-           m_autoSubState == AutoSubState::DwellWaiting;
+           m_autoSubState == AutoSubState::DwellWaiting ||
+           stiffnessSessionActive();
 }
 
 bool ExperimentRunner::motorsAtZeroPosition(double toleranceMm) const
@@ -435,13 +441,8 @@ void ExperimentRunner::onDwellTimerTimeout()
 
 
 
-    // 停留结束 → 记录1组快照（从数据流缓存取当前最新值）
-    DataPoint dp;
-    dp.time = QTime::currentTime();
-    dp.force1 = m_cachedForce1;
-    dp.force2 = m_cachedForce2;
-    dp.disp1 = m_cachedDispSensor1;
-    dp.disp2 = m_cachedDispSensor2;
+    // 停留结束 → 记录1组快照（带有效位与时间戳；无效样本不会被写成“好数据”而不加标记）
+    DataPoint dp = makeRecordPoint();
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
     emit autoStepCompleted(m_currentTarget_mm);
@@ -460,6 +461,8 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 void ExperimentRunner::stopExperiment()
 {
     m_coordinator->syncStop();
+    if (stiffnessSessionActive())
+        requestSoftwareStop();
     m_dwellTimer.stop();
     m_coordinator->resetMoveSession();
     resetAutoProgress();
@@ -539,13 +542,7 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
 {
     if (!m_recorder->isRecording()) return;
 
-    DataPoint dp;
-    dp.time = QTime::currentTime();
-    dp.force1 = m_cachedForce1;
-    dp.force2 = m_cachedForce2;
-    dp.disp1 = m_cachedDispSensor1;
-    dp.disp2 = m_cachedDispSensor2;
-    dp.extraFields = extraFields;
+    DataPoint dp = makeRecordPoint(extraFields);
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
 }
@@ -555,4 +552,180 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
 bool ExperimentRunner::newExperiment(const QString &description)
 {
     return m_recorder->openNewFile("./result", description);
+}
+
+
+// ==================== 两阶段刚度加载（MotionClient / StiffnessFacade） ====================
+
+namespace {
+QString stiffnessPhaseName(motion::StiffnessPhase phase)
+{
+    switch (phase) {
+    case motion::StiffnessPhase::Idle: return QStringLiteral("空闲");
+    case motion::StiffnessPhase::ContactSeek: return QStringLiteral("寻找接触");
+    case motion::StiffnessPhase::Balancing: return QStringLiteral("力平衡中");
+    case motion::StiffnessPhase::BalanceQualified: return QStringLiteral("平衡已合格");
+    case motion::StiffnessPhase::SynchronousLoading: return QStringLiteral("同步位移加载");
+    case motion::StiffnessPhase::Stopping: return QStringLiteral("软件停止中");
+    case motion::StiffnessPhase::Faulted: return QStringLiteral("故障锁存");
+    }
+    return QStringLiteral("未知");
+}
+}  // namespace
+
+motion::TimeNs ExperimentRunner::monotonicNow() const
+{
+    return motion::TimeNs::from_ns(m_monoClock.isValid() ? m_monoClock.nsecsElapsed() : 0);
+}
+
+bool ExperimentRunner::stiffnessSessionActive() const
+{
+    const auto phase = m_motion.facadeStatus().phase;
+    return phase != motion::StiffnessPhase::Idle
+        && phase != motion::StiffnessPhase::Stopping
+        && phase != motion::StiffnessPhase::Faulted;
+}
+
+motion::StiffnessFacadeStatus ExperimentRunner::stiffnessFacadeStatus() const
+{
+    return m_motion.facadeStatus();
+}
+
+stiffness::CoordinateStatus ExperimentRunner::stiffnessCoordinates() const
+{
+    return m_motion.coordinates();
+}
+
+const stiffness::SensorCache &ExperimentRunner::stiffnessSensors() const
+{
+    return m_motion.sensors();
+}
+
+void ExperimentRunner::ingestDisplacementSample(int idx, double valueMm, qint64 receiveTimeMs,
+                                                quint64 seq, bool valid)
+{
+    if (idx != 0 && idx != 1)
+        return;
+    m_motion.noteDisplacement(idx, valueMm, receiveTimeMs, seq, valid, monotonicNow());
+    refreshStiffnessQuality();
+}
+
+void ExperimentRunner::ingestForceSamples(double f1, double f2)
+{
+    const motion::TimeNs now = monotonicNow();
+    const qint64 ms = now.ns / 1000000;
+    ++m_forceSeq;
+    m_motion.noteForce(0, f1, ms, m_forceSeq, now);
+    m_motion.noteForce(1, f2, ms, m_forceSeq, now);
+    refreshStiffnessQuality();
+}
+
+void ExperimentRunner::refreshStiffnessQuality()
+{
+    if (!m_motion.haveRequest())
+        return;
+    const auto phase = m_motion.facadeStatus().phase;
+    if (phase == motion::StiffnessPhase::Idle
+        || phase == motion::StiffnessPhase::Stopping
+        || phase == motion::StiffnessPhase::Faulted)
+        return;
+
+    motion::MetresPerSecond vL{}, vR{};
+    bool velOk = true;
+    for (int side = 0; side < 2; ++side) {
+        motion::DisplacementSample prev{};
+        if (!m_motion.takePrevDisplacement(side, &prev)) {
+            velOk = false;
+            break;
+        }
+        motion::MetresPerSecond v{};
+        if (!stiffness::StiffnessMotionBridge::differenceVelocity(prev, m_motion.sensors().disp[side], &v)) {
+            velOk = false;
+            break;
+        }
+        if (side == 0) vL = v;
+        else vR = v;
+    }
+
+    const bool protectiveClear = !m_motion.service().protective().isRaised();
+    const motion::Result r = m_motion.refreshQuality(monotonicNow(), vL, vR, velOk, protectiveClear);
+    if (!r.isOk() && r.status != motion::Status::Rejected)
+        emit errorOccurred(QString::fromUtf8(r.reason ? r.reason : "refreshQuality failed"));
+    emit stiffnessStatusUpdated();
+}
+
+DataPoint ExperimentRunner::makeRecordPoint(const QVector<QPair<QString, QString>> &extraFields) const
+{
+    DataPoint dp;
+    dp.time = QTime::currentTime();
+    const auto &s = m_motion.sensors();
+    dp.force1 = s.force[0].valid ? s.force[0].value.v : m_cachedForce1;
+    dp.force2 = s.force[1].valid ? s.force[1].value.v : m_cachedForce2;
+    dp.disp1 = s.disp[0].seq != 0 ? s.disp[0].value.mm() : m_cachedDispSensor1;
+    dp.disp2 = s.disp[1].seq != 0 ? s.disp[1].value.mm() : m_cachedDispSensor2;
+    dp.force1Valid = s.force[0].valid && s.force[0].quality != motion::SampleQuality::Invalid;
+    dp.force2Valid = s.force[1].valid && s.force[1].quality != motion::SampleQuality::Invalid;
+    dp.disp1Valid = s.disp[0].valid;
+    dp.disp2Valid = s.disp[1].valid;
+    dp.force1Seq = s.force[0].seq;
+    dp.force2Seq = s.force[1].seq;
+    dp.disp1Seq = s.disp[0].seq;
+    dp.disp2Seq = s.disp[1].seq;
+    dp.force1ReceiveTimeMs = s.force[0].receiveTime.ns / 1000000;
+    dp.force2ReceiveTimeMs = s.force[1].receiveTime.ns / 1000000;
+    dp.disp1ReceiveTimeMs = s.disp[0].receiveTime.ns / 1000000;
+    dp.disp2ReceiveTimeMs = s.disp[1].receiveTime.ns / 1000000;
+    const auto coord = m_motion.coordinates();
+    dp.s_mm = coord.s.mm();
+    dp.b_mm = coord.b.mm();
+    dp.coordinatesValid = coord.valid && coord.fromApplicationAxes;
+    dp.stiffnessPhase = stiffnessPhaseName(m_motion.facadeStatus().phase);
+    dp.extraFields = extraFields;
+    return dp;
+}
+
+bool ExperimentRunner::startForceBalance(const motion::StiffnessFacadeRequest &req)
+{
+    if (m_state == ExperimentState::Ready) {
+        if (!m_zeroSet)
+            return false;
+        setState(ExperimentState::AutoTest);
+    }
+    if (m_state != ExperimentState::AutoTest)
+        return false;
+
+    const motion::Result r = m_motion.startBalance(req);
+    if (!r.isOk()) {
+        emit errorOccurred(QString::fromUtf8(r.reason ? r.reason : "startForceBalance failed"));
+        emit stiffnessStatusUpdated();
+        return false;
+    }
+    emit stiffnessStatusUpdated();
+    return true;
+}
+
+bool ExperimentRunner::startSynchronousLoading()
+{
+    if (m_state != ExperimentState::AutoTest)
+        return false;
+    const motion::Result r = m_motion.startSynchronousLoading();
+    if (!r.isOk()) {
+        emit errorOccurred(QString::fromUtf8(r.reason ? r.reason : "startSynchronousLoading failed"));
+        emit stiffnessStatusUpdated();
+        return false;
+    }
+    emit stiffnessStatusUpdated();
+    return true;
+}
+
+bool ExperimentRunner::requestSoftwareStop()
+{
+    const motion::Result r = m_motion.requestSoftwareStop(motion::StopPolicy::ControlledDecel);
+    if (!r.isOk()) {
+        emit errorOccurred(QString::fromUtf8(r.reason ? r.reason : "requestSoftwareStop failed"));
+        emit stiffnessStatusUpdated();
+        return false;
+    }
+    emit stiffnessStatusUpdated();
+    return true;
 }
