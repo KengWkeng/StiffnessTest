@@ -5,6 +5,8 @@
 #include <QString>
 #include <QVector>
 #include <QJsonObject>
+#include "HardwareInventory.h"
+#include "HardwareReadiness.h"
 
 // 串口配置
 struct SerialPortConfig {
@@ -82,6 +84,10 @@ public:
     bool loadFromFile(const QString &filePath);
     QString lastError() const { return m_lastError; }
 
+    bool isEthercatProfile() const { return m_ethercatProfile; }
+    HardwareInventory hardwareInventory() const { return m_inventory; }
+    HardwareReadiness hardwareReadiness() const { return assessHardwareReadiness(m_inventory); }
+
     // 各配置段访问接口
     SerialPortConfig serialPortConfig() const { return m_serialPort; }
     ModbusConfig modbusConfig() const { return m_modbus; }
@@ -97,6 +103,8 @@ public:
 private:
     void parseDevicePresence();
 
+    bool m_ethercatProfile = false;
+    HardwareInventory m_inventory;
     SerialPortConfig m_serialPort;
     ModbusConfig m_modbus;
     QVector<MotorConfig> m_motors;

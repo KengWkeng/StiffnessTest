@@ -1,0 +1,58 @@
+#ifndef DIAGNOSTICCONTROLLER_H
+#define DIAGNOSTICCONTROLLER_H
+
+#include "DiagnosticWorker.h"
+#include <QPointer>
+#include <QThread>
+
+class ConfigurationDocument;
+
+// GUI线程只持有文档锁和状态；所有采集/CSV/事件日志I/O均由worker线程执行。
+class DiagnosticController : public QObject
+{
+    Q_OBJECT
+public:
+    explicit DiagnosticController(const QString &eventLogPath, QObject *parent = nullptr);
+    // 工厂在worker线程调用；离线测试注入fake，生产不暴露任意命令配置。
+    DiagnosticController(DiagnosticTransportFactory factory, const QString &eventLogPath,
+                         QObject *parent = nullptr);
+    ~DiagnosticController() override;
+    bool start(ConfigurationDocument *document, const QString &csvPath, QString &error);
+    bool isRunning() const;
+    bool isLogReady() const;
+    bool isShutdown() const;
+    QString eventLogPath() const;
+
+public slots:
+    void stop();
+    void recordEvent(const QString &text);
+    void shutdown();
+
+signals:
+    void runningChanged(bool running);
+    void logReadyChanged(bool ready);
+    void sampleAvailable(const raw_diagnostic::Sample &sample);
+    void logRecord(const QString &record);
+    void shutdownFinished();
+    void startRequested(const QJsonObject &snapshot, const QString &csvPath, const QString &configurationPath);
+    void stopRequested();
+    void eventRequested(const QString &text);
+    void notificationConsumed();
+    void shutdownRequested();
+
+private slots:
+    void updateRunning(bool running);
+    void receiveSample(const raw_diagnostic::Sample &sample);
+    void receiveLog(const QString &record);
+
+private:
+    QPointer<QThread> m_thread;
+    QPointer<ConfigurationDocument> m_document;
+    QMetaObject::Connection m_documentDestroyed;
+    QString m_eventLogPath;
+    bool m_running = false;
+    bool m_logReady = false;
+    bool m_shuttingDown = false;
+    bool m_shutdownFinished = false;
+};
+#endif // DIAGNOSTICCONTROLLER_H

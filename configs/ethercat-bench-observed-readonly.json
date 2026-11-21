@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 2,
+  "profileMode": "ethercat_read_only",
+  "profileName": "IgH现场实测：单伺服+八通道AI；只读，预留双轴",
+  "commissioning": {
+    "readOnly": true,
+    "motionEnabled": false,
+    "autoEnable": false,
+    "autoHome": false
+  },
+  "serialPort": {
+    "enabled": false
+  },
+  "ethercat": {
+    "masterIndex": 0,
+    "masterIndexVerified": true,
+    "devices": [
+      {
+        "id": "servo_present",
+        "kind": "cia402_servo",
+        "expectedPresent": true,
+        "identityVerified": true,
+        "match": {
+          "alias": 0,
+          "position": 0,
+          "vendorId": "0x00000766",
+          "productCode": "0x00000402",
+          "revision": "0x00000204",
+          "serialNumber": "0x00000000"
+        },
+        "enabled": true,
+        "observation": {
+          "presence": "present",
+          "alState": "PREOP",
+          "cyclicFeedbackValid": false,
+          "deviceName": "LC10E_V1.04",
+          "dcBits": 64,
+          "positionObject": {
+            "index": "0x6064",
+            "subIndex": 0,
+            "bitLength": 32,
+            "rawType": "int32"
+          },
+          "mechanicalSide": "unconfirmed"
+        },
+        "model": "LC10E_V1.04",
+        "identityVerificationScope": "现场观测，不表示运行时在线或周期采样有效；serial=0不具备唯一性"
+      },
+      {
+        "id": "servo_future",
+        "kind": "cia402_servo",
+        "expectedPresent": false,
+        "identityVerified": false,
+        "match": {
+          "alias": null,
+          "position": null,
+          "vendorId": null,
+          "productCode": null,
+          "revision": null,
+          "serialNumber": null
+        },
+        "enabled": false,
+        "observation": {
+          "presence": "missing",
+          "alState": null,
+          "cyclicFeedbackValid": false
+        }
+      },
+      {
+        "id": "force_ai",
+        "kind": "analog_input",
+        "expectedPresent": true,
+        "identityVerified": true,
+        "match": {
+          "alias": 0,
+          "position": 1,
+          "vendorId": "0x00000b95",
+          "productCode": "0x00000000",
+          "revision": "0x01010116",
+          "serialNumber": "0x00000000"
+        },
+        "enabled": true,
+        "observation": {
+          "presence": "present",
+          "alState": "PREOP",
+          "cyclicFeedbackValid": false,
+          "deviceName": "EC3A-CPU",
+          "dcBits": 64,
+          "moduleId": "0x04110830",
+          "pdoAssignmentSupported": false,
+          "pdoConfigurationSupported": false,
+          "syncManager2Enabled": false,
+          "syncManager3Enabled": false,
+          "channelCandidates": [
+            {
+              "label": "Val0",
+              "index": "0x6000",
+              "subIndex": 1,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val1",
+              "index": "0x6000",
+              "subIndex": 2,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val2",
+              "index": "0x6000",
+              "subIndex": 3,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val3",
+              "index": "0x6000",
+              "subIndex": 4,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val4",
+              "index": "0x6000",
+              "subIndex": 5,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val5",
+              "index": "0x6000",
+              "subIndex": 6,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val6",
+              "index": "0x6000",
+              "subIndex": 7,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val7",
+              "index": "0x6000",
+              "subIndex": 8,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "VmACh0",
+              "index": "0x6000",
+              "subIndex": 9,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh1",
+              "index": "0x6000",
+              "subIndex": 10,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh2",
+              "index": "0x6000",
+              "subIndex": 11,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh3",
+              "index": "0x6000",
+              "subIndex": 12,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh4",
+              "index": "0x6000",
+              "subIndex": 13,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh5",
+              "index": "0x6000",
+              "subIndex": 14,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh6",
+              "index": "0x6000",
+              "subIndex": 15,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh7",
+              "index": "0x6000",
+              "subIndex": 16,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            }
+          ]
+        },
+        "model": "EC3A-CPU",
+        "identityVerificationScope": "现场观测，不表示运行时在线或周期采样有效；serial=0不具备唯一性"
+      }
+    ],
+    "interface": "enp1s0"
+  },
+  "axes": [
+    {
+      "id": "axis_left",
+      "deviceId": null,
+      "positionSource": "servo_encoder",
+      "actualPositionObject": "0x6064",
+      "pdoVerified": false,
+      "countsPerMm": null,
+      "inwardSign": null,
+      "originCounts": null,
+      "enabled": false,
+      "conversionVerified": false,
+      "encoderCountsPerRev": null,
+      "gearRatio": null,
+      "travelMmPerRev": null,
+      "applicationBindingVerified": false,
+      "planning": {
+        "kind": null,
+        "coordinateUnit": null,
+        "vmax": null,
+        "amax": null,
+        "jmax": null,
+        "positionMin": null,
+        "positionMax": null,
+        "limitsVerified": false
+      }
+    },
+    {
+      "id": "axis_right",
+      "deviceId": null,
+      "positionSource": "servo_encoder",
+      "actualPositionObject": "0x6064",
+      "pdoVerified": false,
+      "countsPerMm": null,
+      "inwardSign": null,
+      "originCounts": null,
+      "enabled": false,
+      "conversionVerified": false,
+      "encoderCountsPerRev": null,
+      "gearRatio": null,
+      "travelMmPerRev": null,
+      "applicationBindingVerified": false,
+      "planning": {
+        "kind": null,
+        "coordinateUnit": null,
+        "vmax": null,
+        "amax": null,
+        "jmax": null,
+        "positionMin": null,
+        "positionMax": null,
+        "limitsVerified": false
+      }
+    }
+  ],
+  "forceInputs": [
+    {
+      "id": "force_left",
+      "deviceId": "force_ai",
+      "channelIndex": 0,
+      "pdoEntry": {
+        "index": "0x6000",
+        "subIndex": 1,
+        "bitLength": 16
+      },
+      "pdoVerified": true,
+      "rawType": "int16",
+      "scaleNPerCount": null,
+      "offsetCounts": null,
+      "unit": "N",
+      "bindingSource": "user_temporary_assignment",
+      "physicalWiringVerified": false,
+      "runtimeSampleValid": false,
+      "bindingNote": "用户暂定按逻辑顺序使用零基通道0、1；对应CoE子索引1、2。不是力标定系数，也不是机械左右接线实测确认。",
+      "enabled": false,
+      "calibration": {
+        "verified": false,
+        "rawToElectrical": {
+          "unit": null,
+          "scale": null,
+          "offset": null,
+          "rawMin": null,
+          "rawMax": null
+        },
+        "electricalToForce": {
+          "gainNPerUnit": null,
+          "zeroElectrical": null,
+          "electricalMin": null,
+          "electricalMax": null
+        }
+      },
+      "wiringVerified": false
+    },
+    {
+      "id": "force_right",
+      "deviceId": "force_ai",
+      "channelIndex": 1,
+      "pdoEntry": {
+        "index": "0x6000",
+        "subIndex": 2,
+        "bitLength": 16
+      },
+      "pdoVerified": true,
+      "rawType": "int16",
+      "scaleNPerCount": null,
+      "offsetCounts": null,
+      "unit": "N",
+      "bindingSource": "user_temporary_assignment",
+      "physicalWiringVerified": false,
+      "runtimeSampleValid": false,
+      "bindingNote": "用户暂定按逻辑顺序使用零基通道0、1；对应CoE子索引1、2。不是力标定系数，也不是机械左右接线实测确认。",
+      "enabled": false,
+      "calibration": {
+        "verified": false,
+        "rawToElectrical": {
+          "unit": null,
+          "scale": null,
+          "offset": null,
+          "rawMin": null,
+          "rawMax": null
+        },
+        "electricalToForce": {
+          "gainNPerUnit": null,
+          "zeroElectrical": null,
+          "electricalMin": null,
+          "electricalMax": null
+        }
+      },
+      "wiringVerified": false
+    }
+  ],
+  "notes": [
+    "已通过IgH只读核对两台从站身份；两台alias=0但position不同，不改别名。",
+    "身份和PDO描述已观测，不等于实时反馈有效；PREOP读零不是零力或零位置有效样本。",
+    "两应用轴的deviceId仍为null：已接伺服机械左右未知，第二台未接，不虚构位置。",
+    "Typ0/Typ1值为0，但枚举含义未知，不据此推断电压/电流类型或量程。",
+    "f050:01和8000:01是不同对象、读值不同，保留原值，不合并或猜测型号。",
+    "未标定不得输出有效N或mm；源单位、raw到V/mA、V/mA到N换算均待确认。",
+    "此清单不创建主站或启动采集；不切状态、不写PDO/SDO、不使能、不回零、不发目标。",
+    "当前已运行的旧版应用尚不支持此schema；不得覆盖旧config.json冒充已接通。",
+    "forceInputs按用户临时指定顺序绑定通道0、1；PDO映射描述已核对不等于物理接线、力标定或运行采样有效。"
+  ],
+  "fieldObservation": {
+    "observedAt": "2026-11-21T20:49:00.085908+08:00",
+    "source": "IgH CLI master/slaves -v/pdos/sdos/upload，未写设备",
+    "masterPhase": "Idle",
+    "masterActive": false,
+    "slaveAlStates": {
+      "servo_present": "PREOP",
+      "force_ai": "PREOP"
+    },
+    "runtimeFeedbackValid": false,
+    "dualAxisReady": false,
+    "notReadyReasons": [
+      "只接一台伺服",
+      "机械左右未绑定",
+      "伺服编码器机械换算与向内方向未确认",
+      "力通道物理接线与量程/标定未确认",
+      "真实EtherCAT周期运行时未接入"
+    ],
+    "servo": {
+      "deviceId": "servo_present",
+      "positionActual": {
+        "index": "0x6064",
+        "subIndex": 0,
+        "rawType": "int32",
+        "bitLength": 32
+      },
+      "readback": {
+        "statusword": 0,
+        "positionCounts": 0,
+        "modeDisplay": 0
+      },
+      "readbackIsValidCyclicSample": false
+    },
+    "analogInput": {
+      "deviceId": "force_ai",
+      "detectedModuleIdF050_01": "0x04110830",
+      "moduleInformationId8000_01": "0x00110830",
+      "moduleIdsMeaningVerified": false,
+      "pdoAssignmentSupported": false,
+      "pdoConfigurationSupported": false,
+      "channels": [
+        {
+          "channelIndex": 0,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 1,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val0"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 9,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh0"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 1,
+            "rawType": "uint16",
+            "observedValue": 0,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": 0,
+          "observedReportedValue": 0,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 1,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 2,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val1"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 10,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh1"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 2,
+            "rawType": "uint16",
+            "observedValue": 0,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": 0,
+          "observedReportedValue": 0,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 2,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 3,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val2"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 11,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh2"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 3,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 3,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 4,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val3"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 12,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh3"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 4,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 4,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 5,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val4"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 13,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh4"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 5,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 5,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 6,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val5"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 14,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh5"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 6,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 6,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 7,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val6"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 15,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh6"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 7,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        },
+        {
+          "channelIndex": 7,
+          "physicalForceSide": null,
+          "rawEntry": {
+            "index": "0x6000",
+            "subIndex": 8,
+            "bitLength": 16,
+            "rawType": "int16",
+            "name": "Val7"
+          },
+          "reportedValueEntry": {
+            "index": "0x6000",
+            "subIndex": 16,
+            "bitLength": 32,
+            "rawType": "float32",
+            "name": "VmACh7"
+          },
+          "typeParameter": {
+            "index": "0x8010",
+            "subIndex": 8,
+            "rawType": "uint16",
+            "observedValue": null,
+            "enumMeaning": null
+          },
+          "electricalUnit": null,
+          "electricalRange": null,
+          "calibration": {
+            "rawToElectrical": null,
+            "electricalToNewtons": null
+          },
+          "observedRaw": null,
+          "observedReportedValue": null,
+          "runtimeSampleValid": false
+        }
+      ]
+    }
+  },
+  "migrationSource": {
+    "schemaVersion": 1,
+    "sha256": "0e49a751bd2c361c74a1db2f00f7df3e89df63a6fb9124a34f56a006d6380c7a",
+    "note": "只增加版本2禁用/标定/就绪字段，保持源文件中的身份与逻辑通道绑定，物理接线与有效采样仍不核验，不写回源文件或用户本机。"
+  },
+  "rawDiagnostic": {
+    "transport": null,
+    "executable": null,
+    "strategy": null,
+    "pollIntervalMs": null,
+    "processTimeoutMs": null,
+    "maxTransactionMs": null,
+    "signalIds": null
+  }
+}

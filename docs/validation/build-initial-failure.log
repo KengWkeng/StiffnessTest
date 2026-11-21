@@ -1,0 +1,206 @@
+[  0%] Built target test_readonly_runner_autogen_timestamp_deps
+[  0%] Built target ethercat_diagnostic_core_autogen_timestamp_deps
+[  0%] Built target test_hardware_inventory_autogen_timestamp_deps
+[  1%] Building CXX object motion/CMakeFiles/motion_core.dir/src/planner.cpp.o
+[  1%] Built target test_diagnostic_autogen_timestamp_deps
+[  1%] Built target test_hardware_readiness_autogen_timestamp_deps
+[  1%] Built target test_planning_config_autogen_timestamp_deps
+[  2%] Building CXX object motion/CMakeFiles/motion_core.dir/src/ipc.cpp.o
+[  3%] Automatic MOC and UIC for target ethercat_diagnostic_core
+[  3%] Automatic MOC and UIC for target test_hardware_inventory
+[  4%] Building CXX object motion/CMakeFiles/motion_core.dir/src/virtual_clock.cpp.o
+[  5%] Automatic MOC and UIC for target test_readonly_runner
+[  5%] Built target test_hardware_inventory_autogen
+[  6%] Automatic MOC and UIC for target test_hardware_readiness
+[  6%] Built target ethercat_diagnostic_core_autogen
+[  7%] Building CXX object motion/CMakeFiles/motion_core.dir/src/simulated_axis.cpp.o
+[  8%] Automatic MOC and UIC for target test_diagnostic
+[  8%] Built target test_hardware_readiness_autogen
+[  8%] Built target test_diagnostic_autogen
+[  9%] Automatic MOC and UIC for target test_planning_config
+[ 10%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/ethercat_diagnostic_core_autogen/mocs_compilation.cpp.o
+[ 11%] Building CXX object motion/CMakeFiles/motion_core.dir/src/constraints.cpp.o
+[ 11%] Built target test_readonly_runner_autogen
+[ 11%] Building CXX object motion/CMakeFiles/motion_core.dir/src/safety.cpp.o
+[ 12%] Building CXX object tests/config_inventory/CMakeFiles/test_hardware_inventory.dir/test_hardware_inventory_autogen/mocs_compilation.cpp.o
+[ 12%] Built target test_planning_config_autogen
+[ 13%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/test_readonly_runner_autogen/mocs_compilation.cpp.o
+[ 14%] Building CXX object motion/CMakeFiles/motion_core.dir/src/csp.cpp.o
+[ 15%] Building CXX object motion/CMakeFiles/motion_core.dir/src/motion_service.cpp.o
+[ 16%] Building CXX object motion/CMakeFiles/motion_core.dir/src/stiffness_adapt.cpp.o
+[ 17%] Building CXX object motion/CMakeFiles/motion_core.dir/src/simulated_runtime.cpp.o
+[ 18%] Linking CXX static library libmotion_core.a
+[ 18%] Built target motion_core
+[ 19%] Building CXX object tests/config_inventory/CMakeFiles/test_hardware_readiness.dir/test_hardware_readiness_autogen/mocs_compilation.cpp.o
+[ 20%] Building CXX object tests/config_inventory/CMakeFiles/test_hardware_readiness.dir/test_hardware_readiness.cpp.o
+[ 21%] Building CXX object tests/config_inventory/CMakeFiles/test_hardware_inventory.dir/test_hardware_inventory.cpp.o
+[ 22%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/diagnostics/RawDiagnostic.cpp.o
+[ 23%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/test_readonly_runner.cpp.o
+[ 24%] Linking CXX executable test_hardware_readiness
+[ 25%] Building CXX object tests/config_inventory/CMakeFiles/test_hardware_inventory.dir/__/__/experiment/ConfigManager.cpp.o
+[ 25%] Built target test_hardware_readiness
+[ 26%] Building CXX object tests/config_inventory/CMakeFiles/test_diagnostic.dir/test_diagnostic_autogen/mocs_compilation.cpp.o
+[ 27%] Building CXX object tests/config_inventory/CMakeFiles/test_diagnostic.dir/test_diagnostic.cpp.o
+[ 28%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/ConfigManager.cpp.o
+[ 29%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/diagnostics/DiagnosticController.cpp.o
+[ 30%] Linking CXX executable test_hardware_inventory
+[ 30%] Built target test_hardware_inventory
+[ 31%] Building CXX object tests/config_inventory/CMakeFiles/test_planning_config.dir/test_planning_config_autogen/mocs_compilation.cpp.o
+[ 32%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/diagnostics/DiagnosticWorker.cpp.o
+[ 33%] Building CXX object tests/config_inventory/CMakeFiles/test_diagnostic.dir/__/__/tools/ethercat-diagnostics/diagnostics/RawDiagnostic.cpp.o
+[ 34%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/ExperimentRunner.cpp.o
+[ 35%] Building CXX object tests/config_inventory/CMakeFiles/test_planning_config.dir/__/__/experiment/ConfiguredMotionPlanning.cpp.o
+[ 35%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/config/ConfigurationDocument.cpp.o
+[ 36%] Linking CXX executable test_diagnostic
+[ 36%] Built target test_diagnostic
+[ 36%] Built target configured_motion_autogen_timestamp_deps
+[ 36%] Built target stiffness_motion_bridge_autogen_timestamp_deps
+[ 37%] Building CXX object motion/CMakeFiles/test_motion_command_lifecycle.dir/tests/test_command_lifecycle.cpp.o
+[ 39%] Linking CXX executable test_motion_command_lifecycle
+[ 39%] Building CXX object tests/config_inventory/CMakeFiles/test_planning_config.dir/test_planning_config.cpp.o
+[ 39%] Built target test_motion_command_lifecycle
+[ 40%] Building CXX object motion/CMakeFiles/test_motion_planners.dir/tests/test_planners.cpp.o
+[ 41%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/StiffnessMotionBridge.cpp.o
+[ 42%] Linking CXX executable test_motion_planners
+[ 42%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/DataRecorder.cpp.o
+[ 42%] Built target test_motion_planners
+[ 43%] Building CXX object motion/CMakeFiles/test_motion_csp_proxy.dir/tests/test_csp_proxy.cpp.o
+[ 44%] Linking CXX executable test_motion_csp_proxy
+[ 44%] Built target test_motion_csp_proxy
+[ 45%] Building CXX object motion/CMakeFiles/test_motion_constraints.dir/tests/test_constraints.cpp.o
+[ 45%] Linking CXX executable test_motion_constraints
+[ 45%] Built target test_motion_constraints
+[ 46%] Building CXX object motion/CMakeFiles/test_motion_ipc_expiry.dir/tests/test_ipc_expiry.cpp.o
+[ 47%] Linking CXX static library libethercat_diagnostic_core.a
+[ 47%] Built target ethercat_diagnostic_core
+[ 48%] Building CXX object motion/CMakeFiles/test_motion_virtual_cycle.dir/tests/test_virtual_cycle.cpp.o
+[ 49%] Linking CXX executable test_motion_ipc_expiry
+[ 49%] Built target test_motion_ipc_expiry
+[ 49%] Building CXX object motion/CMakeFiles/test_motion_stiffness_facade.dir/tests/test_stiffness_facade.cpp.o
+[ 50%] Linking CXX executable test_motion_virtual_cycle
+[ 51%] Linking CXX executable test_motion_stiffness_facade
+[ 51%] Built target test_motion_stiffness_facade
+[ 51%] Built target test_motion_virtual_cycle
+[ 51%] Built target EthercatDiagnostics_autogen_timestamp_deps
+[ 51%] Built target test_diagnostic_companion_autogen_timestamp_deps
+[ 52%] Automatic MOC and UIC for target configured_motion
+[ 53%] Automatic MOC and UIC for target stiffness_motion_bridge
+[ 53%] Built target configured_motion_autogen
+[ 53%] Built target stiffness_motion_bridge_autogen
+[ 54%] Automatic MOC and UIC for target EthercatDiagnostics
+[ 55%] Automatic MOC and UIC for target test_diagnostic_companion
+[ 55%] Built target test_diagnostic_companion_autogen
+[ 56%] Building CXX object CMakeFiles/configured_motion.dir/configured_motion_autogen/mocs_compilation.cpp.o
+[ 56%] Building CXX object CMakeFiles/configured_motion.dir/experiment/ConfiguredMotionPlanning.cpp.o
+[ 57%] Building CXX object tests/config_inventory/CMakeFiles/test_planning_config.dir/__/__/experiment/ConfigManager.cpp.o
+[ 58%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/MotorCoordinator.cpp.o
+[ 58%] Built target EthercatDiagnostics_autogen
+[ 59%] Building CXX object CMakeFiles/stiffness_motion_bridge.dir/stiffness_motion_bridge_autogen/mocs_compilation.cpp.o
+[ 60%] Building CXX object CMakeFiles/stiffness_motion_bridge.dir/experiment/StiffnessMotionBridge.cpp.o
+[ 60%] Linking CXX static library libstiffness_motion_bridge.a
+[ 60%] Built target stiffness_motion_bridge
+[ 60%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/EthercatDiagnostics.dir/EthercatDiagnostics_autogen/mocs_compilation.cpp.o
+[ 61%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/hal/ModbusRtuAdapter.cpp.o
+[ 62%] Linking CXX static library libconfigured_motion.a
+[ 62%] Built target configured_motion
+[ 62%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/test_diagnostic_companion.dir/test_diagnostic_companion_autogen/mocs_compilation.cpp.o
+[ 63%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/test_diagnostic_companion.dir/tests/test_companion.cpp.o
+[ 64%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/EthercatDiagnostics.dir/main.cpp.o
+[ 64%] Building CXX object tests/config_inventory/CMakeFiles/test_planning_config.dir/__/__/motion/src/planner.cpp.o
+[ 65%] Linking CXX executable test_planning_config
+[ 65%] Built target test_planning_config
+[ 65%] Built target StiffnessTest_autogen_timestamp_deps
+[ 65%] Built target test_stiffness_motion_bridge_autogen_timestamp_deps
+[ 66%] Automatic MOC and UIC for target StiffnessTest
+[ 67%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/devices/ModbusMotor.cpp.o
+[ 67%] Built target StiffnessTest_autogen
+[ 68%] Automatic MOC and UIC for target test_stiffness_motion_bridge
+[ 68%] Built target test_stiffness_motion_bridge_autogen
+[ 68%] Running rcc for resource resources
+[ 69%] Building CXX object CMakeFiles/StiffnessTest.dir/StiffnessTest_autogen/mocs_compilation.cpp.o
+[ 70%] Linking CXX executable test_diagnostic_companion
+[ 70%] Built target test_diagnostic_companion
+[ 71%] Building CXX object CMakeFiles/test_stiffness_motion_bridge.dir/test_stiffness_motion_bridge_autogen/mocs_compilation.cpp.o
+[ 72%] Building CXX object CMakeFiles/test_stiffness_motion_bridge.dir/tests/test_stiffness_motion_bridge.cpp.o
+/workspace/StiffnessTest-qt6-modular/tests/test_stiffness_motion_bridge.cpp:1:10: fatal error: StiffnessMotionBridge.h: No such file or directory
+    1 | #include "StiffnessMotionBridge.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/test_stiffness_motion_bridge.dir/build.make:93: CMakeFiles/test_stiffness_motion_bridge.dir/tests/test_stiffness_motion_bridge.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:1260: CMakeFiles/test_stiffness_motion_bridge.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[ 73%] Building CXX object CMakeFiles/StiffnessTest.dir/main.cpp.o
+[ 74%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/EthercatDiagnostics.dir/ui/DiagnosticWindow.cpp.o
+[ 75%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/devices/ModbusLoadCell.cpp.o
+[ 76%] Building CXX object CMakeFiles/StiffnessTest.dir/mainwindow.cpp.o
+[ 77%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/devices/ModbusDisplacementSensor.cpp.o
+[ 78%] Building CXX object CMakeFiles/StiffnessTest.dir/hal/ModbusRtuAdapter.cpp.o
+[ 79%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/EthercatDiagnostics.dir/ui/ConfigurationPage.cpp.o
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp: In member function ‘void MainWindow::clearCharts()’:
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:557:64: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  557 |     if (auto *axisX = qobject_cast<QValueAxis*>(m_chart1->axisX())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtCharts/QChart:1,
+                 from /workspace/StiffnessTest-qt6-modular/mainwindow.h:5,
+                 from /workspace/StiffnessTest-qt6-modular/mainwindow.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:560:64: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  560 |     if (auto *axisY = qobject_cast<QValueAxis*>(m_chart1->axisY())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:563:64: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  563 |     if (auto *axisX = qobject_cast<QValueAxis*>(m_chart2->axisX())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:566:64: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  566 |     if (auto *axisY = qobject_cast<QValueAxis*>(m_chart2->axisY())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp: In lambda function:
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:631:65: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  631 |         if (auto *axisX = qobject_cast<QValueAxis*>(chart->axisX())) {
+      |                                                     ~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:634:65: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  634 |         if (auto *axisY = qobject_cast<QValueAxis*>(chart->axisY())) {
+      |                                                     ~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+[ 80%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/experiment/ConfiguredMotionPlanning.cpp.o
+[ 81%] Building CXX object CMakeFiles/StiffnessTest.dir/devices/ModbusMotor.cpp.o
+[ 82%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/EthercatDiagnostics.dir/ui/LogWindow.cpp.o
+[ 82%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/constraints.cpp.o
+[ 83%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/csp.cpp.o
+[ 84%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/ipc.cpp.o
+[ 85%] Building CXX object CMakeFiles/StiffnessTest.dir/devices/ModbusLoadCell.cpp.o
+[ 86%] Building CXX object CMakeFiles/StiffnessTest.dir/devices/ModbusDisplacementSensor.cpp.o
+[ 87%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/motion_service.cpp.o
+[ 88%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/planner.cpp.o
+[ 89%] Linking CXX executable EthercatDiagnostics
+[ 90%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/safety.cpp.o
+[ 91%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/simulated_axis.cpp.o
+[ 91%] Built target EthercatDiagnostics
+[ 91%] Building CXX object CMakeFiles/StiffnessTest.dir/experiment/MotorCoordinator.cpp.o
+[ 92%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/simulated_runtime.cpp.o
+[ 92%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/stiffness_adapt.cpp.o
+[ 93%] Building CXX object tests/config_inventory/CMakeFiles/test_readonly_runner.dir/__/__/motion/src/virtual_clock.cpp.o
+[ 94%] Linking CXX executable test_readonly_runner
+[ 94%] Built target test_readonly_runner
+[ 95%] Building CXX object CMakeFiles/StiffnessTest.dir/experiment/ExperimentRunner.cpp.o
+[ 96%] Building CXX object CMakeFiles/StiffnessTest.dir/experiment/DataRecorder.cpp.o
+[ 97%] Building CXX object CMakeFiles/StiffnessTest.dir/experiment/ConfigManager.cpp.o
+[ 98%] Building CXX object CMakeFiles/StiffnessTest.dir/build-offline/.qt/rcc/qrc_resources.cpp.o
+[ 99%] Linking CXX executable StiffnessTest
+[ 99%] Built target StiffnessTest
+gmake: *** [Makefile:146: all] Error 2

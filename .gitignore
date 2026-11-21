@@ -1,0 +1,7 @@
+/build*/
+/motion/build/
+/tools/ethercat-diagnostics/build*/
+/tests/config_inventory/build*/
+*.o
+*.a
+__pycache__/

@@ -777,6 +777,17 @@ void MainWindow::onLoadConfig()
         showInlineError("config", "配置加载失败：" + m_config->lastError());
         return;
     }
+    if (m_config->isEthercatProfile()) {
+        // 现场模板不包含已核验的试验/力标定参数，不把旧默认值展示为可用判据。
+        ui->serialStatusLabel->setText("EtherCAT（离线）");
+        ui->serialStatusLabel->setStyleSheet("color: #777777;");
+        ui->autoEndPosValueLabel->setText("待配置");
+        ui->autoStepValueLabel->setText("待配置");
+        ui->autoRoundsValueLabel->setText("待配置");
+        ui->autoDwellValueLabel->setText("待配置");
+        ui->lcAlarmLabel->setText("报警限: 未核验");
+        return;
+    }
     ui->serialStatusLabel->setText(
         m_config->serialPortConfig().portName);
     ui->serialStatusLabel->setStyleSheet("color: #28a745;");
@@ -787,24 +798,8 @@ void MainWindow::onLoadConfig()
 
 void MainWindow::onConnectDevice()
 {
-    if (m_connected) {
-        QMessageBox::information(this, "提示", "设备已连接");
-        return;
-    }
-
-    m_adapter->connectToDevice(m_config->serialPortConfig(),
-                               m_config->modbusConfig());
-    m_runner->initialize(m_adapter);
-
-    m_connected = true;
-    ui->connectionStatusLabel->setText("已连接");
-    ui->connectionStatusLabel->setStyleSheet(
-        "color: #28a745; padding: 2px 6px;"
-        "border: 1px solid #28a745; border-radius: 3px;");
-    updateInputLimits();
-    applyModeGuard();
-    // ui->messageLabel->setText("设备已连接，进入准备模式");  // 状态栏已隐藏
-    qDebug() << "Device connected, entering ready mode";
+    // 保留原业务入口和界面；设备断电是预期状态，不建立旧Modbus连接或自动重连。
+    showInlineError("config", "当前为离线软件版本，真实IgH执行后端尚未接入，禁止连接和运动。");
 }
 
 // ==================== 表头保存/加载 ====================

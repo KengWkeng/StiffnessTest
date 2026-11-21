@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QSet>
 #include "hal/ModbusTypes.h"
+#include "ConfiguredMotionPlanning.h"
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -33,6 +34,9 @@ public:
 
     // 初始化：创建设备实例 + 硬件初始化
     bool initialize(ModbusRtuAdapter *adapter);
+
+    // 动态目标仍由原业务提供；仅准备轨迹，不发送目标或改变运动许可。
+    motion::PlanResult prepareConfiguredMove(int axisIndex, double startMm, double targetMm) const;
 
     // 模式切换
     void enterManualTest();
@@ -100,6 +104,7 @@ private slots:
     void onEmergencyStopConfirmed();
 
 private:
+    bool rejectHardwareOperation();
     void setState(ExperimentState s);
     void buildPollingList();
     void startPolling();

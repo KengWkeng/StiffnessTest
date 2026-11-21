@@ -1,5 +1,6 @@
 #include "ExperimentRunner.h"
 #include "ConfigManager.h"
+#include "HardwareAccessPolicy.h"
 #include "hal/ModbusRtuAdapter.h"
 #include "devices/IMotor.h"
 #include "devices/ModbusMotor.h"
@@ -21,6 +22,7 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
     m_recorder = new DataRecorder();
     m_recorderThread = new QThread();  // 不绑定 parent，手动管理
     m_recorder->moveToThread(m_recorderThread);
+    connect(m_recorderThread, &QThread::finished, m_recorder, &QObject::deleteLater);
     m_recorderThread->start();
 
     // 停留定时器
@@ -30,23 +32,22 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
 
 ExperimentRunner::~ExperimentRunner()
 {
-    stopExperiment();
-
-    // 安全停止 DataRecorder 线程：先关文件 → 再退出线程 → 最后删除
+    m_dwellTimer.stop();
+    // 离线构建不会打开生产实验文件；不在析构中发停止设备命令或强杀线程。
     if (m_recorder && m_recorderThread) {
-        QMetaObject::invokeMethod(m_recorder, "closeFile", Qt::BlockingQueuedConnection);
+        QMetaObject::invokeMethod(m_recorder, [recorder = m_recorder] { recorder->closeFile(); },
+                                  Qt::BlockingQueuedConnection);
         m_recorderThread->quit();
-        if (!m_recorderThread->wait(3000)) {
-            m_recorderThread->terminate();
-            m_recorderThread->wait(1000);
-        }
+        m_recorderThread->wait();
         delete m_recorderThread;
         m_recorderThread = nullptr;
+        m_recorder = nullptr;
     }
 }
 
 bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
 {
+    if (rejectHardwareOperation()) return false;
     m_adapter = adapter;
     auto presence = m_config->devicePresence();
 
@@ -272,12 +273,14 @@ void ExperimentRunner::returnToPrep()
 
 void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed)
 {
+    if (rejectHardwareOperation()) return;
     if (motorIndex < 0 || motorIndex >= m_motorPtrs.size()) return;
     m_motorPtrs[motorIndex]->moveToPosition(target_mm, speed);
 }
 
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
+    if (rejectHardwareOperation()) return;
     m_coordinator->syncMoveToPosition(target_mm, speed);
 }
 
@@ -285,16 +288,19 @@ void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 
 void ExperimentRunner::setMotorZero()
 {
+    if (rejectHardwareOperation()) return;
     m_coordinator->syncSetZero();
 }
 
 void ExperimentRunner::setLoadCellZero()
 {
+    if (rejectHardwareOperation()) return;
     if (m_loadCell) m_loadCell->setZero();
 }
 
 void ExperimentRunner::zeroDisplacementSensors()
 {
+    if (rejectHardwareOperation()) return;
     for (auto *d : m_dispPtrs) d->zero();
 }
 
@@ -302,6 +308,7 @@ void ExperimentRunner::zeroDisplacementSensors()
 
 void ExperimentRunner::startAutoExperiment()
 {
+    if (rejectHardwareOperation()) return;
     // 允许从 Ready 状态直接开始新实验（用户在 AUTO 标签页里重复点击是很常见的需求）
     if (m_state == ExperimentState::Ready) {
         if (!m_zeroSet) return;
@@ -448,6 +455,7 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 
 void ExperimentRunner::stopExperiment()
 {
+    if (rejectHardwareOperation()) return;
     m_coordinator->syncStop();
     m_dwellTimer.stop();
     m_coordinator->resetMoveSession();
@@ -457,11 +465,13 @@ void ExperimentRunner::stopExperiment()
 
 void ExperimentRunner::stopAllMotors()
 {
+    if (rejectHardwareOperation()) return;
     emergencyStopOnly();
 }
 
 void ExperimentRunner::stopAutoAndReturn()
 {
+    if (rejectHardwareOperation()) return;
     resetAutoProgress();
     m_coordinator->resetMoveSession();
     emergencyStop();
@@ -469,6 +479,7 @@ void ExperimentRunner::stopAutoAndReturn()
 
 void ExperimentRunner::emergencyStopOnly()
 {
+    if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2)
         m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[1].slaveId);
@@ -479,12 +490,14 @@ void ExperimentRunner::emergencyStopOnly()
 
 void ExperimentRunner::goHome()
 {
+    if (rejectHardwareOperation()) return;
     double speed = m_config->motorConfigs().first().defaultSpeed;
     m_coordinator->syncMoveToPosition(0.0, speed);
 }
 
 void ExperimentRunner::emergencyStop()
 {
+    if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2) {
         m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[1].slaveId);
@@ -511,6 +524,7 @@ void ExperimentRunner::emergencyStop()
 
 void ExperimentRunner::onEmergencyStopConfirmed()
 {
+    if (rejectHardwareOperation()) return;
     m_coordinator->resetMoveSession();
 
     for (auto *motor : m_motorPtrs)
@@ -526,6 +540,7 @@ void ExperimentRunner::onEmergencyStopConfirmed()
 
 void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &extraFields)
 {
+    if (rejectHardwareOperation()) return;
     if (!m_recorder->isRecording()) return;
 
     DataPoint dp;
@@ -543,5 +558,27 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
 
 bool ExperimentRunner::newExperiment(const QString &description)
 {
+    if (rejectHardwareOperation()) return false;
     return m_recorder->openNewFile("./result", description);
+}
+
+
+bool ExperimentRunner::rejectHardwareOperation()
+{
+    if (HardwareAccessPolicy::enabled)
+        return false;
+    emit errorOccurred("当前仅支持离线软件验证：IgH执行/周期反馈尚未接入，不使用旧串口兜底，不发送设备命令。");
+    return true;
+}
+
+motion::PlanResult ExperimentRunner::prepareConfiguredMove(int axisIndex, double startMm, double targetMm) const
+{
+    const auto inventory = m_config->hardwareInventory();
+    const auto axes = inventory.document.value("axes").toArray();
+    if (m_config->isEthercatProfile() && axisIndex >= 0 && axisIndex < axes.size())
+        return ConfiguredMotionPlanning::prepareMillimetres(inventory,
+            axes[axisIndex].toObject().value("id").toString(), startMm, targetMm);
+    motion::PlanResult result;
+    result.result = motion::Result::err(motion::Status::InvalidArgument, "Configured application axis missing");
+    return result;
 }

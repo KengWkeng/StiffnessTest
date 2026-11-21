@@ -1,0 +1,13 @@
+CMake file-api codemodel-v2; generated offline from configured build.
+StiffnessTest -> StiffnessTest_autogen, StiffnessTest_autogen_timestamp_deps, configured_motion, configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core
+configured_motion -> configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core
+motion_core ->
+stiffness_motion_bridge -> motion_core, stiffness_motion_bridge_autogen, stiffness_motion_bridge_autogen_timestamp_deps
+EthercatDiagnostics -> EthercatDiagnostics_autogen, EthercatDiagnostics_autogen_timestamp_deps, ethercat_diagnostic_core, ethercat_diagnostic_core_autogen, ethercat_diagnostic_core_autogen_timestamp_deps
+ethercat_diagnostic_core -> ethercat_diagnostic_core_autogen, ethercat_diagnostic_core_autogen_timestamp_deps
+PASS: production transitive dependencies and include paths contain no diagnostic/tools target.
+PASS: shared configuration/planning sources do not include tools.
+Imported Qt libraries: StiffnessTest=Core/Widgets/SerialBus/Charts; companion=Core/Widgets.
+hardware_configuration is an INTERFACE target (QtCore + source root only); no compiled or diagnostic implementation.
+PASS nm -C StiffnessTest: no raw_diagnostic or DiagnosticWorker symbols.
+PASS nm -uC libmotion_core.a: no QObject/QThread/ecrt imports.

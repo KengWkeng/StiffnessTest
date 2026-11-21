@@ -1,5 +1,6 @@
 #include "ModbusRtuAdapter.h"
 #include "experiment/ConfigManager.h"
+#include "experiment/HardwareAccessPolicy.h"
 #include <QModbusReply>
 #include <QSerialPort>
 #include <QDateTime>
@@ -25,6 +26,10 @@ ModbusRtuAdapter::~ModbusRtuAdapter()
 
 bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const ModbusConfig &modbusCfg)
 {
+    if (!HardwareAccessPolicy::enabled) {
+        emit replyError(0, 0, "当前为离线软件版本，禁止建立串口或自动重连");
+        return false;
+    }
     // 防止重复连接
     if (m_client) {
         emit replyError(0, 0, "设备已连接，请先断开");

@@ -2,7 +2,11 @@
 #include <QCoreApplication>
 #include <QDir>
 
-DataRecorder::DataRecorder(QObject *parent) : QObject(parent) {}
+DataRecorder::DataRecorder(QObject *parent) : QObject(parent)
+{
+    // 值成员也参与QObject归属，随记录器一起移入写盘线程。
+    m_file.setParent(this);
+}
 
 DataRecorder::~DataRecorder()
 {

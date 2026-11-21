@@ -22,7 +22,35 @@ bool ConfigManager::loadFromFile(const QString &filePath)
         m_lastError = QString("JSON解析错误: %1").arg(parseError.errorString());
         return false;
     }
+    if (!doc.isObject()) {
+        m_lastError = "配置根节点必须是对象";
+        return false;
+    }
     QJsonObject root = doc.object();
+    if (root.contains("profileMode") || root.contains("ethercat") || root.contains("schemaVersion")) {
+        HardwareInventory inventory;
+        if (!HardwareInventory::parse(root, inventory, m_lastError)) return false;
+        m_inventory = inventory;
+        m_ethercatProfile = true;
+        m_serialPort = SerialPortConfig{};
+        m_serialPort.portName.clear();
+        m_motors.clear();
+        m_dispSensors.clear();
+        m_loadCell = LoadCellConfig{};
+        m_loadCell.slaveId = 0;
+        m_presence = DevicePresence{}; // 此处只表示旧串口设备，绝非 EtherCAT 在线状态。
+        m_lastError.clear();
+        return true;
+    }
+    m_ethercatProfile = false;
+    m_inventory = HardwareInventory{};
+    m_serialPort = SerialPortConfig{};
+    m_modbus = ModbusConfig{};
+    m_loadCell = LoadCellConfig{};
+    m_loadCell.slaveId = 0; // 未声明力设备不能因默认 slaveId=3 变成存在。
+    m_experiment = ExperimentConfig{};
+    m_motors.clear();
+    m_dispSensors.clear();
 
     // --- 串口配置 ---
     if (root.contains("serialPort")) {
@@ -88,6 +116,7 @@ bool ConfigManager::loadFromFile(const QString &filePath)
         m_experiment.dwellTimeMs = o.value("dwellTimeMs").toInt(2000);
     }
 
+    m_lastError.clear();
     parseDevicePresence();
     return true;
 }

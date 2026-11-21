@@ -1,0 +1,24 @@
+# 独立编译应用侧桥接测试。不修改根 CMakeLists.txt（交界文件待共同修改）。
+CXX ?= g++
+CXXFLAGS ?= -std=c++17 -Wall -Wextra -Werror -O2
+ROOT = ..
+INCLUDES = -I$(ROOT)/motion/include -I$(ROOT)/motion/tests -I$(ROOT)/experiment
+MOTION_LIB = $(ROOT)/motion/build/libmotion.a
+BUILD = build
+
+.PHONY: test clean motion-lib
+
+motion-lib:
+	$(MAKE) -C $(ROOT)/motion build/libmotion.a
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/test_stiffness_motion_bridge: test_stiffness_motion_bridge.cpp $(ROOT)/experiment/StiffnessMotionBridge.cpp motion-lib | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) test_stiffness_motion_bridge.cpp $(ROOT)/experiment/StiffnessMotionBridge.cpp $(MOTION_LIB) -o $@
+
+test: $(BUILD)/test_stiffness_motion_bridge
+	$(BUILD)/test_stiffness_motion_bridge
+
+clean:
+	rm -rf $(BUILD)

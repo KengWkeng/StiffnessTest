@@ -1,0 +1,100 @@
+[  0%] Built target ethercat_diagnostic_core_autogen_timestamp_deps
+[  0%] Built target test_hardware_inventory_autogen_timestamp_deps
+[  0%] Built target test_readonly_runner_autogen_timestamp_deps
+[ 10%] Built target motion_core
+[ 10%] Built target test_hardware_readiness_autogen_timestamp_deps
+[ 10%] Built target test_diagnostic_autogen_timestamp_deps
+[ 10%] Built target test_planning_config_autogen_timestamp_deps
+[ 11%] Automatic MOC and UIC for target ethercat_diagnostic_core
+[ 12%] Built target test_hardware_readiness_autogen
+[ 12%] Built target test_hardware_inventory_autogen
+[ 13%] Built target test_readonly_runner_autogen
+[ 13%] Built target ethercat_diagnostic_core_autogen
+[ 14%] Built target test_diagnostic_autogen
+[ 14%] Built target configured_motion_autogen_timestamp_deps
+[ 15%] Built target test_planning_config_autogen
+[ 15%] Built target stiffness_motion_bridge_autogen_timestamp_deps
+[ 17%] Built target test_motion_command_lifecycle
+[ 19%] Built target test_motion_planners
+[ 21%] Built target test_motion_csp_proxy
+[ 22%] Built target test_motion_constraints
+[ 24%] Built target test_motion_ipc_expiry
+[ 26%] Built target test_motion_virtual_cycle
+[ 27%] Built target test_motion_stiffness_facade
+[ 28%] Building CXX object tools/ethercat-diagnostics/CMakeFiles/ethercat_diagnostic_core.dir/diagnostics/DiagnosticWorker.cpp.o
+[ 32%] Built target test_hardware_inventory
+[ 35%] Built target test_hardware_readiness
+[ 55%] Built target test_readonly_runner
+[ 59%] Built target test_diagnostic
+[ 64%] Built target test_planning_config
+[ 65%] Automatic MOC and UIC for target configured_motion
+[ 66%] Automatic MOC and UIC for target stiffness_motion_bridge
+[ 66%] Built target configured_motion_autogen
+[ 66%] Built target stiffness_motion_bridge_autogen
+[ 68%] Built target configured_motion
+[ 69%] Building CXX object CMakeFiles/stiffness_motion_bridge.dir/stiffness_motion_bridge_autogen/mocs_compilation.cpp.o
+[ 70%] Building CXX object CMakeFiles/stiffness_motion_bridge.dir/experiment/StiffnessMotionBridge.cpp.o
+[ 70%] Built target StiffnessTest_autogen_timestamp_deps
+[ 71%] Automatic MOC and UIC for target StiffnessTest
+[ 71%] Built target StiffnessTest_autogen
+[ 72%] Building CXX object CMakeFiles/StiffnessTest.dir/mainwindow.cpp.o
+[ 72%] Linking CXX static library libstiffness_motion_bridge.a
+[ 72%] Built target stiffness_motion_bridge
+[ 72%] Built target test_stiffness_motion_bridge_autogen_timestamp_deps
+[ 73%] Automatic MOC and UIC for target test_stiffness_motion_bridge
+[ 73%] Built target test_stiffness_motion_bridge_autogen
+[ 74%] Building CXX object CMakeFiles/test_stiffness_motion_bridge.dir/test_stiffness_motion_bridge_autogen/mocs_compilation.cpp.o
+[ 75%] Building CXX object CMakeFiles/test_stiffness_motion_bridge.dir/tests/test_stiffness_motion_bridge.cpp.o
+/workspace/StiffnessTest-qt6-modular/tests/test_stiffness_motion_bridge.cpp:2:10: fatal error: test_support.h: No such file or directory
+    2 | #include "test_support.h"
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/test_stiffness_motion_bridge.dir/build.make:93: CMakeFiles/test_stiffness_motion_bridge.dir/tests/test_stiffness_motion_bridge.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:1260: CMakeFiles/test_stiffness_motion_bridge.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[ 76%] Linking CXX static library libethercat_diagnostic_core.a
+[ 79%] Built target ethercat_diagnostic_core
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp: In member function ‘void MainWindow::clearCharts()’:
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:557:64: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  557 |     if (auto *axisX = qobject_cast<QValueAxis*>(m_chart1->axisX())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtCharts/QChart:1,
+                 from /workspace/StiffnessTest-qt6-modular/mainwindow.h:5,
+                 from /workspace/StiffnessTest-qt6-modular/mainwindow.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:560:64: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  560 |     if (auto *axisY = qobject_cast<QValueAxis*>(m_chart1->axisY())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:563:64: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  563 |     if (auto *axisX = qobject_cast<QValueAxis*>(m_chart2->axisX())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:566:64: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  566 |     if (auto *axisY = qobject_cast<QValueAxis*>(m_chart2->axisY())) {
+      |                                                 ~~~~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp: In lambda function:
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:631:65: warning: ‘QAbstractAxis* QChart::axisX(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  631 |         if (auto *axisX = qobject_cast<QValueAxis*>(chart->axisX())) {
+      |                                                     ~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:83:38: note: declared here
+   83 |     Q_DECL_DEPRECATED QAbstractAxis *axisX(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+/workspace/StiffnessTest-qt6-modular/mainwindow.cpp:634:65: warning: ‘QAbstractAxis* QChart::axisY(QAbstractSeries*) const’ is deprecated [-Wdeprecated-declarations]
+  634 |         if (auto *axisY = qobject_cast<QValueAxis*>(chart->axisY())) {
+      |                                                     ~~~~~~~~~~~~^~
+/usr/include/x86_64-linux-gnu/qt6/QtCharts/qchart.h:84:38: note: declared here
+   84 |     Q_DECL_DEPRECATED QAbstractAxis *axisY(QAbstractSeries *series = nullptr) const;
+      |                                      ^~~~~
+[ 80%] Linking CXX executable StiffnessTest
+[ 90%] Built target StiffnessTest
+gmake: *** [Makefile:146: all] Error 2

@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.19)
 project(StiffnessTest LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(CTest)
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets SerialBus Charts)
 
 qt_standard_project_setup()
@@ -31,8 +35,29 @@ qt_add_executable(StiffnessTest
     experiment/DataRecorder.h
     experiment/ConfigManager.cpp
     experiment/ConfigManager.h
-    app.rc
 )
+
+# 纯算法和Qt配置桥各自成库；生产目标绝不链接附加工具。
+add_subdirectory(motion)
+add_library(hardware_configuration INTERFACE)
+target_include_directories(hardware_configuration INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(hardware_configuration INTERFACE Qt6::Core)
+add_library(configured_motion STATIC experiment/ConfiguredMotionPlanning.cpp experiment/ConfiguredMotionPlanning.h)
+target_link_libraries(configured_motion PUBLIC hardware_configuration motion_core)
+add_library(stiffness_motion_bridge STATIC experiment/StiffnessMotionBridge.cpp experiment/StiffnessMotionBridge.h)
+target_link_libraries(stiffness_motion_bridge PUBLIC motion_core)
+target_include_directories(stiffness_motion_bridge PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/experiment")
+if(WIN32)
+    target_sources(StiffnessTest PRIVATE app.rc)
+endif()
+add_subdirectory(tools/ethercat-diagnostics)
+if(BUILD_TESTING)
+    add_subdirectory(tests/config_inventory)
+    add_executable(test_stiffness_motion_bridge tests/test_stiffness_motion_bridge.cpp)
+    target_link_libraries(test_stiffness_motion_bridge PRIVATE stiffness_motion_bridge)
+    target_include_directories(test_stiffness_motion_bridge PRIVATE motion/tests)
+    add_test(NAME stiffness_motion_bridge COMMAND test_stiffness_motion_bridge)
+endif()
 
 qt_add_resources(StiffnessTest "resources"
     PREFIX "/new/prefix1"
@@ -43,6 +68,7 @@ qt_add_resources(StiffnessTest "resources"
 
 target_link_libraries(StiffnessTest
     PRIVATE
+        configured_motion
         Qt::Core
         Qt::Widgets
         Qt::SerialBus
