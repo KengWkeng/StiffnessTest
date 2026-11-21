@@ -1,0 +1,37 @@
+2026-11-21T22:22:07.319446+08:00 Asia/Shanghai (北京时间)
+Base 1b349da9df0eb3153fb0327bcaa23ad16bd784dd
+PASS UI original0597/base1b byte identity: mainwindow.ui SHA256=524434e28add02d750f6917da33cf751055910d44337f832863be82162b09137
+PASS UI original0597/base1b byte identity: mainwindow.h SHA256=ee9d855faf44bc876e48ff8f73972913a9f3110321002d53bd53d5cdf5239d26
+PASS UI original0597/base1b byte identity: main.cpp SHA256=a3f3e51968196b39fe302caccc796ebb7c98172d35b2a38dec8a3cdcdf3855ac
+PASS UI original0597/base1b byte identity: logo.png SHA256=c0acbf53b23d233ae0a18fe57316dd590bacc5fc1424efd7f99d1ad4f451a3ec
+PASS UI original0597/base1b byte identity: logo.ico SHA256=21984056b30c815dd6271b5ae55fe532b49f1c9021701c6ec18578f9fc7be3f7
+PASS unchanged configuration/UI/worker/target boundary: mainwindow.cpp
+PASS unchanged configuration/UI/worker/target boundary: CMakeLists.txt
+PASS unchanged configuration/UI/worker/target boundary: experiment/HardwareInventory.h
+PASS unchanged configuration/UI/worker/target boundary: experiment/ConfigManager.cpp
+PASS unchanged configuration/UI/worker/target boundary: experiment/ConfiguredMotionPlanning.cpp
+PASS unchanged configuration/UI/worker/target boundary: experiment/DataRecorder.cpp
+PASS unchanged configuration/UI/worker/target boundary: experiment/DataRecorder.h
+PASS unchanged configuration/UI/worker/target boundary: tools/ethercat-diagnostics/diagnostics/DiagnosticController.cpp
+PASS independent real access disabled: experiment/HardwareAccessPolicy.h
+PASS independent real access disabled: tools/ethercat-diagnostics/diagnostics/DiagnosticAccessPolicy.h
+PASS default DisabledTransport retained
+StiffnessTest -> configured_motion, stiffness_motion_bridge, offline_motion, motion_core, StiffnessTest_autogen_timestamp_deps, StiffnessTest_autogen
+configured_motion -> motion_core, configured_motion_autogen_timestamp_deps, configured_motion_autogen
+motion_core -> (none)
+configured_motion_autogen_timestamp_deps -> motion_core
+configured_motion_autogen -> configured_motion_autogen_timestamp_deps
+stiffness_motion_bridge -> motion_core, stiffness_motion_bridge_autogen_timestamp_deps, stiffness_motion_bridge_autogen
+stiffness_motion_bridge_autogen_timestamp_deps -> motion_core
+stiffness_motion_bridge_autogen -> stiffness_motion_bridge_autogen_timestamp_deps
+offline_motion -> configured_motion, stiffness_motion_bridge, motion_core, offline_motion_autogen_timestamp_deps, offline_motion_autogen
+offline_motion_autogen_timestamp_deps -> configured_motion, stiffness_motion_bridge
+offline_motion_autogen -> offline_motion_autogen_timestamp_deps
+StiffnessTest_autogen_timestamp_deps -> offline_motion
+StiffnessTest_autogen -> StiffnessTest_autogen_timestamp_deps
+PASS production target/include/symbol isolation; pure bridge linked, no diagnostics/tools/ecrt
+PASS actual production binary contains new stop-finalization marker
+PASS targeted/full/repeated fatal-warning logs and independent Werror core
+Qt6Core: 6.8.2
+cmake version 3.31.6
+c++ (Debian 14.2.0-19) 14.2.0

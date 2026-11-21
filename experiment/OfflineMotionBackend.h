@@ -24,6 +24,8 @@ struct OfflineMotionResult {
 };
 Q_DECLARE_METATYPE(OfflineMotionResult)
 
+// 单一串行owner独占内部bridge；submit/cancel一次一个信封并同步消费其唯一回执。
+// 不得旁路注入raw service/client命令或并发调用；raw service使用方须自行持续排空全部回执。
 class OfflineMotionBackend {
 public:
     void selectMode(OfflineMotionMode mode);

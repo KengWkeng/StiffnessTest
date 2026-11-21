@@ -1,0 +1,102 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 18
+    Start 18: simulated_business
+
+18: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_simulated_business "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/ethercat-bench-observed-readonly.json"
+18: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+18: Test timeout computed to be: 1500
+18: EXPECTED_OFFLINE_STATUS 当前仅支持离线软件验证：IgH执行/周期反馈尚未接入，不使用旧串口兜底，不发送设备命令。
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Application coordinates or verified encoder conversion missing
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=5 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit start required for every distinct application axis
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit verified mechanical position boundaries required
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：start or end outside position limits
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Configuration changed; simulated cancellation requested
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS 模拟模式已关闭；真实硬件连接和运动仍禁止。
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+18: SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+18: EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+18: CONFIG_STOP_FINAL fault=0 state=1 status=2 endpoints=0 hardwareFeedbackValid=0
+18: FAIL 194: finalStop.result.isOk() && finalStop.state==motion::CommandState::Completed
+1/1 Test #18: simulated_business ...............***Failed    0.07 sec
+EXPECTED_OFFLINE_STATUS 当前仅支持离线软件验证：IgH执行/周期反馈尚未接入，不使用旧串口兜底，不发送设备命令。
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Application coordinates or verified encoder conversion missing
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=1 state=5 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit start required for every distinct application axis
+SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=2 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：No accepted simulated command
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit verified mechanical position boundaries required
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：start or end outside position limits
+SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=3 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Configuration changed; simulated cancellation requested
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=2 hardwareFeedbackValid=0 synchronizedTiming=0
+SOFTWARE_RESULT source=TEST_SIMULATION id=4 state=6 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS 模拟模式已关闭；真实硬件连接和运动仍禁止。
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。
+SOFTWARE_RESULT source=TEST_SIMULATION id=0 state=1 hardwareFeedbackValid=0 synchronizedTiming=0
+EXPECTED_OFFLINE_STATUS TEST_SIMULATION拒绝：Explicit simulated start missing or configuration changed
+CONFIG_STOP_FINAL fault=0 state=1 status=2 endpoints=0 hardwareFeedbackValid=0
+FAIL 194: finalStop.result.isOk() && finalStop.state==motion::CommandState::Completed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.07 sec
+
+The following tests FAILED:
+	 18 - simulated_business (Failed)
+Errors while running CTest

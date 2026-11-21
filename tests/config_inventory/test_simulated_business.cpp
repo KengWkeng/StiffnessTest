@@ -148,6 +148,62 @@ int main(int argc, char **argv)
     const auto stopped=backend.completeSimulation(inv);
     CHECK(stopped.result.isOk() && stopped.state==motion::CommandState::Completed && stopped.simulatedEndpointsMm.isEmpty());
 
+    // 配置变化只取消原票据；Stopping收尾不能要求恢复旧配置，更不能用新配置跑原目标。
+    auto changedStopRoot=missing;changedStopRoot["profileName"]="TEST_SIMULATION STOP WITH UNKNOWN LIMITS";
+    HardwareInventory changedStopInventory;
+    CHECK(HardwareInventory::parse(changedStopRoot,changedStopInventory,parseError));
+    for(int fault=0;fault<3;++fault) {
+        OfflineMotionBackend stopBackend;stopBackend.selectMode(OfflineMotionMode::ExplicitSimulation);
+        CHECK(stopBackend.setStarts(inv,{{0,0},{1,0}}));
+        const auto original=stopBackend.submit(inv,{0,1},1);CHECK(original.result.isOk());
+        stopBackend.injectTransitionFailureForTest(motion::CommandState::Completed);
+        auto active=stopBackend.completeSimulation(inv);
+        CHECK(active.result.status==motion::Status::Faulted && active.state==motion::CommandState::Active);
+        CHECK(stopBackend.coreStateForTest(&actual) && actual==active.state);
+        if(fault==1) {
+            stopBackend.injectTransitionFailureForTest(motion::CommandState::Stopping);
+            const auto cancelFailure=stopBackend.completeSimulation(changedStopInventory);
+            std::cout<<"CONFIG_STOP_CANCEL_ERROR status="<<int(cancelFailure.result.status)
+                     <<" reason="<<cancelFailure.result.reason<<'\n';
+            CHECK(cancelFailure.result.status==motion::Status::Faulted);
+            CHECK(QString::fromUtf8(cancelFailure.result.reason).contains("TEST injected transition failure"));
+            CHECK(cancelFailure.commandId==original.commandId && cancelFailure.state==motion::CommandState::Active);
+            CHECK(cancelFailure.simulatedEndpointsMm.isEmpty() && !cancelFailure.hardwareFeedbackValid);
+            CHECK(stopBackend.coreStateForTest(&actual) && actual==cancelFailure.state);
+            CHECK(!stopBackend.rotateSimulationSession().isOk());
+        }
+        const auto configStop=stopBackend.completeSimulation(changedStopInventory);
+        CHECK(configStop.state==motion::CommandState::Stopping && configStop.result.status==motion::Status::InvalidArgument);
+        CHECK(configStop.commandId==original.commandId && configStop.configurationSha256==original.configurationSha256);
+        CHECK(configStop.simulatedEndpointsMm.isEmpty() && !configStop.hardwareFeedbackValid && !configStop.synchronizedTiming);
+        CHECK(stopBackend.coreStateForTest(&actual) && actual==configStop.state);
+        CHECK(!stopBackend.rotateSimulationSession().isOk());
+        if(fault==2) {
+            stopBackend.injectTransitionFailureForTest(motion::CommandState::Completed);
+            const auto finishFailure=stopBackend.completeSimulation(changedStopInventory);
+            CHECK(finishFailure.result.status==motion::Status::Faulted && finishFailure.state==motion::CommandState::Stopping);
+            CHECK(QString::fromUtf8(finishFailure.result.reason).contains("TEST injected transition failure"));
+            CHECK(finishFailure.commandId==original.commandId && finishFailure.simulatedEndpointsMm.isEmpty());
+            CHECK(stopBackend.coreStateForTest(&actual) && actual==finishFailure.state);
+            CHECK(!stopBackend.rotateSimulationSession().isOk());
+        }
+        const auto finalStop=stopBackend.completeSimulation(changedStopInventory);
+        std::cout<<"CONFIG_STOP_FINAL fault="<<fault<<" state="<<int(finalStop.state)
+                 <<" status="<<int(finalStop.result.status)<<" endpoints="<<finalStop.simulatedEndpointsMm.size()
+                 <<" hardwareFeedbackValid="<<finalStop.hardwareFeedbackValid<<'\n';
+        CHECK(finalStop.result.isOk() && finalStop.state==motion::CommandState::Completed);
+        CHECK(finalStop.commandId==original.commandId && finalStop.sessionEpoch==original.sessionEpoch);
+        CHECK(finalStop.configurationSha256==original.configurationSha256 && finalStop.simulatedEndpointsMm.isEmpty());
+        CHECK(!finalStop.hardwareFeedbackValid && !finalStop.synchronizedTiming);
+        CHECK(stopBackend.coreStateForTest(&actual) && actual==finalStop.state);
+        CHECK(stopBackend.rotateSimulationSession().isOk()); // 未恢复旧配置，回执已排空，停止票据已终态。
+        CHECK(stopBackend.setStarts(changedStopInventory,{{0,0},{1,0}}));
+        const auto newTarget=stopBackend.submit(changedStopInventory,{0,1},1);
+        CHECK(!newTarget.result.isOk() && newTarget.commandId.value==0); // 新配置未知限值仍拒绝新目标。
+        std::cout<<"CONFIG_STOP_ROTATED fault="<<fault<<" original_hash_preserved=1 unknown_limits_still_rejected=1\n";
+    }
+    CHECK(feedback==0);
+
     OfflineMotionBackend boundedBackend;boundedBackend.selectMode(OfflineMotionMode::ExplicitSimulation);
     quint64 lastId=0;
     for(int i=0;i<96;++i) {

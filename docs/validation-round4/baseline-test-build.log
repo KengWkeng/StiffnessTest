@@ -1,0 +1,6 @@
+[  0%] Built target test_simulated_business_autogen_timestamp_deps
+[  5%] Automatic MOC and UIC for target test_simulated_business
+[  5%] Built target test_simulated_business_autogen
+[ 11%] Building CXX object tests/config_inventory/CMakeFiles/test_simulated_business.dir/test_simulated_business.cpp.o
+[ 17%] Linking CXX executable test_simulated_business
+[100%] Built target test_simulated_business

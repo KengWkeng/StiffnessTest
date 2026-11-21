@@ -129,10 +129,14 @@ OfflineMotionResult OfflineMotionBackend::completeSimulation(const HardwareInven
         (m_current.state != motion::CommandState::Accepted && m_current.state != motion::CommandState::Active &&
          m_current.state != motion::CommandState::Stopping))
         return reject("No accepted simulated command");
-    if (fingerprint(inventory) != m_current.configurationSha256) {
+    // 已确认Stopping只做停止票据收尾，不再按新配置继续原目标，也不要求恢复旧配置。
+    if (m_current.state != motion::CommandState::Stopping &&
+        fingerprint(inventory) != m_current.configurationSha256) {
         auto cancelled = cancel();
-        cancelled.result = motion::Result::err(motion::Status::InvalidArgument,
-                                               "Configuration changed; simulated cancellation requested");
+        // 配置拒绝不能遮盖实际取消/核心转换错误；失败保留真实状态和原因供重试。
+        if (cancelled.result.isOk())
+            cancelled.result = motion::Result::err(motion::Status::InvalidArgument,
+                                                   "Configuration changed; simulated cancellation requested");
         return cancelled;
     }
     m_current.simulatedEndpointsMm.clear();
@@ -144,7 +148,9 @@ OfflineMotionResult OfflineMotionBackend::completeSimulation(const HardwareInven
     }
     const bool stopping = m_current.state == motion::CommandState::Stopping;
     m_current.result = table.transition(m_current.commandId, motion::CommandState::Completed,
-        motion::CycleId{++m_cycle}, motion::Status::Ok, "TEST_SIMULATION explicit mathematical completion");
+        motion::CycleId{++m_cycle}, motion::Status::Ok,
+        stopping ? "TEST_SIMULATION stop finalized; original target not completed"
+                 : "TEST_SIMULATION explicit mathematical completion");
     table.find(m_current.commandId, &m_current.state, nullptr); // 不凭本地意图写Completed。
     if (m_current.result.isOk() && !stopping) {
         for (const auto &trajectory : m_current.trajectories) {
