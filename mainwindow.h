@@ -8,6 +8,7 @@
 #include "experiment/ExperimentRunner.h"
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
+class QAction;
 class QLabel;
 class SimulationLogWindow;
 
@@ -90,6 +91,7 @@ private:
     QChart *m_chart1 = nullptr;
     QChart *m_chart2 = nullptr;
 
+    QAction *m_profileModeAction = nullptr; // 菜单内的只读模式提示，不是第二份配置源。
     SimulationLogWindow *m_simulationLogWindow = nullptr;
     bool m_connected = false;
     bool m_extraTableLocked = false;

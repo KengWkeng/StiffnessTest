@@ -1,0 +1,11 @@
+This plugin does not support propagateSizeHints()
+Created default table header in "/tmp/tableHeader.ini"
+Table header loaded from "/tmp/tableHeader.ini" with 1 entries, table set to 7 rows
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+BASELINE window QSize(1280, 800) minimum QSize(737, 663) minimumHint QSize(737, 663)
+loadConfigButton visible true rectInWindow QRect(806,52 110x40)
+connectButton visible true rectInWindow QRect(918,52 110x40)
+moveM1Btn visible true rectInWindow QRect(306,497 110x31)
+prepEmergencyBtn visible true rectInWindow QRect(424,495 110x35)
+simulationLogButton visible true rectInWindow QRect(1176,772 80x26)

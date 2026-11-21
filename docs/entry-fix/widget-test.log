@@ -1,0 +1,47 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2
+    Start 2: mainwindow_entry
+
+2: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/test_mainwindow_entry "/workspace/StiffnessTest-qt6-modular/configs/TEST_SIMULATION-basic.json" "/workspace/StiffnessTest-qt6-modular/build-offline/mainwindow-entry-evidence"
+2: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline
+2: Environment variables: 
+2:  QT_QPA_PLATFORM=offscreen
+2:  QT_FATAL_WARNINGS=0
+2: Test timeout computed to be: 20
+2: KNOWN_OFFSCREEN: This plugin does not support propagateSizeHints()
+2: Table header loaded from "/workspace/StiffnessTest-qt6-modular/build-offline/tableHeader.ini" with 1 entries, table set to 7 rows
+2: KNOWN_OFFSCREEN: This plugin does not support propagateSizeHints()
+2: KNOWN_OFFSCREEN: This plugin does not support propagateSizeHints()
+2: window QSize(1280, 800) minimum QSize(737, 686) minimumHint QSize(737, 686)
+2: visible File menu QRect(6,0 46x23)
+2: loadConfigButton visible true rectInWindow QRect(806,75 110x40)
+2: connectButton visible true rectInWindow QRect(918,75 110x40)
+2: moveM1Btn visible true rectInWindow QRect(306,520 110x31)
+2: prepEmergencyBtn visible true rectInWindow QRect(424,518 110x35)
+2: KNOWN_OFFSCREEN: This plugin does not support raise()
+2: KNOWN_OFFSCREEN: This plugin does not support grabbing the keyboard
+2: KNOWN_OFFSCREEN: This plugin does not support propagateSizeHints()
+2: FILE_DIALOG_SELECTION QList("/workspace/StiffnessTest-qt6-modular/configs/TEST_SIMULATION-basic.json")
+2: CONNECT_ACTION_TRIGGERED
+2: KNOWN_OFFSCREEN: This plugin does not support propagateSizeHints()
+2: PASS visible menu / Ctrl+O -> actual file dialog -> Ctrl+K -> original M1 / stop buttons / Ctrl+L
+2: MAIN_LOG "/workspace/StiffnessTest-qt6-modular/build-offline/mainwindow-entry-evidence/data/mainwindow-entry-regression/simulation-a2e48591-d842-4478-bf89-74fc467433cc.log"
+1/1 Test #2: mainwindow_entry .................   Passed    1.91 sec
+
+The following tests passed:
+	mainwindow_entry
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.91 sec

@@ -1,0 +1,16 @@
+[ 27%] Built target motion_core
+[ 27%] Built target configured_motion_autogen_timestamp_deps
+[ 27%] Built target stiffness_motion_bridge_autogen_timestamp_deps
+[ 31%] Built target configured_motion_autogen
+[ 36%] Built target stiffness_motion_bridge_autogen
+[ 45%] Built target stiffness_motion_bridge
+[ 50%] Built target configured_motion
+[ 50%] Built target offline_motion_autogen_timestamp_deps
+[ 50%] Built target offline_motion_autogen
+[ 59%] Built target offline_motion
+[ 59%] Built target test_mainwindow_entry_autogen_timestamp_deps
+[ 63%] Automatic MOC and UIC for target test_mainwindow_entry
+[ 63%] Built target test_mainwindow_entry_autogen
+[ 68%] Building CXX object CMakeFiles/test_mainwindow_entry.dir/tests/test_mainwindow_entry.cpp.o
+[ 68%] Linking CXX executable test_mainwindow_entry
+[100%] Built target test_mainwindow_entry

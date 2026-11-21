@@ -93,3 +93,16 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+# 实际QWidget/菜单/快捷键回归：复用生产主窗源和资源，不用Runner调用替代入口。
+if(BUILD_TESTING)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+    get_target_property(MAINWINDOW_TEST_SOURCES StiffnessTest SOURCES)
+    list(REMOVE_ITEM MAINWINDOW_TEST_SOURCES main.cpp)
+    add_executable(test_mainwindow_entry tests/test_mainwindow_entry.cpp ${MAINWINDOW_TEST_SOURCES})
+    target_include_directories(test_mainwindow_entry PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_mainwindow_entry PRIVATE offline_motion Qt6::Widgets Qt6::SerialBus Qt6::Charts Qt6::Test)
+    add_test(NAME mainwindow_entry COMMAND test_mainwindow_entry
+        ${CMAKE_SOURCE_DIR}/configs/TEST_SIMULATION-basic.json ${CMAKE_BINARY_DIR}/mainwindow-entry-evidence)
+    set_tests_properties(mainwindow_entry PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FATAL_WARNINGS=0" TIMEOUT 20)
+endif()

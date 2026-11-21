@@ -23,6 +23,9 @@
 #include <QCoreApplication>
 #include <QPixmap>
 #include <QStatusBar>
+#include <QAction>
+#include <QMenuBar>
+#include <QMenu>
 #include "experiment/SimulationLogWindow.h"
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
@@ -85,6 +88,26 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
         if(axis==0)ui->motor1PosLabel->setText(QString("模拟参考: %1 mm（非反馈）").arg(q,0,'f',4));
         statusBar()->showMessage("离线模拟 TEST_SIMULATION "+state);
     });
+    // 原顶部按钮保留；菜单提供不依赖右侧工具条/缩放的可发现入口，共用原有槽。
+    menuBar()->setNativeMenuBar(false);
+    auto *fileMenu = menuBar()->addMenu(tr("文件(&F)"));
+    fileMenu->setObjectName("applicationFileMenu");
+    auto *loadConfiguration = fileMenu->addAction(tr("加载配置(&O)…"));
+    loadConfiguration->setObjectName("actionLoadConfiguration");
+    loadConfiguration->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_O));
+    connect(loadConfiguration, &QAction::triggered, this, &MainWindow::onLoadConfig);
+    auto *connectConfiguration = fileMenu->addAction(tr("连接当前配置(&C)"));
+    connectConfiguration->setObjectName("actionConnectConfiguration");
+    connectConfiguration->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_K));
+    connect(connectConfiguration, &QAction::triggered, this, &MainWindow::onConnectDevice);
+    fileMenu->addSeparator();
+    auto *viewSimulationLog = fileMenu->addAction(tr("模拟日志(&L)"));
+    viewSimulationLog->setObjectName("actionSimulationLog");
+    viewSimulationLog->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
+    connect(viewSimulationLog, &QAction::triggered, m_simulationLogWindow, &QWidget::show);
+    m_profileModeAction = menuBar()->addAction(tr("模式：未连接（真实设备禁止）"));
+    m_profileModeAction->setObjectName("actionProfileMode");
+    m_profileModeAction->setEnabled(false);
     // 默认全屏启动
     showMaximized();
 
@@ -794,12 +817,14 @@ void MainWindow::onLoadConfig()
     }
     m_runner->deactivateGuiSimulation();
     setWindowTitle("刚度测试控制系统（真实连接禁止）");
+    m_profileModeAction->setText(tr("模式：未连接（真实设备禁止）"));
     ui->connectButton->setText("连接设备");
     ui->motor1PosLabel->setText("位置: 未知（无硬件反馈）");
     if (m_config->isEthercatProfile()) {
         const auto sim=m_config->hardwareInventory().document.value("offlineSimulation").toObject();
         if(sim.value("enabled")==QJsonValue(true) && sim.value("source")==QJsonValue("TEST_SIMULATION")) {
             setWindowTitle("刚度测试控制系统 — 离线模拟 TEST_SIMULATION");
+            m_profileModeAction->setText(tr("离线模拟 TEST_SIMULATION（待连接）"));
             ui->connectButton->setText("连接离线模拟");
         }
         // 现场模板不包含已核验的试验/力标定参数，不把旧默认值展示为可用判据。
@@ -826,6 +851,7 @@ void MainWindow::onConnectDevice()
     if(sim.value("enabled")==QJsonValue(true) && sim.value("source")==QJsonValue("TEST_SIMULATION")) {
         if(m_runner->guiSimulationBusy()) {showInlineError("config","模拟忙，不能重新连接");return;}
         if(m_runner->activateGuiSimulation()) {
+            m_profileModeAction->setText(tr("离线模拟 TEST_SIMULATION（无硬件反馈）"));
             ui->serialStatusLabel->setText("离线模拟 TEST_SIMULATION（无硬件反馈）");
             ui->serialStatusLabel->setStyleSheet("color: #b36b00;");
             m_simulationLogWindow->setPath(m_runner->simulationLogPath());

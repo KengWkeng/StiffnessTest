@@ -1,0 +1,19 @@
+{
+  "base": "5561ba597bc2da80b2e60ad80ff069f014e7e113",
+  "baseline_binary_sha_matches_5561ba5_manifest": true,
+  "baseline_entry_findings": "Buttons are created in mainwindow.ui and connected to original slots. No File menu or Ctrl+O/Ctrl+K/Ctrl+L in 5561ba5. Offscreen ordinary-window baseline: 1280x800, minimum 737x663, load button QRect(806,52,110,40), connect QRect(918,52,110,40). Parent real maximized smoke could not reach them; this does not establish a scaling/height cause.",
+  "fix": "Non-native normal File(F) menu sharing existing slots; Ctrl+O load, Ctrl+K connect current profile, Ctrl+L independent log viewer. Read-only mode label beside File menu.",
+  "widget_regression": "PASS actual 1280x800 QMainWindow, visible File menu QRect(6,0,46,23), minHint 737x686; actual Ctrl+O file dialog selection -> Ctrl+K -> mouse M1/stop -> Ctrl+L; no direct Runner command calls.",
+  "manual_gui_recheck": "Parent must continue the same blocked smoke using the new shortcuts. This offscreen test is not a human desktop smoke.",
+  "ui_unchanged": true,
+  "motion_unchanged": true,
+  "diagnostic_tool_source_unchanged": true,
+  "diagnostic_tool_binary_sha_unchanged": true,
+  "policies_unchanged": true,
+  "observed_config_unchanged": true,
+  "artifacts": {
+    "build-offline/StiffnessTest": "8666d72b0bbc8c68152e18fc5576c7fbdd5b8cce2d785ab788be93b75a4148eb",
+    "build-offline/tools/ethercat-diagnostics/EthercatDiagnostics": "78c364edffdfe5379c3dcde921174f6b6b702a112afc31dad9064f2b6bab8283",
+    "configs/TEST_SIMULATION-basic.json": "0b1fdfaa7daa57d1ad02a600b001cd80797e4589a42ebbad86dfdd53e36779bf"
+  }
+}
