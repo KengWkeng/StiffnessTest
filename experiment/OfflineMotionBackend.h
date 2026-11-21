@@ -7,6 +7,7 @@
 #include <QByteArray>
 #include <QMap>
 #include <QVector>
+#include <memory>
 
 // 模拟是显式选择的软件提交协议，不是运行时反馈或硬件运动许可。
 enum class OfflineMotionMode { Disabled, ExplicitSimulation };
@@ -28,6 +29,18 @@ Q_DECLARE_METATYPE(OfflineMotionResult)
 // 不得旁路注入raw service/client命令或并发调用；raw service使用方须自行持续排空全部回执。
 class OfflineMotionBackend {
 public:
+    OfflineMotionBackend();
+    ~OfflineMotionBackend();
+    // GUI专用虚拟拍路径，与旧数学票据API使用不同service，禁止混用同步ack。
+    bool openPlayback(const HardwareInventory &, QString &error);
+    bool playbackEnabled() const;
+    bool playbackBusy() const;
+    int playbackPeriodMs() const;
+    double playbackPositionMm() const;
+    OfflineMotionResult startPlayback(const HardwareInventory &, int axis, double targetMm);
+    OfflineMotionResult tickPlayback(const HardwareInventory &);
+    OfflineMotionResult stopPlayback();
+    void closePlayback();
     void selectMode(OfflineMotionMode mode);
     bool isSimulation() const;
     // 每次提交都要显式给出合成起点；绑定配置快照，提交后即消费，绝不从旧缓存取0。
@@ -44,6 +57,8 @@ public:
 private:
     OfflineMotionResult reject(const char *reason) const;
     motion::Result acknowledge(motion::CommandId id, motion::CycleId cycle);
+    struct TickPlayback;
+    std::unique_ptr<TickPlayback> m_playback;
     OfflineMotionMode m_mode = OfflineMotionMode::Disabled;
     stiffness::StiffnessMotionBridge m_bridge;
     QMap<int, double> m_starts;

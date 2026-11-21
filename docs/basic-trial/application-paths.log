@@ -1,0 +1,29 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 19
+    Start 19: basic_gui_paths
+
+19: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory/test_basic_gui_paths "/workspace/StiffnessTest-qt6-modular/tests/config_inventory/../../configs/TEST_SIMULATION-basic.json" "/workspace/StiffnessTest-qt6-modular/build-offline/basic-trial-evidence"
+19: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/tests/config_inventory
+19: Test timeout computed to be: 1500
+19: PASS actual GUI-connected Runner slots + default diagnostic worker -> result/CSV/events; no windows/hardware
+19: ARTIFACTS /workspace/StiffnessTest-qt6-modular/build-offline/basic-trial-evidence/run-823a5018-02a9-48c8-a618-3c9261772002
+19: MAIN_LOG /workspace/StiffnessTest-qt6-modular/build-offline/basic-trial-evidence/run-823a5018-02a9-48c8-a618-3c9261772002/data/basic-gui-paths/simulation-336bb1dc-ddeb-440e-8bf8-e2f4ec2466e4.log
+1/1 Test #19: basic_gui_paths ..................   Passed    4.90 sec
+
+The following tests passed:
+	basic_gui_paths
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   4.90 sec

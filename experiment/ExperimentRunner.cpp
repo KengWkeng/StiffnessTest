@@ -12,6 +12,9 @@
 #include "DataRecorder.h"
 #include <QThread>
 #include <cmath>
+#include <QStandardPaths>
+#include <QUuid>
+#include <QTimeZone>
 
 ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
     : QObject(parent), m_config(config)
@@ -25,6 +28,13 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
     connect(m_recorderThread, &QThread::finished, m_recorder, &QObject::deleteLater);
     m_recorderThread->start();
 
+    connect(&m_simulationTimer, &QTimer::timeout, this, &ExperimentRunner::advanceGuiSimulation);
+    connect(m_recorder, &DataRecorder::simulationLogOpened, this, [this](bool ready) {
+        m_simulationLogReady=ready;
+        if(ready) logSimulation("显式离线模拟 TEST_SIMULATION 已连接；虚拟反馈独立且hardwareFeedbackValid=false；仅轴0单轴定位/停止，禁止双轴同步/力控/回零。");
+        else { m_simulationTimer.stop(); m_offlineMotion.closePlayback(); emit errorOccurred("模拟后台日志不可写，已丢弃虚拟装配；拒绝输出，请显式重新连接"); }
+    });
+    connect(m_recorder, &DataRecorder::simulationEventWritten, this, &ExperimentRunner::simulationEvent);
     // 停留定时器
     connect(&m_dwellTimer, &QTimer::timeout, this, &ExperimentRunner::onDwellTimerTimeout);
     m_dwellTimer.setSingleShot(true);
@@ -32,6 +42,7 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
 
 ExperimentRunner::~ExperimentRunner()
 {
+    m_simulationTimer.stop();
     m_dwellTimer.stop();
     // 离线构建不会打开生产实验文件；不在析构中发停止设备命令或强杀线程。
     if (m_recorder && m_recorderThread) {
@@ -274,6 +285,14 @@ void ExperimentRunner::returnToPrep()
 void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed)
 {
     Q_UNUSED(speed); // 旧UI速度参数不是规划限值来源；算法和v/a/j只取已校验配置。
+    if (m_offlineMotion.playbackEnabled()) {
+        if (!m_simulationLogReady) { emit errorOccurred("TEST_SIMULATION后台文件未就绪，拒绝输出"); return; }
+        const auto r=m_offlineMotion.startPlayback(m_config->hardwareInventory(),motorIndex,target_mm);
+        publishSimulation(r);
+        logSimulation(QString("定位提交 axis=%1 targetMm=%2 status=%3 reason=%4").arg(motorIndex).arg(target_mm).arg(int(r.result.status)).arg(r.result.reason));
+        if(m_offlineMotion.playbackBusy())m_simulationTimer.start(m_offlineMotion.playbackPeriodMs());
+        return;
+    }
     if (m_offlineMotion.isSimulation()) {
         publishSimulation(m_offlineMotion.submit(m_config->hardwareInventory(), {motorIndex}, target_mm));
         return;
@@ -284,6 +303,7 @@ void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
     Q_UNUSED(speed);
+    if(m_offlineMotion.playbackEnabled()) { logSimulation("拒绝：双轴同步/回零未实现");emit errorOccurred("TEST_SIMULATION仅轴0单轴定位；双轴同步/回零未实现");return; }
     if (m_offlineMotion.isSimulation()) {
         publishSimulation(m_offlineMotion.submit(m_config->hardwareInventory(), {0, 1}, target_mm));
         return;
@@ -462,7 +482,7 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 
 void ExperimentRunner::stopExperiment()
 {
-    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     m_coordinator->syncStop();
     m_dwellTimer.stop();
@@ -473,14 +493,14 @@ void ExperimentRunner::stopExperiment()
 
 void ExperimentRunner::stopAllMotors()
 {
-    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     emergencyStopOnly();
 }
 
 void ExperimentRunner::stopAutoAndReturn()
 {
-    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     resetAutoProgress();
     m_coordinator->resetMoveSession();
@@ -489,7 +509,7 @@ void ExperimentRunner::stopAutoAndReturn()
 
 void ExperimentRunner::emergencyStopOnly()
 {
-    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2)
@@ -509,7 +529,7 @@ void ExperimentRunner::goHome()
 
 void ExperimentRunner::emergencyStop()
 {
-    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2) {
@@ -580,6 +600,7 @@ bool ExperimentRunner::rejectHardwareOperation()
 {
     if (HardwareAccessPolicy::enabled)
         return false;
+    if(m_offlineMotion.playbackEnabled()) logSimulation("拒绝：本基本版未支持自动实验/力控/硬件置零和真实设备操作");
     emit errorOccurred("当前仅支持离线软件验证：IgH执行/周期反馈尚未接入，不使用旧串口兜底，不发送设备命令。");
     return true;
 }
@@ -628,11 +649,55 @@ OfflineMotionResult ExperimentRunner::completeSimulatedMove()
 
 OfflineMotionResult ExperimentRunner::cancelSimulatedMove()
 {
-    publishSimulation(m_offlineMotion.cancel());
+    if(m_offlineMotion.playbackEnabled()) {
+        publishSimulation(m_offlineMotion.stopPlayback());
+        logSimulation("停止请求：只冻结虚拟参考；Stopping不代表实测停稳，保留票据至逻辑期限收尾。");
+    } else publishSimulation(m_offlineMotion.cancel());
     return m_lastSimulation;
 }
 
 motion::Result ExperimentRunner::rotateSimulationSession()
 {
     return m_offlineMotion.rotateSimulationSession();
+}
+
+
+bool ExperimentRunner::activateGuiSimulation() {
+    QString error;
+    if(!m_config->isEthercatProfile() || !m_offlineMotion.openPlayback(m_config->hardwareInventory(),error)) {
+        emit errorOccurred("离线模拟未启用："+error); return false;
+    }
+    m_simulationLogReady=false;
+    m_simulationLogPath=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/simulation-"+QUuid::createUuid().toString(QUuid::WithoutBraces)+".log";
+    QMetaObject::invokeMethod(m_recorder,[r=m_recorder,path=m_simulationLogPath]{r->openSimulationLog(path);},Qt::QueuedConnection);
+    return true;
+}
+void ExperimentRunner::deactivateGuiSimulation() {
+    m_simulationTimer.stop();m_offlineMotion.closePlayback();m_simulationLogReady=false;
+    // 关闭仅丢弃软件虚拟装配；既不发设备停机命令，也不声称运行中的硬件已停。
+}
+void ExperimentRunner::logSimulation(const QString &text) {
+    const auto line=QDateTime::currentDateTimeUtc().toTimeZone(QTimeZone("Asia/Shanghai")).toString(Qt::ISODateWithMs)+" [Asia/Shanghai] TEST_SIMULATION "+text;
+    QMetaObject::invokeMethod(m_recorder,[r=m_recorder,line]{r->appendSimulationEvent(line);},Qt::QueuedConnection);
+}
+void ExperimentRunner::advanceGuiSimulation() {
+    const auto r=m_offlineMotion.tickPlayback(m_config->hardwareInventory());
+    m_lastSimulation=r;emit simulationCommandResult(r);
+    QString phase;
+    switch(r.state) {
+    case motion::CommandState::Received: phase="等待准入";break;
+    case motion::CommandState::Accepted: phase="已接受";break;
+    case motion::CommandState::Active: phase="逐拍输出参考";break;
+    case motion::CommandState::Stopping: phase="参考已冻结，等待逻辑期限收尾（非实测停稳）";break;
+    case motion::CommandState::Completed: phase="参考轨迹完成（非实测到位）";break;
+    case motion::CommandState::Cancelled: phase="已取消（未实测）";break;
+    default: phase="拒绝/故障终态（未实测）";break;
+    }
+    const QString state=phase+QString(" state=%1 status=%2 %3；hardwareFeedbackValid=false，非实测到位").arg(int(r.state)).arg(int(r.result.status)).arg(r.result.reason ? r.result.reason : "");
+    emit simulationReferenceUpdated(0,m_offlineMotion.playbackPositionMm(),state);
+    logSimulation(QString("ticket=%1 commandMm=%2 %3").arg(r.commandId.value).arg(m_offlineMotion.playbackPositionMm(),0,'g',15).arg(state));
+    if(!m_offlineMotion.playbackBusy()) {
+        m_simulationTimer.stop();
+        logSimulation(r.state==motion::CommandState::Completed ? "参考轨迹逐拍输出完成（数学完成，非实测到位）" : "虚拟票据已终态；停止/错误不代表实机停稳");
+    }
 }

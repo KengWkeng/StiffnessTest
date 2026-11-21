@@ -40,6 +40,12 @@ public:
     motion::PlanResult prepareConfiguredMove(int axisIndex, double startMm, double targetMm) const;
 
     // 仅供显式离线调用；不会连接设备、授予就绪或写入真实反馈缓存。
+    // 原按钮调用同一Runner；只有显式模拟profile可建立虚拟拍装配。
+    bool activateGuiSimulation();
+    bool guiSimulationEnabled() const { return m_offlineMotion.playbackEnabled(); }
+    bool guiSimulationBusy() const { return m_offlineMotion.playbackBusy(); }
+    QString simulationLogPath() const { return m_simulationLogPath; }
+    void deactivateGuiSimulation();
     void selectOfflineMotionMode(OfflineMotionMode mode);
     bool setSimulationStartPositions(const QMap<int, double> &startsMm);
     OfflineMotionResult completeSimulatedMove();
@@ -92,6 +98,8 @@ public:
     DataRecorder *recorder() const { return m_recorder; }
 
 signals:
+    void simulationEvent(const QString &record);
+    void simulationReferenceUpdated(int axis, double commandMm, const QString &state);
     void simulationCommandResult(const OfflineMotionResult &result);
     void stateChanged(ExperimentState newState);
     void zeroSetComplete();
@@ -116,6 +124,11 @@ private slots:
 private:
     bool rejectHardwareOperation();
     void publishSimulation(const OfflineMotionResult &result);
+    void advanceGuiSimulation();
+    void logSimulation(const QString &text);
+    QTimer m_simulationTimer; // GUI owner，只驱动虚拟拍，不是实时硬件定时器。
+    QString m_simulationLogPath;
+    bool m_simulationLogReady = false;
     OfflineMotionBackend m_offlineMotion;
     OfflineMotionResult m_lastSimulation;
     void setState(ExperimentState s);

@@ -56,6 +56,18 @@ public:
 private:
     quint64 m_generation = 0;
 };
+// GUI配置显式选择的合成源；不创建进程、不连接总线，取消令牌使在途回调失效。
+class FakeTransport final : public Transport {
+public:
+    explicit FakeTransport(const QJsonObject &snapshot);
+    void request(const Command &, int, Done done) override;
+    void cancel() override { ++m_generation;m_pending=false; }
+    bool busy() const override { return m_pending; }
+private:
+    QJsonObject m_snapshot;
+    quint64 m_generation=0,m_sequence=0;
+    bool m_pending=false;
+};
 class CliTransport final : public Transport {
 public:
     explicit CliTransport(const QString &executable, QObject *parent = nullptr);
@@ -75,6 +87,7 @@ QString csv(QString value);
 // 主机接收时刻不能代替设备采样时刻；源时间和源年龄始终未知。
 struct Sample {
     QString session, utc, error;
+    QString transportSource; // 每条UI通知携带来源，防止合成值被误当现场量。
     qint64 receivedNs = 0, elapsedNs = 0;
     quint64 sequence = 0;
     Channel channel;

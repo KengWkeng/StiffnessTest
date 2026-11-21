@@ -28,6 +28,13 @@ void DiagnosticWorker::initialize()
         return;
     }
     m_transport->setParent(this);
+    m_configurationSelectable=m_transport->sourceLabel()=="DISABLED";
+    createSession();
+    emit logReadyChanged(m_logReady);
+    recordEvent(tr("后台线程已初始化；传输来源=%1；没有启动采集或自动访问设备。").arg(m_transport->sourceLabel()));
+}
+
+void DiagnosticWorker::createSession() {
     // Session中的值成员QTimer/QFile此时在worker线程构造，之后不再moveToThread。
     m_session = new raw_diagnostic::Session(m_transport, this);
     m_session->sampleReceived = [this](const raw_diagnostic::Sample &sample) {
@@ -39,8 +46,6 @@ void DiagnosticWorker::initialize()
             emit sampleReady(sample);
     };
     m_session->statusChanged = [this](const QString &text) { recordEvent(text); };
-    emit logReadyChanged(m_logReady);
-    recordEvent(tr("后台线程已初始化；传输来源=%1；没有启动采集或自动访问设备。").arg(m_transport->sourceLabel()));
 }
 
 bool DiagnosticWorker::reserveNotification()
@@ -74,8 +79,18 @@ void DiagnosticWorker::start(const QJsonObject &snapshot, const QString &csvPath
     }
     HardwareInventory inventory;
     QString error;
-    if (!HardwareInventory::parse(snapshot, inventory, error) ||
-        !m_session->start(inventory, csvPath, error, [this](bool running) { emit runningChanged(running); })) {
+    if (!HardwareInventory::parse(snapshot, inventory, error)) {recordEvent(error);emit runningChanged(false);return;}
+    if(m_configurationSelectable) {
+        if(m_session->running() || m_transport->busy()) {recordEvent("仍有在途请求，拒绝更换传输");emit runningChanged(false);return;}
+        delete m_session; m_session=nullptr;
+        m_transport->cancel();delete m_transport;
+        if(snapshot.value("rawDiagnostic").toObject().value("transport")==QJsonValue("test_simulation"))
+            m_transport=new raw_diagnostic::FakeTransport(snapshot);
+        else m_transport=new raw_diagnostic::DisabledTransport;
+        m_transport->setParent(this);createSession();
+        recordEvent("显式配置传输来源="+m_transport->sourceLabel()+"；不构造真实CLI");
+    }
+    if (!m_session->start(inventory, csvPath, error, [this](bool running) { emit runningChanged(running); })) {
         recordEvent(tr("启动被拒绝：%1").arg(error));
         emit runningChanged(false);
         return;

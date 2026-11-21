@@ -1,0 +1,16 @@
+{
+  "base": "21362324be296770c66059fc2851a7cda507dee8",
+  "ui_unchanged": true,
+  "observed_config_unchanged": true,
+  "motion_core_unchanged": true,
+  "production_has_simulated_runtime": true,
+  "production_has_diagnostic_session_or_worker": false,
+  "hardware_policy": "#ifndef HARDWAREACCESSPOLICY_H\n#define HARDWAREACCESSPOLICY_H\n\n// 本次交付只允许离线软件验证。配置、UI和模拟反馈都不能修改此策略。\n// 真正IgH生产后端/周期反馈及联锁尚未实现；后续需另行审查硬件接入，不以旧Modbus兜底。\nnamespace HardwareAccessPolicy {\ninline constexpr bool enabled = false;\n}\n#endif // HARDWAREACCESSPOLICY_H\n",
+  "diagnostic_policy": "#ifndef DIAGNOSTICACCESSPOLICY_H\n#define DIAGNOSTICACCESSPOLICY_H\n// 独立工具的真实只读传输策略；与生产运动策略分离，当前均关闭。\nnamespace DiagnosticAccessPolicy { inline constexpr bool realCliEnabled = false; }\n#endif\n",
+  "artifacts": {
+    "build-offline/StiffnessTest": "bf6867db3c2e6f074f2d8cecd3ff84eb278f84fe9b05e93e73e7c60243182bc9",
+    "build-offline/tools/ethercat-diagnostics/EthercatDiagnostics": "78c364edffdfe5379c3dcde921174f6b6b702a112afc31dad9064f2b6bab8283",
+    "configs/TEST_SIMULATION-basic.json": "0b1fdfaa7daa57d1ad02a600b001cd80797e4589a42ebbad86dfdd53e36779bf"
+  },
+  "manual_gui_smoke": "not performed; parent to coordinate one smoke; no desktop/window launched"
+}

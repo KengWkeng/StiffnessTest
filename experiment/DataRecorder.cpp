@@ -117,3 +117,19 @@ void DataRecorder::writeHeader()
     m_stream << m_headerColumns.join(",") << "\n";
     m_stream.flush();
 }
+
+
+#include <QDir>
+#include <QFileInfo>
+void DataRecorder::openSimulationLog(const QString &path) {
+    delete m_simulationLog;m_simulationLog=new QFile(path,this);
+    const bool ready=QDir().mkpath(QFileInfo(path).absolutePath()) && m_simulationLog->open(QIODevice::WriteOnly|QIODevice::NewOnly);
+    emit simulationLogOpened(ready);
+}
+void DataRecorder::appendSimulationEvent(const QString &line) {
+    const auto data=(line+"\n").toUtf8();
+    if(!m_simulationLog || !m_simulationLog->isOpen() || m_simulationLog->write(data)!=data.size() || !m_simulationLog->flush()) {
+        emit simulationLogOpened(false);return;
+    }
+    emit simulationEventWritten(line);
+}

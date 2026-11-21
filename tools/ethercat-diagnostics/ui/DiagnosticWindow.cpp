@@ -57,7 +57,7 @@ DiagnosticWindow::DiagnosticWindow(const QString &eventLogPath, QWidget *parent)
     acquisitionLayout->addLayout(buttons);
     tabs->addTab(acquisition, tr("原始量采集"));
     layout->addWidget(tabs);
-    auto *notice = new QLabel(tr("离线版本：真实CLI入口关闭，仅允许注入fake传输回归；不连接硬件。"
+    auto *notice = new QLabel(tr("离线版本：加载TEST_SIMULATION模拟配置可执行双路假采集；真实CLI仍关闭，不连接硬件。"
                                 "原始量未标定、源年龄未知，不代表周期反馈或有效力值。"), central);
     notice->setWordWrap(true);
     layout->addWidget(notice);
@@ -148,6 +148,8 @@ void DiagnosticWindow::startAcquisition()
 
 void DiagnosticWindow::updateActions()
 {
+    const bool fake=m_document->isLoaded() && m_document->inventory().document.value("rawDiagnostic").toObject().value("transport")==QJsonValue("test_simulation");
+    setWindowTitle(fake ? tr("离线模拟 TEST_SIMULATION — 配置与双路假采集") : tr("EtherCAT配置与诊断附加工具（真实CLI禁止）"));
     const bool running = m_controller->isRunning();
     const bool pending = m_configurationPage->hasPendingEdits();
     m_open->setEnabled(!running);
@@ -174,7 +176,7 @@ void DiagnosticWindow::showSample(const raw_diagnostic::Sample &sample)
         sample.channel.signalId, QString::number(sample.channel.channelIndex), sample.channel.rawType,
         sample.raw ? QString::number(*sample.raw, 'g', 17) : tr("无效"), QDateTime::fromString(sample.utc, Qt::ISODateWithMs).toTimeZone(QTimeZone("Asia/Shanghai")).toString(Qt::ISODateWithMs),
         sample.readSuccess && sample.transactionAgeValid ? tr("读取成功（非采样有效）") : sample.error,
-        tr("未知 / 非周期反馈 / 非N")};
+        sample.transportSource+tr(" / 未知 / 非周期反馈 / 非N")};
     for (int col = 0; col < values.size(); ++col)
         m_samples->item(row, col)->setText(values[col]);
 }

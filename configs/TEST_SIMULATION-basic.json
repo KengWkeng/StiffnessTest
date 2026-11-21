@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 2,
+  "profileMode": "ethercat_read_only",
+  "profileName": "TEST_SIMULATION ONLY — 合成假设，禁止用于现场",
+  "commissioning": {
+    "readOnly": true,
+    "motionEnabled": false,
+    "autoEnable": false,
+    "autoHome": false
+  },
+  "serialPort": {
+    "enabled": false
+  },
+  "ethercat": {
+    "masterIndex": 0,
+    "masterIndexVerified": true,
+    "devices": [
+      {
+        "id": "servo_present",
+        "kind": "cia402_servo",
+        "expectedPresent": true,
+        "identityVerified": true,
+        "match": {
+          "alias": 0,
+          "position": 0,
+          "vendorId": "0x00000766",
+          "productCode": "0x00000402",
+          "revision": "0x00000204",
+          "serialNumber": "0x00000000"
+        },
+        "enabled": true,
+        "observation": {
+          "presence": "present",
+          "alState": "PREOP",
+          "cyclicFeedbackValid": false,
+          "deviceName": "LC10E_V1.04",
+          "dcBits": 64,
+          "positionObject": {
+            "index": "0x6064",
+            "subIndex": 0,
+            "bitLength": 32,
+            "rawType": "int32"
+          },
+          "mechanicalSide": "unconfirmed"
+        },
+        "model": "TEST_SIMULATION LC10E_V1.04",
+        "identityVerificationScope": "TEST_SIMULATION 虚构输入，绝不连接设备"
+      },
+      {
+        "id": "servo_future",
+        "kind": "cia402_servo",
+        "expectedPresent": false,
+        "identityVerified": false,
+        "match": {
+          "alias": null,
+          "position": null,
+          "vendorId": null,
+          "productCode": null,
+          "revision": null,
+          "serialNumber": null
+        },
+        "enabled": false,
+        "observation": {
+          "presence": "missing",
+          "alState": null,
+          "cyclicFeedbackValid": false
+        },
+        "identityVerificationScope": "TEST_SIMULATION 虚构输入，绝不连接设备",
+        "model": "TEST_SIMULATION "
+      },
+      {
+        "id": "force_ai",
+        "kind": "analog_input",
+        "expectedPresent": true,
+        "identityVerified": true,
+        "match": {
+          "alias": 0,
+          "position": 1,
+          "vendorId": "0x00000b95",
+          "productCode": "0x00000000",
+          "revision": "0x01010116",
+          "serialNumber": "0x00000000"
+        },
+        "enabled": true,
+        "observation": {
+          "presence": "present",
+          "alState": "PREOP",
+          "cyclicFeedbackValid": false,
+          "deviceName": "EC3A-CPU",
+          "dcBits": 64,
+          "moduleId": "0x04110830",
+          "pdoAssignmentSupported": false,
+          "pdoConfigurationSupported": false,
+          "syncManager2Enabled": false,
+          "syncManager3Enabled": false,
+          "channelCandidates": [
+            {
+              "label": "Val0",
+              "index": "0x6000",
+              "subIndex": 1,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val1",
+              "index": "0x6000",
+              "subIndex": 2,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val2",
+              "index": "0x6000",
+              "subIndex": 3,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val3",
+              "index": "0x6000",
+              "subIndex": 4,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val4",
+              "index": "0x6000",
+              "subIndex": 5,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val5",
+              "index": "0x6000",
+              "subIndex": 6,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val6",
+              "index": "0x6000",
+              "subIndex": 7,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "Val7",
+              "index": "0x6000",
+              "subIndex": 8,
+              "rawType": "int16",
+              "bitLength": 16,
+              "unit": null
+            },
+            {
+              "label": "VmACh0",
+              "index": "0x6000",
+              "subIndex": 9,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh1",
+              "index": "0x6000",
+              "subIndex": 10,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh2",
+              "index": "0x6000",
+              "subIndex": 11,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh3",
+              "index": "0x6000",
+              "subIndex": 12,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh4",
+              "index": "0x6000",
+              "subIndex": 13,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh5",
+              "index": "0x6000",
+              "subIndex": 14,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh6",
+              "index": "0x6000",
+              "subIndex": 15,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            },
+            {
+              "label": "VmACh7",
+              "index": "0x6000",
+              "subIndex": 16,
+              "rawType": "float32",
+              "bitLength": 32,
+              "unit": null
+            }
+          ]
+        },
+        "model": "TEST_SIMULATION EC3A-CPU",
+        "identityVerificationScope": "TEST_SIMULATION 虚构输入，绝不连接设备"
+      }
+    ],
+    "interface": "DISABLED_TEST_SIMULATION"
+  },
+  "axes": [
+    {
+      "id": "axis_left",
+      "deviceId": "servo_present",
+      "positionSource": "servo_encoder",
+      "actualPositionObject": "0x6064",
+      "pdoVerified": false,
+      "countsPerMm": 1000,
+      "inwardSign": 1,
+      "originCounts": 100,
+      "enabled": false,
+      "conversionVerified": true,
+      "encoderCountsPerRev": null,
+      "gearRatio": null,
+      "travelMmPerRev": null,
+      "applicationBindingVerified": true,
+      "planning": {
+        "kind": "s_curve",
+        "coordinateUnit": "mm",
+        "vmax": 2,
+        "amax": 4,
+        "jmax": 16,
+        "positionMin": -10,
+        "positionMax": 10,
+        "limitsVerified": true
+      }
+    },
+    {
+      "id": "axis_right",
+      "deviceId": null,
+      "positionSource": "servo_encoder",
+      "actualPositionObject": "0x6064",
+      "pdoVerified": false,
+      "countsPerMm": null,
+      "inwardSign": null,
+      "originCounts": null,
+      "enabled": false,
+      "conversionVerified": false,
+      "encoderCountsPerRev": null,
+      "gearRatio": null,
+      "travelMmPerRev": null,
+      "applicationBindingVerified": false,
+      "planning": {
+        "kind": null,
+        "coordinateUnit": null,
+        "vmax": null,
+        "amax": null,
+        "jmax": null,
+        "positionMin": null,
+        "positionMax": null,
+        "limitsVerified": false
+      }
+    }
+  ],
+  "forceInputs": [
+    {
+      "id": "force_left",
+      "deviceId": "force_ai",
+      "channelIndex": 0,
+      "pdoEntry": {
+        "index": "0x6000",
+        "subIndex": 1,
+        "bitLength": 16
+      },
+      "pdoVerified": true,
+      "rawType": "int16",
+      "scaleNPerCount": null,
+      "offsetCounts": null,
+      "unit": "N",
+      "bindingSource": "TEST_SIMULATION",
+      "physicalWiringVerified": false,
+      "runtimeSampleValid": false,
+      "bindingNote": "合成信号，未标定，不是N/实测证据",
+      "enabled": false,
+      "calibration": {
+        "verified": false,
+        "rawToElectrical": {
+          "unit": null,
+          "scale": null,
+          "offset": null,
+          "rawMin": null,
+          "rawMax": null
+        },
+        "electricalToForce": {
+          "gainNPerUnit": null,
+          "zeroElectrical": null,
+          "electricalMin": null,
+          "electricalMax": null
+        }
+      },
+      "wiringVerified": false
+    },
+    {
+      "id": "force_right",
+      "deviceId": "force_ai",
+      "channelIndex": 1,
+      "pdoEntry": {
+        "index": "0x6000",
+        "subIndex": 10,
+        "bitLength": 32
+      },
+      "pdoVerified": true,
+      "rawType": "float32",
+      "scaleNPerCount": null,
+      "offsetCounts": null,
+      "unit": "N",
+      "bindingSource": "TEST_SIMULATION",
+      "physicalWiringVerified": false,
+      "runtimeSampleValid": false,
+      "bindingNote": "合成信号，未标定，不是N/实测证据",
+      "enabled": false,
+      "calibration": {
+        "verified": false,
+        "rawToElectrical": {
+          "unit": null,
+          "scale": null,
+          "offset": null,
+          "rawMin": null,
+          "rawMax": null
+        },
+        "electricalToForce": {
+          "gainNPerUnit": null,
+          "zeroElectrical": null,
+          "electricalMin": null,
+          "electricalMax": null
+        }
+      },
+      "wiringVerified": false
+    }
+  ],
+  "notes": [
+    "全文件为离线试用假设，复制设备对象结构仅为复用解析；不是实机身份/标定/就绪证据。",
+    "axis_left假设1000counts/mm、origin100、正向+1、位置±10mm；v=2mm/s、a=4mm/s²、j=16mm/s³，仅软件测试。",
+    "原始int16=100±20，float32=1.25±0.25，正弦序号源；不是N，未知现场参数仍留在原observed配置中。",
+    "反馈固定为本次合成起点并独立递增seq/time；逐拍参考完成不表示反馈跟随/实测到位；hardwareFeedbackValid恒false。"
+  ],
+  "migrationSource": {
+    "schemaVersion": 1,
+    "sha256": "0e49a751bd2c361c74a1db2f00f7df3e89df63a6fb9124a34f56a006d6380c7a",
+    "note": "只增加版本2禁用/标定/就绪字段，保持源文件中的身份与逻辑通道绑定，物理接线与有效采样仍不核验，不写回源文件或用户本机。"
+  },
+  "rawDiagnostic": {
+    "transport": "test_simulation",
+    "executable": null,
+    "strategy": "synthetic_sequential_raw",
+    "pollIntervalMs": 100,
+    "processTimeoutMs": 1000,
+    "maxTransactionMs": 3000,
+    "signalIds": [
+      "force_left",
+      "force_right"
+    ],
+    "fakeInputs": [
+      {
+        "signalId": "force_left",
+        "base": 100,
+        "amplitude": 20
+      },
+      {
+        "signalId": "force_right",
+        "base": 1.25,
+        "amplitude": 0.25
+      }
+    ]
+  },
+  "offlineSimulation": {
+    "enabled": true,
+    "source": "TEST_SIMULATION",
+    "syntheticAssumptions": true,
+    "axisIndex": 0,
+    "initialPositionMm": 0.0,
+    "periodMs": 10,
+    "feedbackMaxAgeMs": 30,
+    "terminalGraceMs": 250
+  }
+}

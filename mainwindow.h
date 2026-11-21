@@ -9,6 +9,7 @@
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
 class QLabel;
+class SimulationLogWindow;
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -89,6 +90,7 @@ private:
     QChart *m_chart1 = nullptr;
     QChart *m_chart2 = nullptr;
 
+    SimulationLogWindow *m_simulationLogWindow = nullptr;
     bool m_connected = false;
     bool m_extraTableLocked = false;
 

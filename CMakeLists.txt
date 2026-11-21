@@ -31,6 +31,8 @@ qt_add_executable(StiffnessTest
     experiment/MotorCoordinator.h
     experiment/ExperimentRunner.cpp
     experiment/ExperimentRunner.h
+    experiment/SimulationLogWindow.cpp
+    experiment/SimulationLogWindow.h
     experiment/DataRecorder.cpp
     experiment/DataRecorder.h
     experiment/ConfigManager.cpp

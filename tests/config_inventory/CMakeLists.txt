@@ -57,3 +57,11 @@ target_include_directories(test_simulated_business PRIVATE ../.. ../../motion/in
 target_compile_features(test_simulated_business PRIVATE cxx_std_17)
 target_link_libraries(test_simulated_business PRIVATE Qt6::Core Qt6::SerialBus)
 add_test(NAME simulated_business COMMAND test_simulated_business ${CMAKE_CURRENT_SOURCE_DIR}/../../configs/ethercat-bench-observed-readonly.json)
+
+# 针对交付按钮所调用的真实应用槽与默认配置选源worker，非纯core替身。
+add_executable(test_basic_gui_paths test_basic_gui_paths.cpp ${RUNNER_TEST_SOURCES})
+target_include_directories(test_basic_gui_paths PRIVATE ../.. ../../motion/include)
+target_link_libraries(test_basic_gui_paths PRIVATE Qt6::Core Qt6::SerialBus ethercat_diagnostic_core)
+add_test(NAME basic_gui_paths COMMAND test_basic_gui_paths
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../configs/TEST_SIMULATION-basic.json
+    ${CMAKE_BINARY_DIR}/basic-trial-evidence)

@@ -29,10 +29,14 @@ public:
     bool isRecording() const { return m_file.isOpen(); }
 
 public slots:
+    void openSimulationLog(const QString &path);
+    void appendSimulationEvent(const QString &line);
     void recordSnapshot(const DataPoint &point);
     void flush();
 
 signals:
+    void simulationLogOpened(bool ready);
+    void simulationEventWritten(const QString &line);
     void fileSaved(const QString &path);
     void errorOccurred(const QString &msg);
 
@@ -45,6 +49,7 @@ signals:
 private:
     void writeHeader();
 
+    QFile *m_simulationLog = nullptr; // 仅在记录器线程创建/写入/析构，和真实实验CSV分离。
     QFile m_file;
     QTextStream m_stream;
     QStringList m_headerColumns;  // 已建立的表头列名（首次采集后锁死）

@@ -21,9 +21,23 @@ bool configure(const HardwareInventory &inventory, Policy &out, QString &error)
     if (!HardwareInventory::parse(root,checked,error)) return false;
     if (root.value("schemaVersion").toInt()!=2) return fail("raw 诊断需显式 schema2；v1可读不代表采集就绪");
     const auto d=root.value("rawDiagnostic").toObject();
-    if (d.value("transport")!=QJsonValue("igh_cli_sdo_readonly") ||
+    const bool fake=d.value("transport")==QJsonValue("test_simulation");
+    const auto sim=root.value("offlineSimulation").toObject();
+    if(fake) {
+        if(sim.value("enabled")!=QJsonValue(true) || sim.value("source")!=QJsonValue("TEST_SIMULATION") || sim.value("syntheticAssumptions")!=QJsonValue(true) ||
+           d.value("strategy")!=QJsonValue("synthetic_sequential_raw") || !d.value("executable").isNull())return fail("fake需显式TEST_SIMULATION配置，禁止CLI回退");
+        const auto inputs=d.value("fakeInputs").toArray();
+        if(inputs.size()!=2)return fail("必须显式提供两路模拟数值假设");
+        const auto ids=d.value("signalIds").toArray();
+        for(int i=0;i<2;++i) {
+            const auto f=inputs[i].toObject();
+            if(ids.size()!=2 || f.value("signalId")!=ids[i] || !hardware_config::finiteNumber(f.value("base")) || !hardware_config::finiteNumber(f.value("amplitude")) ||
+                std::abs(f.value("base").toDouble())+std::abs(f.value("amplitude").toDouble())>30000)return fail("模拟数值缺失或超出保守raw范围");
+        }
+    }
+    if ((!fake && (d.value("transport")!=QJsonValue("igh_cli_sdo_readonly") ||
         d.value("executable")!=QJsonValue("/usr/bin/ethercat") ||
-        d.value("strategy")!=QJsonValue("sequential_sdo_diagnostic") ||
+        d.value("strategy")!=QJsonValue("sequential_sdo_diagnostic"))) ||
         !positiveInt(d.value("pollIntervalMs")) || !positiveInt(d.value("processTimeoutMs")) ||
         !positiveInt(d.value("maxTransactionMs")))
         return fail("需显式配置白名单CLI、顺序SDO诊断策略、软件轮询/超时/事务年龄判据（非硬件周期）");
@@ -230,7 +244,7 @@ void Session::beginChannel()
 {
         if (!active) return;
         current=Sample{};current.session=sessionId;current.channel=policy.channels[channelIndex];
-        current.sequence=++sequences[channelIndex];pendingRaw.reset();step=0;started=clock.nsecsElapsed();advance();
+        current.transportSource=transport->sourceLabel();current.sequence=++sequences[channelIndex];pendingRaw.reset();step=0;started=clock.nsecsElapsed();advance();
     }
 
 void Session::advance()
@@ -313,3 +327,43 @@ void Session::stop(const QString &reason)
     }
 
 } // namespace raw_diagnostic
+
+
+namespace raw_diagnostic {
+FakeTransport::FakeTransport(const QJsonObject &snapshot):m_snapshot(snapshot) {}
+void FakeTransport::request(const Command &command,int,Done done) {
+    if(m_pending){done({false,{},"TEST_SIMULATION transport busy"});return;}
+    m_pending=true;const auto token=m_generation;
+    QTimer::singleShot(1,this,[this,token,command,done]{
+        if(token!=m_generation)return;
+        m_pending=false;
+        HardwareInventory inventory;QString error;Policy policy;
+        if(!HardwareInventory::parse(m_snapshot,inventory,error) || !configure(inventory,policy,error)) {done({false,{},error});return;}
+        if(command.kind==Command::Slaves) {
+            QByteArray output;QSet<int> positions;
+            for(const auto &channel:policy.channels)if(!positions.contains(channel.position)) {
+                positions.insert(channel.position);
+                output+=QString("%1  0:%1  PREOP  +  TEST_SIMULATION\n").arg(channel.position).toLatin1();
+            }
+            done({true,output,{}});return;
+        }
+        for(int i=0;i<policy.channels.size();++i) {
+            const auto &channel=policy.channels[i];if(channel.position!=command.position)continue;
+            if(command.kind==Command::Identity) {
+                const char *keys[]={"vendorId","productCode","revision","serialNumber"};
+                if(command.subIndex<1 || command.subIndex>4)break;
+                const auto field=channel.match.value(keys[command.subIndex-1]);
+                const quint32 value=field.isString() ? field.toString().toULongLong(nullptr,0) : static_cast<quint32>(field.toDouble());
+                done({true,QString("0x%1 %2\n").arg(value,8,16,QChar('0')).arg(value).toLatin1(),{}});return;
+            }
+            if(channel.subIndex!=command.subIndex || channel.rawType!=command.rawType)continue;
+            const auto f=m_snapshot.value("rawDiagnostic").toObject().value("fakeInputs").toArray()[i].toObject();
+            const double value=f.value("base").toDouble()+f.value("amplitude").toDouble()*std::sin(++m_sequence*0.2);
+            if(command.rawType=="float32")done({true,QString::number(value,'g',8).toLatin1()+"\n",{}});
+            else {const int n=qRound(value);done({true,QString("0x%1 %2\n").arg(n&0xffff,4,16,QChar('0')).arg(n).toLatin1(),{}});}
+            return;
+        }
+        done({false,{},"TEST_SIMULATION unknown synthetic channel"});
+    });
+}
+}

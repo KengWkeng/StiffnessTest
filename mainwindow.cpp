@@ -22,6 +22,8 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QPixmap>
+#include <QStatusBar>
+#include "experiment/SimulationLogWindow.h"
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
 // （上面的 #include <QLabel> 已提供完整定义）
@@ -72,6 +74,17 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
         dataGrid->setColumnStretch(3, 1);  // 电机状态列
     }
 
+    // 独立查看窗仅订阅已写盘事件，不拥有运动/日志worker。
+    m_simulationLogWindow=new SimulationLogWindow(this);
+    auto *showSimulationLog=new QPushButton("模拟日志",this);
+    showSimulationLog->setObjectName("simulationLogButton");
+    statusBar()->addPermanentWidget(showSimulationLog);
+    connect(showSimulationLog,&QPushButton::clicked,m_simulationLogWindow,&QWidget::show);
+    connect(m_runner,&ExperimentRunner::simulationEvent,m_simulationLogWindow,&SimulationLogWindow::append);
+    connect(m_runner,&ExperimentRunner::simulationReferenceUpdated,this,[this](int axis,double q,const QString &state){
+        if(axis==0)ui->motor1PosLabel->setText(QString("模拟参考: %1 mm（非反馈）").arg(q,0,'f',4));
+        statusBar()->showMessage("离线模拟 TEST_SIMULATION "+state);
+    });
     // 默认全屏启动
     showMaximized();
 
@@ -200,11 +213,11 @@ void MainWindow::setupUiConnections()
     // --- PREP 模式 ---
     connect(ui->moveM1Btn, &QPushButton::clicked, this, [this]() {
         m_runner->moveMotor(0, ui->m1TargetSpinBox->value(),
-                             m_config->motorConfigs().at(0).defaultSpeed);
+                             0 /* 规划速度只取配置 */);
     });
     connect(ui->moveM2Btn, &QPushButton::clicked, this, [this]() {
         m_runner->moveMotor(1, ui->m2TargetSpinBox->value(),
-                             m_config->motorConfigs().at(1).defaultSpeed);
+                             0 /* 未支持轴由Runner显式拒绝 */);
     });
     connect(ui->prepEmergencyBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
     connect(ui->setZeroButton, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
@@ -214,7 +227,7 @@ void MainWindow::setupUiConnections()
     // --- MANUAL 模式 ---
     connect(ui->syncMoveBtn, &QPushButton::clicked, this, [this]() {
         m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(),
-                                      m_config->motorConfigs().first().defaultSpeed);
+                                      0 /* 规划参数不再取旧串口默认值 */);
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
         if (!m_runner->recorder()->isRecording()) {
@@ -247,7 +260,7 @@ void MainWindow::setupUiConnections()
         QMessageBox::information(this, "提示", "表头已保存到 tableHeader.ini");
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
-        double speed = m_config->motorConfigs().first().defaultSpeed;
+        double speed = 0 /* 规划参数不再取旧串口默认值 */;
         m_runner->syncMoveToPosition(0.0, speed);
     });
 
@@ -770,6 +783,7 @@ void MainWindow::setupMotorStatusLights()
 
 void MainWindow::onLoadConfig()
 {
+    if(m_runner->guiSimulationBusy()) { showInlineError("config","请先停止模拟并等票据终态，再加载配置");return; }
     QString filePath = QFileDialog::getOpenFileName(
         this, "选择配置文件", ".", "JSON 文件 (*.json);;所有文件 (*)");
     if (filePath.isEmpty()) return;
@@ -778,7 +792,16 @@ void MainWindow::onLoadConfig()
         showInlineError("config", "配置加载失败：" + m_config->lastError());
         return;
     }
+    m_runner->deactivateGuiSimulation();
+    setWindowTitle("刚度测试控制系统（真实连接禁止）");
+    ui->connectButton->setText("连接设备");
+    ui->motor1PosLabel->setText("位置: 未知（无硬件反馈）");
     if (m_config->isEthercatProfile()) {
+        const auto sim=m_config->hardwareInventory().document.value("offlineSimulation").toObject();
+        if(sim.value("enabled")==QJsonValue(true) && sim.value("source")==QJsonValue("TEST_SIMULATION")) {
+            setWindowTitle("刚度测试控制系统 — 离线模拟 TEST_SIMULATION");
+            ui->connectButton->setText("连接离线模拟");
+        }
         // 现场模板不包含已核验的试验/力标定参数，不把旧默认值展示为可用判据。
         ui->serialStatusLabel->setText("EtherCAT（离线）");
         ui->serialStatusLabel->setStyleSheet("color: #777777;");
@@ -799,6 +822,17 @@ void MainWindow::onLoadConfig()
 
 void MainWindow::onConnectDevice()
 {
+    const auto sim=m_config->hardwareInventory().document.value("offlineSimulation").toObject();
+    if(sim.value("enabled")==QJsonValue(true) && sim.value("source")==QJsonValue("TEST_SIMULATION")) {
+        if(m_runner->guiSimulationBusy()) {showInlineError("config","模拟忙，不能重新连接");return;}
+        if(m_runner->activateGuiSimulation()) {
+            ui->serialStatusLabel->setText("离线模拟 TEST_SIMULATION（无硬件反馈）");
+            ui->serialStatusLabel->setStyleSheet("color: #b36b00;");
+            m_simulationLogWindow->setPath(m_runner->simulationLogPath());
+            statusBar()->showMessage("仅PREP轴1定位/停止；轴2/同步/力控/自动实验未实现；模拟参考不等于实测到位");
+        }
+        return;
+    }
     // 保留原连接入口，明确区分配置路由；离线总闸对两种真实连接均生效。
     const QString route = m_config->isEthercatProfile() ? "EtherCAT / IgH" : "旧串口 / Modbus";
     if (!HardwareAccessPolicy::enabled) {

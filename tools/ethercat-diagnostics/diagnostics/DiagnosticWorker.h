@@ -32,6 +32,8 @@ signals:
     void finished();
 
 private:
+    void createSession();
+    bool m_configurationSelectable = false;
     bool reserveNotification();
     void finishShutdown();
     DiagnosticTransportFactory m_factory;
