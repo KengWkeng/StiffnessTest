@@ -17,6 +17,15 @@ struct SimulatedTickReport {
     AxisFeedback feedback;
     ExecutionMethod constraintMethod = ExecutionMethod::Held;
     double constraintScale = 0;
+    Metres coordinateUlp;           // 片段坐标包围量级的向外ULP，非传感器分辨率。
+    Metres sampleRoundoffBound;     // 单个位置采样的数值包络，单位m。
+    Metres numericPositionBudget;  // 舍入/已观测残差的一拍上界，单位m。
+    Metres numericPositionResidual;// requested - constrained，保留符号。
+    Metres numericScaleResidual;   // |dq|*(1-scale)，不能只看无量纲scale。
+    double numericBudgetFraction = 0; // budget / min(vmax*dt,amax*dt^2)。
+    bool numericModelEvaluated = false;
+    bool numericEnvelopeAccepted = false;
+    bool numericLimitedAccepted = false;
     CommandState commandState = CommandState::Rejected;
     bool commandStateValid = false;
     bool feedbackAccepted = false;
@@ -79,6 +88,9 @@ private:
     bool m_haveSample = false;
     std::uint64_t m_lastSampleSeq = 0;
     TimeNs m_lastSampleTime{};
+    // 仅成功apply后提交：原始参考的离散差分与实际输出误差必须可追溯。
+    Metres m_previousRequestedQ;
+    MetresPerSecond m_previousRequestedStepV;
     DurationNs m_nextDelay{};
     DurationNs m_sdoNeeded{};
     bool m_sdoPending = false;

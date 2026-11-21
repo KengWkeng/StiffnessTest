@@ -244,17 +244,85 @@ Result SimulatedRuntime::cycleOnce() noexcept
     const auto constrained = constrainGroup(m_limits, gin);
     m_tick.constraintMethod = constrained.method;
     m_tick.constraintScale = constrained.commonScale;
-    // 核心仍严格限幅；只容许浮点舍入级的Limited，不改宽任何限值。
-    // 实际发送/记录的是constrained值，报告保留Limited，不冒充原始参考。
-    // 有意义的限幅需要重定时，不属于此切片，必须拒绝并冻结进度。
+    // 绝对坐标量化使差分误差约为ULP(q)/dt，不能用固定scale epsilon。
+    // e_q + dt*e_v 是前一拍已观测的参考/输出偏差（非累计放大的许可量）；
+    // 四个采样误差、四个重构ULP及gamma16局部算术构成位置量纲的包络。
+    // 详见validation-round6推导。核心限值及实际constrained输出均不修改。
+    const double dt = ctx.dt.seconds();
     const double eps = std::numeric_limits<double>::epsilon();
+    const double gamma16 = (16 * eps) / (1 - 16 * eps);
+    const double gamma32 = (32 * eps) / (1 - 32 * eps);
     const double q = ref.q.axisSlots[0].q.v;
-    const bool roundoffOnly = constrained.method == ExecutionMethod::Limited &&
-        constrained.commonScale >= 1.0 - 64 * eps && constrained.q.count == 1 &&
-        std::fabs(constrained.q.axisSlots[0].q.v - q) <=
-            64 * eps * std::fmax(std::fabs(q), std::numeric_limits<double>::min());
-    if ((constrained.method != ExecutionMethod::Unconstrained && !roundoffOnly) || constrained.q.count != 1)
-        return publish(fail(Result::err(Status::Infeasible, "constrained synthetic trial rejected; progress frozen"), ctx.id), ctx);
+    const double previousQ = gin.currentQCmd.axisSlots[0].q.v;
+    const double previousV = gin.currentVCmd.axisSlots[0].v.v;
+    const double previousRequested = m_started ? m_previousRequestedQ.v : m_initial.q.axisSlots[0].q.v;
+    const double previousRequestedV = m_started ? m_previousRequestedStepV.v : m_initial.v.axisSlots[0].v.v;
+    const double dq = q - previousQ;
+    double coordinate = std::fmax(std::fabs(q), std::fabs(previousQ));
+    coordinate = std::fmax(coordinate, std::fabs(previousRequested));
+    const auto &segment = m_player->segment();
+    if (!finite(segment.start.q.v) || !finite(segment.end.q.v))
+        return publish(fail(Result::err(Status::Infeasible, "non-finite synthetic coordinate model"), ctx.id), ctx);
+    coordinate = std::fmax(coordinate, std::fabs(segment.start.q.v));
+    coordinate = std::fmax(coordinate, std::fabs(segment.end.q.v));
+    const double duration = segment.duration.seconds();
+    const double jerk = segment.kind == PlannerKind::SCurve ? segment.limitsUsed.jmax.v : 0;
+    double displacementMagnitude = 0;
+    for (std::uint8_t i = 0; i < segment.knotCount && i < kMaxTrajectoryKnots; ++i) {
+        const auto &knot = segment.knots[i];
+        if (!finite(knot.q.v) || !finite(knot.v.v) || !finite(knot.a.v) ||
+            knot.t.ns < 0 || knot.t.ns > segment.duration.ns)
+            return publish(fail(Result::err(Status::Infeasible, "non-finite synthetic coordinate model"), ctx.id), ctx);
+        coordinate = std::fmax(coordinate, std::fabs(knot.q.v));
+        const double magnitude = std::fabs(knot.v.v) * duration +
+            0.5 * std::fabs(knot.a.v) * duration * duration + (jerk / 6) * duration * duration * duration;
+        if (!finite(magnitude))
+            return publish(fail(Result::err(Status::Infeasible, "non-finite synthetic sampling error bound"), ctx.id), ctx);
+        const double outwardMagnitude = magnitude == 0 ? 0 : std::nextafter(
+            magnitude / (1 - 16 * eps), std::numeric_limits<double>::infinity());
+        displacementMagnitude = std::fmax(displacementMagnitude, outwardMagnitude);
+    }
+    // 三角不等式包围所有相位的位置。绝对q只参与最终一次加法的ULP；
+    // 多项式算术误差按局部位移计，不把gamma32错误地乘在绝对坐标上。
+    coordinate = std::nextafter(coordinate + displacementMagnitude, std::numeric_limits<double>::infinity());
+    const double ulp = std::nextafter(coordinate, std::numeric_limits<double>::infinity()) - coordinate;
+    const double velocityStep = segment.limitsUsed.vmax.v * dt;
+    const double accelerationStep = segment.limitsUsed.amax.v * dt * dt;
+    const double interval = std::fmin(velocityStep, accelerationStep); // m
+    const double sampleError = ulp + gamma32 * displacementMagnitude;
+    const double localError = 4 * sampleError + 4 * ulp + gamma16 * (std::fabs(dq) + std::fabs(previousV * dt) +
+        velocityStep + accelerationStep);
+    const double budget = std::fabs(previousRequested - previousQ) +
+        dt * std::fabs(previousRequestedV - previousV) + localError;
+    const double residual = constrained.q.count == 1 ? q - constrained.q.axisSlots[0].q.v :
+        std::numeric_limits<double>::infinity();
+    const double scaleResidual = std::fabs(dq) * std::fabs(1 - constrained.commonScale);
+    m_tick.numericModelEvaluated = true;
+    m_tick.coordinateUlp = Metres{ulp};
+    m_tick.sampleRoundoffBound = Metres{sampleError};
+    m_tick.numericPositionBudget = Metres{budget};
+    m_tick.numericPositionResidual = Metres{residual};
+    m_tick.numericScaleResidual = Metres{scaleResidual};
+    m_tick.numericBudgetFraction = budget / interval;
+    // 1e-15m是当前constrainGroup::consider的差分盲区，不是新物理限值。
+    // 允许的整个数值包络严格小于可约束步幅的1/4096；不足就拒绝，不伪零误差。
+    constexpr double maxBudgetFraction = 1.0 / 4096;
+    if (!finite(dt) || dt <= 0 || !finite(velocityStep) || !finite(accelerationStep) ||
+        !finite(duration) || duration < 0 || !finite(sampleError) || !finite(ulp) || !finite(budget) || !finite(m_tick.numericBudgetFraction) || interval <= 1e-15 ||
+        budget > interval * maxBudgetFraction)
+        return publish(fail(Result::err(Status::Infeasible, "synthetic numerical precision envelope insufficient/exhausted"), ctx.id), ctx);
+    const bool withinBudget = finite(residual) && finite(scaleResidual) &&
+        std::fabs(residual) <= budget && scaleResidual <= budget;
+    const bool roundoffOnly = constrained.method == ExecutionMethod::Limited && withinBudget;
+    if ((!withinBudget) || (constrained.method != ExecutionMethod::Unconstrained && !roundoffOnly) ||
+        constrained.q.count != 1 || constrained.v.count != 1 ||
+        !finite(constrained.q.axisSlots[0].q.v) || !finite(constrained.v.axisSlots[0].v.v) ||
+        constrained.q.axisSlots[0].q.v < segment.limitsUsed.qMin.v ||
+        constrained.q.axisSlots[0].q.v > segment.limitsUsed.qMax.v)
+        return publish(fail(Result::err(Status::Infeasible, "constrained synthetic trial exceeds numeric envelope; progress frozen"), ctx.id), ctx);
+    m_tick.numericEnvelopeAccepted = true;
+    m_tick.numericLimitedAccepted = roundoffOnly;
+    const double requestedStepV = (q - previousRequested) / dt;
     SafetyInput sin{}; sin.constrained = constrained;
     m_lastSafety = m_svc->safety().adjudicate(ctx, sin);
     if (m_lastSafety.verdict != SafetyVerdict::Allow &&
@@ -279,6 +347,7 @@ Result SimulatedRuntime::cycleOnce() noexcept
     trial.onConstrained(report);
     *m_player = trial; m_lastOut = sent; m_started = true;
     m_tick.outputApplied = true;
+    m_previousRequestedQ = Metres{q}; m_previousRequestedStepV = MetresPerSecond{requestedStepV};
     m_haveSample = true; m_lastSampleSeq = fb.seq; m_lastSampleTime = fb.sampleTime;
     if (state != CommandState::Active) {
         const auto active = m_svc->table().transition(m_command.commandId, CommandState::Active, ctx.id,

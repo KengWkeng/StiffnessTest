@@ -1,0 +1,23 @@
+make: Entering directory '/workspace/StiffnessTest-qt6-modular/motion'
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests -c src/planner.cpp src/ipc.cpp src/virtual_clock.cpp src/simulated_axis.cpp src/constraints.cpp src/safety.cpp src/csp.cpp src/motion_service.cpp src/stiffness_adapt.cpp src/simulated_runtime.cpp
+mkdir -p build
+mv *.o build/
+ar rcs build/libmotion.a build/*.o
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_admission_capacity.cpp build/libmotion.a -o build/test_admission_capacity
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_command_lifecycle.cpp build/libmotion.a -o build/test_command_lifecycle
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_planners.cpp build/libmotion.a -o build/test_planners
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_csp_proxy.cpp build/libmotion.a -o build/test_csp_proxy
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_constraints.cpp build/libmotion.a -o build/test_constraints
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_ipc_expiry.cpp build/libmotion.a -o build/test_ipc_expiry
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_virtual_cycle.cpp build/libmotion.a -o build/test_virtual_cycle
+g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude -Itests tests/test_stiffness_facade.cpp build/libmotion.a -o build/test_stiffness_facade
+tests/test_virtual_cycle.cpp: In function ‘int main()’:
+tests/test_virtual_cycle.cpp:361:9: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  361 |         if(completed)++translatedCompleted;if(budgetExhausted)++translatedRefused;
+      |         ^~
+tests/test_virtual_cycle.cpp:361:44: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  361 |         if(completed)++translatedCompleted;if(budgetExhausted)++translatedRefused;
+      |                                            ^~
+cc1plus: all warnings being treated as errors
+make: *** [Makefile:51: build/test_virtual_cycle] Error 1
+make: Leaving directory '/workspace/StiffnessTest-qt6-modular/motion'

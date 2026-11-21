@@ -54,12 +54,16 @@ struct Rig {
     SimulatedRuntime runtime{DurationNs::from_ms(10),DurationNs::from_ms(20)};
     CommandEnvelope envelope{};
     InitialCommandState initial{};
-    Rig(bool policy=true, bool sCurve=false) {
+    bool quietTick=false;
+    DurationNs period;
+    Rig(bool policy=true, bool sCurve=false, double start=0, DurationNs tickPeriod=DurationNs::from_ms(10), double travel=0.001)
+        : runtime(tickPeriod, DurationNs{tickPeriod.ns*2}), period(tickPeriod) {
         PlanRequest p{};p.axis=axis.id();p.configGeneration=service.configGeneration();
-        p.start.q=Metres{0};p.end.q=Metres{0.001};
+        p.start.q=Metres{start};p.end.q=Metres{start+travel};
+        axis.fb.q=Metres{start};axis.kin.zeroOffset=Metres{start};
         if(sCurve){p.kind=PlannerKind::SCurve;p.limits.jmax=MetresPerSecond3{1};}
         p.limits.vmax=MetresPerSecond{0.01};p.limits.amax=MetresPerSecond2{0.1};
-        p.limits.qMin=Metres{-1};p.limits.qMax=Metres{1};
+        p.limits.qMin=Metres{start-1};p.limits.qMax=Metres{start+1};
         const auto plan=prepareTrajectory(p);expect_true(plan.result.isOk(),"explicit synthetic plan");
         expect_true(player.load(plan.segment).isOk(),"load prepared segment");
         runtime.attachService(&service);runtime.attachAxis(&axis);runtime.attachPlayer(&player);
@@ -70,18 +74,18 @@ struct Rig {
         envelope.type=sCurve ? CommandType::SCurveMove : CommandType::TrapezoidMove;envelope.validFromCycle=CycleId{1};envelope.expiresAtCycle=CycleId{1000};
         initial.command=envelope.commandId;initial.generation=Generation{1};
         initial.q.count=initial.v.count=1;
-        initial.q.axisSlots[0]={axis.id(),Metres{0},true};initial.v.axisSlots[0]={axis.id(),MetresPerSecond{0},true};
+        initial.q.axisSlots[0]={axis.id(),Metres{start},true};initial.v.axisSlots[0]={axis.id(),MetresPerSecond{0},true};
     }
     Result tick() {
         const int before=allocations;trackAllocations=true;
         const auto result=runtime.cycleOnce();trackAllocations=false;
-        expect_true(allocations==before,"cycle has no heap allocations");
-        expect_true(!runtime.lastTick().hardwareFeedbackValid,"hardware feedback remains false");
+        if(!quietTick || allocations!=before)expect_true(allocations==before,"cycle has no heap allocations");
+        if(!quietTick || runtime.lastTick().hardwareFeedbackValid)expect_true(!runtime.lastTick().hardwareFeedbackValid,"hardware feedback remains false");
         return result;
     }
     void feedback(std::uint64_t seq=0) {
         axis.fb.seq=seq ? seq : runtime.lastCycle().id.value+1;
-        axis.fb.sampleTime=TimeNs{runtime.lastCycle().nominal.ns+10000000};
+        axis.fb.sampleTime=TimeNs{runtime.lastCycle().nominal.ns+period.ns};
         axis.fb.age=DurationNs{0}; // 故意不由输出生成q/v。
     }
     void queue() {expect_true(runtime.submitPrepared(envelope,initial).isOk(),"queue synthetic program");}
@@ -91,7 +95,7 @@ struct Rig {
         CommandReceipt receipt;expect_true(runtime.takeReceipt(&receipt) && receipt.result.isOk(),"take admission receipt via runtime");
         expect_true(!runtime.takeReceipt(&receipt),"receipts drained");
     }
-    CommandState state() {CommandState s=CommandState::Rejected;expect_true(service.table().find(envelope.commandId,&s,nullptr),"ticket exists");return s;}
+    CommandState state() {CommandState s=CommandState::Rejected;const bool found=service.table().find(envelope.commandId,&s,nullptr);if(!quietTick || !found)expect_true(found,"ticket exists");return s;}
 };
 
 int main() {
@@ -310,6 +314,92 @@ int main() {
     {
         Rig r;r.admit();expect_true(r.runtime.tryAdvanceAsyncSdo(DurationNs::from_ms(1000)).status==Status::WouldBlockSend,"oversized async SDO deferred");
         r.feedback();expect_true(r.tick().isOk() && !r.runtime.lastBudget().sendCrowdedOut,"deferred SDO does not crowd output");
+    }
+    int translatedCompleted=0, translatedRefused=0;
+    // 正式平移矩阵：物理限值不变，连同应用零点/位置限值平移，独立反馈不回显。
+    for(double origin : {0.0,0.002,-0.002,0.01,-0.01,0.1,-0.1,1.0,-1.0,100.0,-100.0})
+    for(int ms : {1,2,5,10,20}) for(double travel : {0.001,-0.001}) {
+        Rig r(true,false,origin,DurationNs::from_ms(ms),travel);r.quietTick=true;r.admit();
+        PlanRequest zero{};zero.axis=r.axis.id();zero.end.q=Metres{travel};
+        zero.limits=r.player.segment().limitsUsed;zero.limits.qMin=Metres{-1};zero.limits.qMax=Metres{1};
+        const auto zeroPlan=prepareTrajectory(zero);expect_true(zeroPlan.result.isOk(),"untranslated reference prepared with same physical v/a");
+        int steps=0,limited=0;bool ok=true,facts=true,relative=true,budgetExhausted=false;double maxError=0,maxResidual=0,maxFraction=0,maxBudget=0;
+        while(r.state()!=CommandState::Completed && steps<400) {
+            r.feedback();const auto elapsed=r.player.elapsed();const auto previousOutput=r.runtime.lastOutput();const auto reference=sampleTrajectory(r.player.segment(),DurationNs{elapsed.ns+r.period.ns});
+            const auto untranslated=sampleTrajectory(zeroPlan.segment,DurationNs{elapsed.ns+r.period.ns});
+            const double oldQ=r.runtime.lastOutput().q.count ? r.runtime.lastOutput().q.axisSlots[0].q.v : origin;
+            const auto result=r.tick();const auto &t=r.runtime.lastTick();
+            if(!result.isOk()) {
+                std::printf("TRANSLATION_FAILURE q0=%.17g dt_ms=%d travel=%.17g step=%d scale=%.17g residual=%.17g budget=%.17g fraction=%.17g reason=%s\n",
+                    origin,ms,travel,steps+1,t.constraintScale,t.numericPositionResidual.v,t.numericPositionBudget.v,t.numericBudgetFraction,result.reason);
+                // 100m/1ms压力格允许显式数值预算耗尽，不允许假完成或推进失败拍。
+                budgetExhausted=std::fabs(origin)==100 && ms==1 && t.numericModelEvaluated &&
+                    !t.numericEnvelopeAccepted && t.numericBudgetFraction>1.0/4096 && !t.outputAttempted &&
+                    r.axis.attempts==steps && r.player.elapsed().ns==elapsed.ns &&
+                    r.runtime.lastOutput().q.axisSlots[0].q.v==previousOutput.q.axisSlots[0].q.v &&
+                    r.state()==CommandState::Faulted;
+                ok=false;break;
+            }
+            ++steps;
+            const double output=r.runtime.lastOutput().q.axisSlots[0].q.v;
+            const double error=std::fabs((output-origin)-untranslated.q.v);
+            const double encodedTravel=(origin+travel)-origin;
+            const double frameBound=t.numericPositionBudget.v+2*t.coordinateUlp.v+std::fabs(encodedTravel-travel);
+            facts=facts && t.numericModelEvaluated && t.numericEnvelopeAccepted && t.commandStateValid && t.outputAttempted && t.outputApplied && !t.hardwareFeedbackValid &&
+                t.feedbackAccepted && r.player.elapsed().ns==elapsed.ns+r.period.ns &&
+                t.numericPositionResidual.v==reference.q.v-output &&
+                t.numericScaleResidual.v==std::fabs(reference.q.v-oldQ)*std::fabs(1-t.constraintScale) &&
+                std::fabs(t.numericPositionResidual.v)<=t.numericPositionBudget.v &&
+                t.numericScaleResidual.v<=t.numericPositionBudget.v && t.numericBudgetFraction<=1.0/4096 &&
+                r.axis.cmd.qCmd.v==output && r.axis.fb.q.v==origin;
+            if(t.constraintMethod==ExecutionMethod::Limited){++limited;facts=facts && t.numericLimitedAccepted && r.runtime.lastSafety().verdict==SafetyVerdict::Limit;}
+            relative=relative && std::isfinite(error) && error<=frameBound;
+            maxError=std::fmax(maxError,error);maxResidual=std::fmax(maxResidual,std::fabs(t.numericPositionResidual.v));
+            maxFraction=std::fmax(maxFraction,t.numericBudgetFraction);maxBudget=std::fmax(maxBudget,t.numericPositionBudget.v);
+        }
+        const bool completed=ok && r.state()==CommandState::Completed;
+        if(completed)++translatedCompleted;
+        if(budgetExhausted)++translatedRefused;
+        expect_true(completed || budgetExhausted,"coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion");
+        expect_true(facts,"actual constrained output, residual, Limit verdict and successful progress stay truthful");
+        expect_true(relative,"translated reference matches zero-origin within explicit encoded precision envelope");
+        std::printf("TRANSLATION q0=%.17g dt_ms=%d travel=%.17g outputs=%d limited=%d max_frame_error_m=%.17g max_residual_m=%.17g max_budget_m=%.17g max_fraction=%.17g completed=%d precision_refused=%d facts=%d\n",
+            origin,ms,travel,steps,limited,maxError,maxResidual,maxBudget,maxFraction,int(completed),int(budgetExhausted),int(relative && facts));
+    }
+    std::printf("TRANSLATION_TOTAL completed=%d precision_refused=%d\n",translatedCompleted,translatedRefused);
+    // 真实超限注入：不改限值；轻微但可分辨的加速度超限也不能被ULP包络吞掉。
+    for(double origin : {0.0,0.01,-0.01,1.0,-1.0}) for(int ms : {5,10}) for(double multiplier : {1.00001,1.00000001}) {
+        Rig r(true,false,origin,DurationNs::from_ms(ms));auto malformed=r.player.segment();
+        malformed.knots[0].a.v *= multiplier;r.player.load(malformed);r.admit();r.feedback();
+        expect_true(r.tick().isOk(),"first discrete step below original limit before injected excess becomes observable");
+        const auto elapsed=r.player.elapsed();const auto previous=r.runtime.lastOutput();r.feedback();
+        expect_true(r.tick().status==Status::Infeasible,"resolvable acceleration excess rejected, not numerical tolerance");
+        const auto &t=r.runtime.lastTick();
+        expect_true(t.numericScaleResidual.v>t.numericPositionBudget.v && !t.outputAttempted && r.axis.attempts==1 &&
+            r.player.elapsed().ns==elapsed.ns && r.runtime.lastOutput().q.axisSlots[0].q.v==previous.q.axisSlots[0].q.v,
+            "real excess cannot commit trial or erase prior successful output");
+        std::printf("REAL_EXCESS q0=%.17g dt_ms=%d multiplier=%.17g scale_loss_m=%.17g budget_m=%.17g rejected=%d\n",origin,ms,multiplier,t.numericScaleResidual.v,t.numericPositionBudget.v,int(!t.outputAttempted));
+    }
+    for(int kind=0;kind<2;++kind) {
+        Rig r;auto malformed=r.player.segment();
+        if(kind)malformed.knots[0].q.v=2;else malformed.knots[0].v.v=0.02;
+        r.player.load(malformed);r.admit();r.feedback();expect_true(r.tick().status==Status::Infeasible && r.axis.attempts==0,"position/velocity excess remains zero-apply rejection");
+    }
+    for(double origin : {1e8,-1e8,1e12,-1e12}) {
+        Rig r(true,false,origin);r.admit();r.feedback();const auto result=r.tick();const auto &t=r.runtime.lastTick();
+        expect_true(result.status==Status::Infeasible && t.numericBudgetFraction>1.0/4096 && !t.outputAttempted &&
+            r.player.elapsed().ns==0 && r.runtime.lastOutput().q.count==0,"insufficient coordinate resolution explicitly refuses, never fake success/Hold");
+        std::printf("RESOLUTION_REFUSAL q0=%.17g ulp_m=%.17g budget_fraction=%.17g reason=%s\n",origin,t.coordinateUlp.v,t.numericBudgetFraction,result.reason);
+    }
+    for(auto period : {DurationNs{1},DurationNs{10},DurationNs{100}}) {
+        Rig r(true,false,0,period);r.admit();r.feedback();
+        expect_true(r.tick().status==Status::Infeasible && !r.runtime.lastTick().outputAttempted && r.player.elapsed().ns==0,
+            "extremely small dt below core numerical interval resolution rejected");
+        std::printf("SMALL_DT_REFUSAL dt_ns=%lld reason=%s\n",static_cast<long long>(period.ns),r.runtime.lastTick().result.reason);
+    }
+    for(double invalid : {std::numeric_limits<double>::infinity(),std::numeric_limits<double>::quiet_NaN()}) {
+        Rig r;auto malformed=r.player.segment();malformed.end.q.v=invalid;
+        r.player.load(malformed);r.admit();r.feedback();expect_true(r.tick().status==Status::Infeasible && !r.runtime.lastTick().outputAttempted,"non-finite coordinate envelope rejects before apply");
     }
     std::printf("SYNTHETIC_ONLY source=%s allocations_in_cycle=%d no hardware/time-sync/physical-stop claim\n",SimulatedRuntime::source(),allocations);
     return test_summary("test_virtual_cycle");

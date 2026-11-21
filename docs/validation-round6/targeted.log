@@ -1,0 +1,3360 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-qt6-modular/build-offline
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Parse Config file:/workspace/StiffnessTest-qt6-modular/build-offline/DartConfiguration.tcl
+Test project /workspace/StiffnessTest-qt6-modular/build-offline
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+    Start 8: motion_virtual_cycle
+
+8: Test command: /workspace/StiffnessTest-qt6-modular/build-offline/motion/test_motion_virtual_cycle
+8: Working Directory: /workspace/StiffnessTest-qt6-modular/build-offline/motion
+8: Test timeout computed to be: 1500
+8: PASS: nominal dt
+8: PASS: clock marks missed grid
+8: PASS: clock clamps integration
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: per-tick reference succeeds
+8: PASS: apply facts explicit
+8: PASS: output follows sampled plan
+8: PASS: progress commits once per successful apply
+8: PASS: feedback is not output echo
+8: PASS: snapshot measurement independent of command
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: mathematical reference terminal
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal tick benign
+8: PASS: terminal never replays output
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: terminal cancel queued, not accepted cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: bounded receipts retain mathematical terminal
+8: PASS: new binding refuses undrained receipts without partial submit
+8: PASS: queue one control behind full receipts
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: full receipts retain ingress control
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: terminal cancel refusal retained
+8: PASS: no receipt overwritten
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: retained control gets exactly one receipt
+8: PASS: ticket exists
+8: PASS: backpressure never replays final output or drops terminal
+8: BACKPRESSURE receipts=32 retained_control=1 terminal_preserved=1 output_replay=0
+8: PASS: drained mathematical terminal can rotate
+8: SYNTHETIC_REFERENCE outputs=20 independent_q=0 hardwareFeedbackValid=0
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: S-curve synthetic tick succeeds
+8: PASS: S-curve per-tick reference
+8: PASS: ticket exists
+8: PASS: ticket exists
+8: PASS: S-curve mathematical terminal only
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: equal/regressed observed clock refuses step without catch-up
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: explicit feedback age boundary inclusive
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue cancellation fault injection
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancel transition error not masked or treated as successful stop
+8: PASS: ticket exists
+8: PASS: cancel failure freezes output and faults ticket
+8: PASS: cancel failure receipt retained
+8: PASS: unassembled runtime cannot invent ticket/output
+8: PASS: invalid clock refuses execution
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first committed output
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: apply failure propagated
+8: PASS: attempt not rolled back
+8: PASS: failed apply distinct from preflight
+8: PASS: failed apply keeps committed progress/output
+8: PASS: ticket exists
+8: PASS: failed output is not successful ticket
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failure retained, no retry replay
+8: OUTPUT_FAILURE attempted=2 successful=1 failed=1 progress_preserved=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: failed first apply creates no fake Hold/output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: unknown/mismatched initial state refused
+8: PASS: initial rejection has no invented zero/Hold
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: test injects malformed segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: meaningful constrained step rejected rather than silently retimed
+8: PASS: constrained trial never commits
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite reference/count overflow rejected before conversion/apply
+8: PASS: invalid trial cannot create successful output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: Accepted transition failure precedes any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: invalid source/assembly refused
+8: PASS: preflight emits zero apply
+8: PASS: preflight preserves unstarted state
+8: PASS: ticket exists
+8: PASS: invalid first command not accepted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: zero age threshold rejected
+8: PASS: negative age threshold rejected
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first timestamp zero allowed when actually fresh
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: explicit tight age
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: age recomputed, source-reported zero age cannot hide staleness
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: valid first independent sample
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: repeat/regression/wrap refused
+8: PASS: source anomaly cannot progress or output
+8: PASS: ticket exists
+8: PASS: source anomaly faults active ticket, no automatic catchup
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: before overdue tick
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: late or skipped tick refuses before step
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: next nominal tick does not catch up faulted trajectory
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: dual group rejected before any apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: cancel before activation rejects Received
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: activate before cancel
+8: PASS: queue cancellation
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cancellation receipt retained
+8: PASS: ticket exists
+8: PASS: active cancel is logical freeze, not stopped completion
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: stopping/terminal no fabricated Hold from unknown input
+8: PASS: Hold is not confirmed terminal stop
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: last live cycle
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: expiry faults before player step
+8: PASS: expired command never reused as target
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: successful apply cannot be rolled back by state failure
+8: PASS: ticket exists
+8: PASS: applied truth retained, ticket not falsely active
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: completion failure preserves actual table state
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: ticket exists
+8: PASS: terminal transition retry succeeds
+8: PASS: terminal retry never replays final output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: oversized async SDO deferred
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: deferred SDO does not crowd output
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=1 travel=0.001 outputs=200 limited=77 max_frame_error_m=9.7578195523695399e-19 max_residual_m=9.7578195523695399e-19 max_budget_m=1.2192493542562257e-16 max_fraction=1.2192493542562257e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=1 travel=-0.001 outputs=200 limited=77 max_frame_error_m=9.7578195523695399e-19 max_residual_m=9.7578195523695399e-19 max_budget_m=1.2192493542562257e-16 max_fraction=1.2192493542562257e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=2 travel=0.001 outputs=100 limited=30 max_frame_error_m=8.1315162936412833e-19 max_residual_m=8.1315162936412833e-19 max_budget_m=1.2174965133282657e-16 max_fraction=3.0437412833206639e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=2 travel=-0.001 outputs=100 limited=30 max_frame_error_m=8.1315162936412833e-19 max_residual_m=8.1315162936412833e-19 max_budget_m=1.2174965133282657e-16 max_fraction=3.0437412833206639e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=5 travel=0.001 outputs=40 limited=5 max_frame_error_m=5.4210108624275222e-20 max_residual_m=5.4210108624275222e-20 max_budget_m=1.2123824513765716e-16 max_fraction=4.8495298055062861e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=5 travel=-0.001 outputs=40 limited=5 max_frame_error_m=5.4210108624275222e-20 max_residual_m=5.4210108624275222e-20 max_budget_m=1.2123824513765716e-16 max_fraction=4.8495298055062861e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=10 travel=0.001 outputs=20 limited=2 max_frame_error_m=1.0842021724855044e-19 max_residual_m=1.0842021724855044e-19 max_budget_m=1.2181648051390449e-16 max_fraction=1.2181648051390449e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=10 travel=-0.001 outputs=20 limited=2 max_frame_error_m=1.0842021724855044e-19 max_residual_m=1.0842021724855044e-19 max_budget_m=1.2181648051390449e-16 max_fraction=1.2181648051390449e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=20 travel=0.001 outputs=10 limited=0 max_frame_error_m=0 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0 dt_ms=20 travel=-0.001 outputs=10 limited=0 max_frame_error_m=0 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=1 travel=0.001 outputs=200 limited=97 max_frame_error_m=7.7932452158258059e-16 max_residual_m=7.7932452158258059e-16 max_budget_m=9.1566934590226308e-16 max_fraction=9.1566934590226293e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=1 travel=-0.001 outputs=200 limited=97 max_frame_error_m=2.4047604185728488e-16 max_residual_m=2.4047604185728488e-16 max_budget_m=3.6164203576216844e-16 max_fraction=3.6164203576216843e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=2 travel=0.001 outputs=100 limited=48 max_frame_error_m=2.4806545706468341e-16 max_residual_m=2.4806545706468341e-16 max_budget_m=3.7887901149780343e-16 max_fraction=9.4719752874450853e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=2 travel=-0.001 outputs=100 limited=48 max_frame_error_m=1.1145598333150986e-16 max_residual_m=1.1145598333150986e-16 max_budget_m=2.3468185728070688e-16 max_fraction=5.8670464320176711e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=5 travel=0.001 outputs=40 limited=18 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0383000842727483e-17 max_budget_m=1.4327636299604892e-16 max_fraction=5.7310545198419566e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=5 travel=-0.001 outputs=40 limited=18 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0383000842727483e-17 max_budget_m=1.4349320343054602e-16 max_fraction=5.7397281372218407e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=10 travel=0.001 outputs=20 limited=9 max_frame_error_m=9.7578195523695399e-19 max_residual_m=8.6736173798840355e-19 max_budget_m=1.226017898314792e-16 max_fraction=1.2260178983147919e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=10 travel=-0.001 outputs=20 limited=9 max_frame_error_m=9.7578195523695399e-19 max_residual_m=8.6736173798840355e-19 max_budget_m=1.2255890746715305e-16 max_fraction=1.2255890746715304e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=20 travel=0.001 outputs=10 limited=1 max_frame_error_m=2.1684043449710089e-19 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.002 dt_ms=20 travel=-0.001 outputs=10 limited=1 max_frame_error_m=5.4210108624275222e-20 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=1 travel=0.001 outputs=200 limited=97 max_frame_error_m=2.4047604185728488e-16 max_residual_m=2.4047604185728488e-16 max_budget_m=3.6164203576216844e-16 max_fraction=3.6164203576216843e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=1 travel=-0.001 outputs=200 limited=97 max_frame_error_m=7.7932452158258059e-16 max_residual_m=7.7932452158258059e-16 max_budget_m=9.1566934590226308e-16 max_fraction=9.1566934590226293e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=2 travel=0.001 outputs=100 limited=48 max_frame_error_m=1.1145598333150986e-16 max_residual_m=1.1145598333150986e-16 max_budget_m=2.3468185728070688e-16 max_fraction=5.8670464320176711e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=2 travel=-0.001 outputs=100 limited=48 max_frame_error_m=2.4806545706468341e-16 max_residual_m=2.4806545706468341e-16 max_budget_m=3.7887901149780343e-16 max_fraction=9.4719752874450853e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=5 travel=0.001 outputs=40 limited=18 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0383000842727483e-17 max_budget_m=1.4349320343054602e-16 max_fraction=5.7397281372218407e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=5 travel=-0.001 outputs=40 limited=18 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0383000842727483e-17 max_budget_m=1.4327636299604892e-16 max_fraction=5.7310545198419566e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=10 travel=0.001 outputs=20 limited=9 max_frame_error_m=9.7578195523695399e-19 max_residual_m=8.6736173798840355e-19 max_budget_m=1.2255890746715305e-16 max_fraction=1.2255890746715304e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=10 travel=-0.001 outputs=20 limited=9 max_frame_error_m=9.7578195523695399e-19 max_residual_m=8.6736173798840355e-19 max_budget_m=1.226017898314792e-16 max_fraction=1.2260178983147919e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=20 travel=0.001 outputs=10 limited=1 max_frame_error_m=5.4210108624275222e-20 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.002 dt_ms=20 travel=-0.001 outputs=10 limited=1 max_frame_error_m=2.1684043449710089e-19 max_residual_m=0 max_budget_m=1.2275735983280481e-16 max_fraction=3.0689339958201201e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=1 travel=0.001 outputs=200 limited=99 max_frame_error_m=2.9694129100032995e-15 max_residual_m=2.9698465908722937e-15 max_budget_m=3.1564983959953111e-15 max_fraction=3.1564983959953109e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=1 travel=-0.001 outputs=200 limited=99 max_frame_error_m=2.9694129100032995e-15 max_residual_m=2.9698465908722937e-15 max_budget_m=3.1564983959953111e-15 max_fraction=3.1564983959953109e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=2 travel=0.001 outputs=100 limited=47 max_frame_error_m=7.576404781328705e-16 max_residual_m=7.580741590018647e-16 max_budget_m=9.1707696991960961e-16 max_fraction=2.2926924247990239e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=2 travel=-0.001 outputs=100 limited=47 max_frame_error_m=7.576404781328705e-16 max_residual_m=7.580741590018647e-16 max_budget_m=9.1707696991960961e-16 max_fraction=2.2926924247990239e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=5 travel=0.001 outputs=40 limited=12 max_frame_error_m=1.8431436932253575e-18 max_residual_m=1.7347234759768071e-18 max_budget_m=1.3130940779149238e-16 max_fraction=5.2523763116596947e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=5 travel=-0.001 outputs=40 limited=12 max_frame_error_m=1.8431436932253575e-18 max_residual_m=1.7347234759768071e-18 max_budget_m=1.3130940779149238e-16 max_fraction=5.2523763116596947e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=10 travel=0.001 outputs=20 limited=8 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0816681711721685e-17 max_budget_m=1.5291656829674723e-16 max_fraction=1.5291656829674723e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=10 travel=-0.001 outputs=20 limited=8 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0816681711721685e-17 max_budget_m=1.5291656829674723e-16 max_fraction=1.5291656829674723e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=20 travel=0.001 outputs=10 limited=4 max_frame_error_m=3.0357660829594124e-18 max_residual_m=3.4694469519536142e-18 max_budget_m=1.3475831561749044e-16 max_fraction=3.3689578904372608e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.01 dt_ms=20 travel=-0.001 outputs=10 limited=4 max_frame_error_m=3.0357660829594124e-18 max_residual_m=3.4694469519536142e-18 max_budget_m=1.3475831561749044e-16 max_fraction=3.3689578904372608e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=1 travel=0.001 outputs=200 limited=99 max_frame_error_m=2.9694129100032995e-15 max_residual_m=2.9698465908722937e-15 max_budget_m=3.1564983959953111e-15 max_fraction=3.1564983959953109e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=1 travel=-0.001 outputs=200 limited=99 max_frame_error_m=2.9694129100032995e-15 max_residual_m=2.9698465908722937e-15 max_budget_m=3.1564983959953111e-15 max_fraction=3.1564983959953109e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=2 travel=0.001 outputs=100 limited=47 max_frame_error_m=7.576404781328705e-16 max_residual_m=7.580741590018647e-16 max_budget_m=9.1707696991960961e-16 max_fraction=2.2926924247990239e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=2 travel=-0.001 outputs=100 limited=47 max_frame_error_m=7.576404781328705e-16 max_residual_m=7.580741590018647e-16 max_budget_m=9.1707696991960961e-16 max_fraction=2.2926924247990239e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=5 travel=0.001 outputs=40 limited=12 max_frame_error_m=1.8431436932253575e-18 max_residual_m=1.7347234759768071e-18 max_budget_m=1.3130940779149238e-16 max_fraction=5.2523763116596947e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=5 travel=-0.001 outputs=40 limited=12 max_frame_error_m=1.8431436932253575e-18 max_residual_m=1.7347234759768071e-18 max_budget_m=1.3130940779149238e-16 max_fraction=5.2523763116596947e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=10 travel=0.001 outputs=20 limited=8 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0816681711721685e-17 max_budget_m=1.5291656829674723e-16 max_fraction=1.5291656829674723e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=10 travel=-0.001 outputs=20 limited=8 max_frame_error_m=2.0383000842727483e-17 max_residual_m=2.0816681711721685e-17 max_budget_m=1.5291656829674723e-16 max_fraction=1.5291656829674723e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=20 travel=0.001 outputs=10 limited=4 max_frame_error_m=3.0357660829594124e-18 max_residual_m=3.4694469519536142e-18 max_budget_m=1.3475831561749044e-16 max_fraction=3.3689578904372608e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.01 dt_ms=20 travel=-0.001 outputs=10 limited=4 max_frame_error_m=3.0357660829594124e-18 max_residual_m=3.4694469519536142e-18 max_budget_m=1.3475831561749044e-16 max_fraction=3.3689578904372608e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=1 travel=0.001 outputs=200 limited=78 max_frame_error_m=1.9081958235744878e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5256454705413619e-16 max_fraction=2.5256454705413617e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=1 travel=-0.001 outputs=200 limited=78 max_frame_error_m=1.9081958235744878e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5256454705413619e-16 max_fraction=2.5256454705413617e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=2 travel=0.001 outputs=100 limited=48 max_frame_error_m=3.3024798173908465e-15 max_residual_m=3.3029134982598407e-15 max_budget_m=3.6527358915350431e-15 max_fraction=9.1318397288376061e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=2 travel=-0.001 outputs=100 limited=48 max_frame_error_m=3.3024798173908465e-15 max_residual_m=3.3029134982598407e-15 max_budget_m=3.6527358915350431e-15 max_fraction=9.1318397288376061e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=5 travel=0.001 outputs=40 limited=16 max_frame_error_m=1.3715157481941631e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5297097749899097e-16 max_fraction=1.0118839099959638e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=5 travel=-0.001 outputs=40 limited=16 max_frame_error_m=1.3715157481941631e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5297097749899097e-16 max_fraction=1.0118839099959638e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=10 travel=0.001 outputs=20 limited=6 max_frame_error_m=1.2446640940133591e-16 max_residual_m=1.2490009027033011e-16 max_budget_m=3.7843062017373247e-16 max_fraction=3.7843062017373241e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=10 travel=-0.001 outputs=20 limited=6 max_frame_error_m=1.2446640940133591e-16 max_residual_m=1.2490009027033011e-16 max_budget_m=3.7843062017373247e-16 max_fraction=3.7843062017373241e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=20 travel=0.001 outputs=10 limited=3 max_frame_error_m=4.1199682554449168e-17 max_residual_m=4.163336342344337e-17 max_budget_m=2.8235191962267121e-16 max_fraction=7.0587979905667792e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=0.10000000000000001 dt_ms=20 travel=-0.001 outputs=10 limited=3 max_frame_error_m=4.1199682554449168e-17 max_residual_m=4.163336342344337e-17 max_budget_m=2.8235191962267121e-16 max_fraction=7.0587979905667792e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=1 travel=0.001 outputs=200 limited=78 max_frame_error_m=1.9081958235744878e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5256454705413619e-16 max_fraction=2.5256454705413617e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=1 travel=-0.001 outputs=200 limited=78 max_frame_error_m=1.9081958235744878e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5256454705413619e-16 max_fraction=2.5256454705413617e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=2 travel=0.001 outputs=100 limited=48 max_frame_error_m=3.3024798173908465e-15 max_residual_m=3.3029134982598407e-15 max_budget_m=3.6527358915350431e-15 max_fraction=9.1318397288376061e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=2 travel=-0.001 outputs=100 limited=48 max_frame_error_m=3.3024798173908465e-15 max_residual_m=3.3029134982598407e-15 max_budget_m=3.6527358915350431e-15 max_fraction=9.1318397288376061e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=5 travel=0.001 outputs=40 limited=16 max_frame_error_m=1.3715157481941631e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5297097749899097e-16 max_fraction=1.0118839099959638e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=5 travel=-0.001 outputs=40 limited=16 max_frame_error_m=1.3715157481941631e-17 max_residual_m=1.3877787807814457e-17 max_budget_m=2.5297097749899097e-16 max_fraction=1.0118839099959638e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=10 travel=0.001 outputs=20 limited=6 max_frame_error_m=1.2446640940133591e-16 max_residual_m=1.2490009027033011e-16 max_budget_m=3.7843062017373247e-16 max_fraction=3.7843062017373241e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=10 travel=-0.001 outputs=20 limited=6 max_frame_error_m=1.2446640940133591e-16 max_residual_m=1.2490009027033011e-16 max_budget_m=3.7843062017373247e-16 max_fraction=3.7843062017373241e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=20 travel=0.001 outputs=10 limited=3 max_frame_error_m=4.1199682554449168e-17 max_residual_m=4.163336342344337e-17 max_budget_m=2.8235191962267121e-16 max_fraction=7.0587979905667792e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-0.10000000000000001 dt_ms=20 travel=-0.001 outputs=10 limited=3 max_frame_error_m=4.1199682554449168e-17 max_residual_m=4.163336342344337e-17 max_budget_m=2.8235191962267121e-16 max_fraction=7.0587979905667792e-12 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=1 travel=0.001 outputs=200 limited=73 max_frame_error_m=3.250980214197785e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3342291655126233e-15 max_fraction=2.3342291655126233e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=1 travel=-0.001 outputs=200 limited=98 max_frame_error_m=2.5762681918339858e-13 max_residual_m=2.5768276401549883e-13 max_budget_m=2.6479096248977018e-13 max_fraction=2.6479096248977015e-06 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=2 travel=0.001 outputs=100 limited=47 max_frame_error_m=5.3511137036200973e-16 max_residual_m=4.4408920985006262e-16 max_budget_m=2.5563721806065581e-15 max_fraction=6.3909304515163942e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=2 travel=-0.001 outputs=100 limited=44 max_frame_error_m=2.0204446297446277e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.223316641902786e-15 max_fraction=5.5582916047569647e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=5 travel=0.001 outputs=40 limited=19 max_frame_error_m=1.8928868888989925e-14 max_residual_m=1.8873791418627661e-14 max_budget_m=2.2540724842201657e-14 max_fraction=9.0162899368806624e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=5 travel=-0.001 outputs=40 limited=17 max_frame_error_m=1.0126448291014611e-16 max_residual_m=1.1102230246251565e-16 max_budget_m=2.1124346716305824e-15 max_fraction=8.4497386865223286e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=10 travel=0.001 outputs=20 limited=6 max_frame_error_m=1.9016906105395748e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3347368482973241e-15 max_fraction=2.3347368482973242e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=10 travel=-0.001 outputs=20 limited=7 max_frame_error_m=1.7204120072999984e-15 max_residual_m=1.7763568394002505e-15 max_budget_m=4.111555540475826e-15 max_fraction=4.1115555404758259e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=20 travel=0.001 outputs=10 limited=4 max_frame_error_m=1.9016906105395748e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3355539724434481e-15 max_fraction=5.8388849311086194e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=1 dt_ms=20 travel=-0.001 outputs=10 limited=3 max_frame_error_m=9.1940344226770776e-17 max_residual_m=0 max_budget_m=1.8921753053291482e-15 max_fraction=4.7304382633228702e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=1 travel=0.001 outputs=200 limited=98 max_frame_error_m=2.5762681918339858e-13 max_residual_m=2.5768276401549883e-13 max_budget_m=2.6479096248977018e-13 max_fraction=2.6479096248977015e-06 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=1 travel=-0.001 outputs=200 limited=73 max_frame_error_m=3.250980214197785e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3342291655126233e-15 max_fraction=2.3342291655126233e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=2 travel=0.001 outputs=100 limited=44 max_frame_error_m=2.0204446297446277e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.223316641902786e-15 max_fraction=5.5582916047569647e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=2 travel=-0.001 outputs=100 limited=47 max_frame_error_m=5.3511137036200973e-16 max_residual_m=4.4408920985006262e-16 max_budget_m=2.5563721806065581e-15 max_fraction=6.3909304515163942e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=5 travel=0.001 outputs=40 limited=17 max_frame_error_m=1.0126448291014611e-16 max_residual_m=1.1102230246251565e-16 max_budget_m=2.1124346716305824e-15 max_fraction=8.4497386865223286e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=5 travel=-0.001 outputs=40 limited=19 max_frame_error_m=1.8928868888989925e-14 max_residual_m=1.8873791418627661e-14 max_budget_m=2.2540724842201657e-14 max_fraction=9.0162899368806624e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=10 travel=0.001 outputs=20 limited=7 max_frame_error_m=1.7204120072999984e-15 max_residual_m=1.7763568394002505e-15 max_budget_m=4.111555540475826e-15 max_fraction=4.1115555404758259e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=10 travel=-0.001 outputs=20 limited=6 max_frame_error_m=1.9016906105395748e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3347368482973241e-15 max_fraction=2.3347368482973242e-10 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=20 travel=0.001 outputs=10 limited=3 max_frame_error_m=9.1940344226770776e-17 max_residual_m=0 max_budget_m=1.8921753053291482e-15 max_fraction=4.7304382633228702e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-1 dt_ms=20 travel=-0.001 outputs=10 limited=4 max_frame_error_m=1.9016906105395748e-16 max_residual_m=2.2204460492503131e-16 max_budget_m=2.3355539724434481e-15 max_fraction=5.8388849311086194e-11 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: TRANSLATION_FAILURE q0=100 dt_ms=1 travel=0.001 step=91 scale=0.99999728411309075 residual=2.4584778657299466e-11 budget=2.4684368426974939e-11 fraction=0.00024684368426974938 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=1 travel=0.001 outputs=90 limited=89 max_frame_error_m=2.4044111428429826e-11 max_residual_m=2.404476617812179e-11 max_budget_m=2.4158566801801923e-11 max_fraction=0.00024158566801801921 completed=0 precision_refused=1 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: TRANSLATION_FAILURE q0=100 dt_ms=1 travel=-0.001 step=91 scale=0.99999728411309075 residual=-2.4584778657299466e-11 budget=2.4684368426974939e-11 fraction=0.00024684368426974938 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=1 travel=-0.001 outputs=90 limited=89 max_frame_error_m=2.4044111428429826e-11 max_residual_m=2.404476617812179e-11 max_budget_m=2.4158566801801923e-11 max_fraction=0.00024158566801801921 completed=0 precision_refused=1 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=2 travel=0.001 outputs=100 limited=33 max_frame_error_m=1.0428940697138067e-14 max_residual_m=1.4210854715202004e-14 max_budget_m=1.4222235762417785e-13 max_fraction=3.5555589406044456e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=2 travel=-0.001 outputs=100 limited=33 max_frame_error_m=1.0428940697138067e-14 max_residual_m=1.4210854715202004e-14 max_budget_m=1.4222235762417785e-13 max_fraction=3.5555589406044456e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=5 travel=0.001 outputs=40 limited=19 max_frame_error_m=1.2623786564691653e-12 max_residual_m=1.2647660696529783e-12 max_budget_m=1.5064648195561901e-12 max_fraction=6.0258592782247603e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=5 travel=-0.001 outputs=40 limited=19 max_frame_error_m=1.2623786564691653e-12 max_residual_m=1.2647660696529783e-12 max_budget_m=1.5064648195561901e-12 max_fraction=6.0258592782247603e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=10 travel=0.001 outputs=20 limited=7 max_frame_error_m=7.8034367162471696e-15 max_residual_m=0 max_budget_m=1.1380159037344143e-13 max_fraction=1.1380159037344142e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=10 travel=-0.001 outputs=20 limited=7 max_frame_error_m=7.8034367162471696e-15 max_residual_m=0 max_budget_m=1.1380159037344143e-13 max_fraction=1.1380159037344142e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=20 travel=0.001 outputs=10 limited=3 max_frame_error_m=4.024515096179293e-14 max_residual_m=4.2632564145606011e-14 max_budget_m=1.7064607504835318e-13 max_fraction=4.2661518762088293e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=100 dt_ms=20 travel=-0.001 outputs=10 limited=3 max_frame_error_m=4.024515096179293e-14 max_residual_m=4.2632564145606011e-14 max_budget_m=1.7064607504835318e-13 max_fraction=4.2661518762088293e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: TRANSLATION_FAILURE q0=-100 dt_ms=1 travel=0.001 step=91 scale=0.99999728411309075 residual=2.4584778657299466e-11 budget=2.4684368426974939e-11 fraction=0.00024684368426974938 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=1 travel=0.001 outputs=90 limited=89 max_frame_error_m=2.4044111428429826e-11 max_residual_m=2.404476617812179e-11 max_budget_m=2.4158566801801923e-11 max_fraction=0.00024158566801801921 completed=0 precision_refused=1 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: TRANSLATION_FAILURE q0=-100 dt_ms=1 travel=-0.001 step=91 scale=0.99999728411309075 residual=-2.4584778657299466e-11 budget=2.4684368426974939e-11 fraction=0.00024684368426974938 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=1 travel=-0.001 outputs=90 limited=89 max_frame_error_m=2.4044111428429826e-11 max_residual_m=2.404476617812179e-11 max_budget_m=2.4158566801801923e-11 max_fraction=0.00024158566801801921 completed=0 precision_refused=1 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=2 travel=0.001 outputs=100 limited=33 max_frame_error_m=1.0428940697138067e-14 max_residual_m=1.4210854715202004e-14 max_budget_m=1.4222235762417785e-13 max_fraction=3.5555589406044456e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=2 travel=-0.001 outputs=100 limited=33 max_frame_error_m=1.0428940697138067e-14 max_residual_m=1.4210854715202004e-14 max_budget_m=1.4222235762417785e-13 max_fraction=3.5555589406044456e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=5 travel=0.001 outputs=40 limited=19 max_frame_error_m=1.2623786564691653e-12 max_residual_m=1.2647660696529783e-12 max_budget_m=1.5064648195561901e-12 max_fraction=6.0258592782247603e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=5 travel=-0.001 outputs=40 limited=19 max_frame_error_m=1.2623786564691653e-12 max_residual_m=1.2647660696529783e-12 max_budget_m=1.5064648195561901e-12 max_fraction=6.0258592782247603e-07 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=10 travel=0.001 outputs=20 limited=7 max_frame_error_m=7.8034367162471696e-15 max_residual_m=0 max_budget_m=1.1380159037344143e-13 max_fraction=1.1380159037344142e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=10 travel=-0.001 outputs=20 limited=7 max_frame_error_m=7.8034367162471696e-15 max_residual_m=0 max_budget_m=1.1380159037344143e-13 max_fraction=1.1380159037344142e-08 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=20 travel=0.001 outputs=10 limited=3 max_frame_error_m=4.024515096179293e-14 max_residual_m=4.2632564145606011e-14 max_budget_m=1.7064607504835318e-13 max_fraction=4.2661518762088293e-09 completed=1 precision_refused=0 facts=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: untranslated reference prepared with same physical v/a
+8: PASS: coordinate/dt matrix completes or explicitly refuses bounded stress precision exhaustion
+8: PASS: actual constrained output, residual, Limit verdict and successful progress stay truthful
+8: PASS: translated reference matches zero-origin within explicit encoded precision envelope
+8: TRANSLATION q0=-100 dt_ms=20 travel=-0.001 outputs=10 limited=3 max_frame_error_m=4.024515096179293e-14 max_residual_m=4.2632564145606011e-14 max_budget_m=1.7064607504835318e-13 max_fraction=4.2661518762088293e-09 completed=1 precision_refused=0 facts=1
+8: TRANSLATION_TOTAL completed=106 precision_refused=4
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0 dt_ms=5 multiplier=1.0000100000000001 scale_loss_m=2.5000000000557469e-11 budget_m=1.208300128396912e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0 dt_ms=5 multiplier=1.0000000099999999 scale_loss_m=2.4999999820507469e-14 budget_m=1.2083001266223317e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0 dt_ms=10 multiplier=1.0000100000000001 scale_loss_m=1.0000000000222988e-10 budget_m=1.210875851143113e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0 dt_ms=10 multiplier=1.0000000099999999 scale_loss_m=9.9999999282029875e-14 budget_m=1.2108758440447909e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0.01 dt_ms=5 multiplier=1.0000100000000001 scale_loss_m=2.4999999364392735e-11 budget_m=1.2776890674359843e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0.01 dt_ms=5 multiplier=1.0000000099999999 scale_loss_m=2.4999865344740918e-14 budget_m=1.2776890656614037e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0.01 dt_ms=10 multiplier=1.0000100000000001 scale_loss_m=9.9999999192866876e-11 budget_m=1.2802647901821853e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=0.01 dt_ms=10 multiplier=1.0000000099999999 scale_loss_m=1.0000119665758008e-13 budget_m=1.2802647830838632e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-0.01 dt_ms=5 multiplier=1.0000100000000001 scale_loss_m=2.4999999364392735e-11 budget_m=1.2776890674359843e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-0.01 dt_ms=5 multiplier=1.0000000099999999 scale_loss_m=2.4999865344740918e-14 budget_m=1.2776890656614037e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-0.01 dt_ms=10 multiplier=1.0000100000000001 scale_loss_m=9.9999999192866876e-11 budget_m=1.2802647901821853e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-0.01 dt_ms=10 multiplier=1.0000000099999999 scale_loss_m=1.0000119665758008e-13 budget_m=1.2802647830838632e-16 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=1 dt_ms=5 multiplier=1.0000100000000001 scale_loss_m=2.5000129468427894e-11 budget_m=1.8902479583360315e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=1 dt_ms=5 multiplier=1.0000000099999999 scale_loss_m=2.4774351151063074e-14 budget_m=1.8902479581585733e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=1 dt_ms=10 multiplier=1.0000100000000001 scale_loss_m=9.9999851740267002e-11 budget_m=1.8905055306106514e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=1 dt_ms=10 multiplier=1.0000000099999999 scale_loss_m=9.9985584145989841e-14 budget_m=1.8905055299008193e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-1 dt_ms=5 multiplier=1.0000100000000001 scale_loss_m=2.5000129468427894e-11 budget_m=1.8902479583360347e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-1 dt_ms=5 multiplier=1.0000000099999999 scale_loss_m=2.499639603649746e-14 budget_m=1.8902479581585765e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-1 dt_ms=10 multiplier=1.0000100000000001 scale_loss_m=9.9999962763309585e-11 budget_m=1.8905055306106549e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: first discrete step below original limit before injected excess becomes observable
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: resolvable acceleration excess rejected, not numerical tolerance
+8: PASS: real excess cannot commit trial or erase prior successful output
+8: REAL_EXCESS q0=-1 dt_ms=10 multiplier=1.0000000099999999 scale_loss_m=9.9985584145989841e-14 budget_m=1.8905055299008225e-15 rejected=1
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: position/velocity excess remains zero-apply rejection
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: position/velocity excess remains zero-apply rejection
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: insufficient coordinate resolution explicitly refuses, never fake success/Hold
+8: RESOLUTION_REFUSAL q0=100000000 ulp_m=1.4901161193847656e-08 budget_fraction=0.011920928966487684 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: insufficient coordinate resolution explicitly refuses, never fake success/Hold
+8: RESOLUTION_REFUSAL q0=-100000000 ulp_m=1.4901161193847656e-08 budget_fraction=0.011920928966487684 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: insufficient coordinate resolution explicitly refuses, never fake success/Hold
+8: RESOLUTION_REFUSAL q0=1000000000000 ulp_m=0.0001220703125 budget_fraction=97.656250000011141 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: insufficient coordinate resolution explicitly refuses, never fake success/Hold
+8: RESOLUTION_REFUSAL q0=-1000000000000 ulp_m=0.0001220703125 budget_fraction=97.656250000011141 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: extremely small dt below core numerical interval resolution rejected
+8: SMALL_DT_REFUSAL dt_ns=1 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: extremely small dt below core numerical interval resolution rejected
+8: SMALL_DT_REFUSAL dt_ns=10 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: extremely small dt below core numerical interval resolution rejected
+8: SMALL_DT_REFUSAL dt_ns=100 reason=synthetic numerical precision envelope insufficient/exhausted
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite coordinate envelope rejects before apply
+8: PASS: explicit synthetic plan
+8: PASS: load prepared segment
+8: PASS: explicit age policy
+8: PASS: queue synthetic program
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: queue admission waits for receipt consumption
+8: PASS: no output before receipt
+8: PASS: take admission receipt via runtime
+8: PASS: receipts drained
+8: PASS: cycle has no heap allocations
+8: PASS: hardware feedback remains false
+8: PASS: non-finite coordinate envelope rejects before apply
+8: SYNTHETIC_ONLY source=TEST_SYNTHETIC_TICK allocations_in_cycle=0 no hardware/time-sync/physical-stop claim
+8: test_virtual_cycle: all 3187 tests passed
+1/1 Test #8: motion_virtual_cycle .............   Passed    0.01 sec
+
+The following tests passed:
+	motion_virtual_cycle
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
