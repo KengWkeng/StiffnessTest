@@ -1,0 +1,47 @@
+#ifndef MOTION_MOTION_SERVICE_H
+#define MOTION_MOTION_SERVICE_H
+
+// 进程内 MotionService：命令路由与快照发布。不是 UI 可直接调用的周期对象。
+
+#include "motion/client.h"
+#include "motion/csp.h"
+#include "motion/ipc.h"
+#include "motion/runtime.h"
+#include "motion/safety.h"
+
+namespace motion {
+
+class MotionService {
+public:
+    MotionService() noexcept;
+
+    CommandQueue &commands() noexcept { return m_commands; }
+    ProtectiveStopLatch &protective() noexcept { return m_protective; }
+    SnapshotSeqLock &snapshots() noexcept { return m_snapshots; }
+    CommandTable &table() noexcept { return m_table; }
+    SafetySupervisor &safety() noexcept { return m_safety; }
+
+    SessionEpoch epoch() const noexcept { return m_epoch; }
+    ConfigGeneration configGeneration() const noexcept { return m_config; }
+
+    void setConfigGeneration(ConfigGeneration g) noexcept { m_config = g; }
+    void bumpEpoch() noexcept;  // 会话重建，撤销旧租约，目标不得自动追赶
+
+    MotionClient makeClient() noexcept;
+
+    // 在命令读取截止点调用：消化队列、处理保护停止、作废超期命令。
+    void ingestAtDeadline(CycleId cycle) noexcept;
+
+private:
+    CommandQueue m_commands;
+    ProtectiveStopLatch m_protective;
+    SnapshotSeqLock m_snapshots;
+    CommandTable m_table;
+    SafetySupervisor m_safety;
+    SessionEpoch m_epoch{1};
+    ConfigGeneration m_config{1};
+};
+
+}  // namespace motion
+
+#endif  // MOTION_MOTION_SERVICE_H
