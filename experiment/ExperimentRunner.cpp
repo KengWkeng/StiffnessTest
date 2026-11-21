@@ -7,6 +7,7 @@
 #include "devices/ModbusLoadCell.h"
 #include "devices/IDisplacementSensor.h"
 #include "devices/ModbusDisplacementSensor.h"
+#include "devices/DisplacementModbusProtocol.h"
 #include "MotorCoordinator.h"
 #include "DataRecorder.h"
 #include <QThread>
@@ -113,6 +114,14 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
                         if (idx == 0)      m_cachedDispSensor1 = v;
                         else if (idx == 1) m_cachedDispSensor2 = v;
                         emit displacementUpdated(idx, v);
+                    });
+            // displacementSample 已保留接收时刻与序号；缓存/记录器待接口头冻结后接入。
+            // 适配器的 deviceTimeout 已映射为 deviceOffline，这里去掉纯超时以免重复告警。
+            connect(disp, &IDisplacementSensor::communicationFailed, this,
+                    [this](const QString &reason) {
+                        if (reason.contains(QStringLiteral("timeout"), Qt::CaseInsensitive))
+                            return;
+                        emit errorOccurred(reason);
                     });
         };
 
@@ -224,7 +233,9 @@ void ExperimentRunner::buildPollingList()
     if (m_config->devicePresence().hasLoadCell)
         tasks.append({static_cast<quint8>(m_config->loadCellConfig().slaveId), 0x0000, 4});
     for (const auto &cfg : m_config->displacementSensorConfigs())
-        tasks.append({static_cast<quint8>(cfg.slaveId), 0x0000, 2});
+        tasks.append({static_cast<quint8>(cfg.slaveId),
+                       displacement_modbus::kDisplacementRegister,
+                       displacement_modbus::kDisplacementRegisterCount});
 
     m_adapter->setPollingConfig(tasks, m_config->modbusConfig().pollingIntervalMs);
 }
