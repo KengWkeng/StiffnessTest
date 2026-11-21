@@ -77,7 +77,7 @@ public:
     bool phaseBImbalanceLatched() const noexcept { return m_phaseBImbalanceLatched; }
 
     // 测试用：把已提交命令在截止点消化进命令表。不是实时周期，也不构成 1 ms 承诺。
-    void ingestSubmitted(motion::CycleId cycle) noexcept { m_service.ingestAtDeadline(cycle); }
+    motion::Result ingestSubmitted(motion::CycleId cycle) noexcept { return m_service.ingestAtDeadline(cycle); }
 
     // 用两个有效同源位移样本差分速度。dt<=0 或任一侧无效则返回 false。
     static bool differenceVelocity(const motion::DisplacementSample &prev,

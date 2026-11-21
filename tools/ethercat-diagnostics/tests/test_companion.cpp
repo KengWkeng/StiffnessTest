@@ -73,8 +73,22 @@ private:
 };
 static DiagnosticTransportFactory factory(const std::shared_ptr<State> &state)
 { return [state] { return new Fake(state); }; }
+static void verifyWorkerDestroyed(const std::shared_ptr<const DiagnosticLifetimeEvidence> &evidence,
+                                  const char *context)
+{
+    // 仅在join成功后读取QPointer，避免与worker销毁并发读。
+    const int destroyed = evidence->destroyedCount.load();
+    const bool null = evidence->worker.isNull();
+    CHECK(destroyed==1 && null);
+    std::cout << "WORKER_DESTROYED_EVIDENCE context=" << context
+              << " destroyedCount=" << destroyed << " QPointerNull=" << null << '\n';
+}
 static void shutdown(DiagnosticController &controller)
-{ controller.shutdown(); CHECK(until([&] { return controller.isShutdown(); })); }
+{
+    const auto evidence = controller.lifetimeEvidence();
+    controller.shutdown(); CHECK(until([&] { return controller.isShutdown(); }));
+    verifyWorkerDestroyed(evidence,"async-joined");
+}
 
 int main(int argc, char **argv)
 {
@@ -204,7 +218,9 @@ int main(int argc, char **argv)
     auto directState = std::make_shared<State>(); directState->gui = QThread::currentThread();
     auto *direct = new DiagnosticController(factory(directState), directory.filePath("direct-delete.log"));
     for (int i=0;i<200;++i) direct->recordEvent(QString("TEST_SIMULATION direct tail %1").arg(i));
+    const auto directEvidence = direct->lifetimeEvidence();
     delete direct;
+    verifyWorkerDestroyed(directEvidence,"immediate-delete-no-loop");
     CHECK(directState->destroyed==1 && !directState->wrongThread);
     CHECK(read(directory.filePath("direct-delete.log")).contains("direct tail 199"));
 
@@ -216,7 +232,9 @@ int main(int argc, char **argv)
     CHECK(inFlight->start(&document,directory.filePath("delete-in-flight.csv"),error));
     CHECK(until([&]{return deleteState->requests>0;}));
     inFlight->recordEvent("TEST_SIMULATION before destructor");
+    const auto inFlightEvidence = inFlight->lifetimeEvidence();
     delete inFlight;
+    verifyWorkerDestroyed(inFlightEvidence,"in-flight-delete");
     CHECK(deleteState->cancelled>0 && deleteState->destroyed==1 && !deleteState->wrongThread);
     CHECK(!document.isLocked());
     CHECK(read(directory.filePath("delete-in-flight.log")).contains("before destructor"));
@@ -225,7 +243,9 @@ int main(int argc, char **argv)
     auto joinState = std::make_shared<State>(); joinState->gui=QThread::currentThread();
     DiagnosticController joiner(factory(joinState),directory.filePath("join-no-loop.log"));
     joiner.recordEvent("TEST_SIMULATION explicit join tail");
+    const auto joinEvidence = joiner.lifetimeEvidence();
     CHECK(joiner.shutdownAndWait(3000));
+    verifyWorkerDestroyed(joinEvidence,"explicit-join-no-loop");
     CHECK(joiner.isShutdown() && joinState->destroyed==1 && !joinState->wrongThread);
     CHECK(read(directory.filePath("join-no-loop.log")).contains("explicit join tail"));
 
@@ -237,7 +257,9 @@ int main(int argc, char **argv)
     CHECK(until([&]{return boundedState->requests>0;}));
     CHECK(!bounded.shutdownAndWait(0));
     CHECK(!bounded.start(&document,directory.filePath("after-timeout.csv"),error));
+    const auto boundedEvidence = bounded.lifetimeEvidence();
     CHECK(bounded.shutdownAndWait(3000));
+    verifyWorkerDestroyed(boundedEvidence,"timeout-false-then-joined");
     CHECK(boundedState->destroyed==1 && !boundedState->wrongThread && !document.isLocked());
 
     // 默认控制器必须使用显式DisabledTransport，不依赖真实CLI的下层开关兜底。

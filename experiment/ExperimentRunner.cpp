@@ -600,7 +600,7 @@ motion::PlanResult ExperimentRunner::prepareConfiguredMove(int axisIndex, double
 void ExperimentRunner::selectOfflineMotionMode(OfflineMotionMode mode)
 {
     const auto cancelled = m_offlineMotion.cancel();
-    if (cancelled.state == motion::CommandState::Cancelled) publishSimulation(cancelled);
+    if (cancelled.commandId.value) publishSimulation(cancelled);
     m_offlineMotion.selectMode(mode);
     emit errorOccurred(mode == OfflineMotionMode::ExplicitSimulation
         ? "TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。"
@@ -630,4 +630,9 @@ OfflineMotionResult ExperimentRunner::cancelSimulatedMove()
 {
     publishSimulation(m_offlineMotion.cancel());
     return m_lastSimulation;
+}
+
+motion::Result ExperimentRunner::rotateSimulationSession()
+{
+    return m_offlineMotion.rotateSimulationSession();
 }

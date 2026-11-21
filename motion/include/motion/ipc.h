@@ -32,6 +32,10 @@ public:
     bool empty() const noexcept { return m_count == 0; }
 
 private:
+    friend class MotionService;
+    // 只预览不消费，保留原槽位扫描顺序；仅由同一串行owner提交有效槽位消费。
+    std::uint8_t peekReady(CycleId cycle, CommandEnvelope *out, std::size_t *slots, std::uint8_t max) const noexcept;
+    void consumeSlots(const std::size_t *slots, std::uint8_t count) noexcept;
     std::array<CommandSlot, kCommandTableCapacity> m_slots{};
     std::size_t m_count = 0;
 };
@@ -89,6 +93,11 @@ public:
     bool find(CommandId id, CommandState *state, const CommandEnvelope **env) const noexcept;
     void expireAt(CycleId now) noexcept;  // 将已到期且尚未终态的命令转入 Rejected 或 Faulted
 
+    std::size_t freeSlots() const noexcept;
+    bool allTerminal() const noexcept;
+    void injectTransitionFailureForTest(CommandState state, int count = 1) noexcept
+    { m_failState = state; m_failCount = count; }
+
     CommandId active() const noexcept { return m_active; }
     CommandState activeState() const noexcept { return m_activeState; }
     const CommandEnvelope *activeEnvelope() const noexcept;
@@ -112,6 +121,8 @@ private:
     CommandState m_activeState = CommandState::Received;
     const char *m_activeDetail = nullptr;
 
+    CommandState m_failState = CommandState::Completed;
+    int m_failCount = 0;
     Entry *findEntry(CommandId id) noexcept;
     const Entry *findEntry(CommandId id) const noexcept;
     Entry *allocEntry() noexcept;

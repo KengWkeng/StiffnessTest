@@ -17,6 +17,9 @@ DiagnosticController::DiagnosticController(DiagnosticTransportFactory factory,
     // 线程自收尾，不作为GUI的QObject子对象；异常提前删除控制器也不会析构运行中QThread。
     auto *thread = new QThread;
     auto *worker = new DiagnosticWorker(std::move(factory), eventLogPath);
+    m_lifetime = std::make_shared<DiagnosticLifetimeEvidence>();
+    m_lifetime->worker = worker;
+    connect(worker, &QObject::destroyed, [evidence = m_lifetime] { ++evidence->destroyedCount; });
     m_thread = thread;
     worker->moveToThread(thread);
     connect(thread, &QThread::started, worker, &DiagnosticWorker::initialize);

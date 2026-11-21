@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/StiffnessTest-qt6-modular/docs/validation-round3/audit.py", line 66, in <module>
+    assert re.search(r'bool\s+enabled\s*=\s*false', (ROOT / path).read_text()), path
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: tools/ethercat-diagnostics/diagnostics/DiagnosticAccessPolicy.h

@@ -1,0 +1,16 @@
+2026-11-21T22:11:15.544315+08:00 Asia/Shanghai (北京时间)
+
+Local base: 493180bc050e60c704e6db43e086bc8d8a67abd6
+
+cmake version 3.31.6
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+
+c++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Qt6Core: 6.8.2 (actual CMake metadata: /usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreConfigVersionImpl.cmake)
+
+Only offline compile, QCoreApplication/fake tests, nm and git reads; no GUI/real CLI/hardware/deploy/push.

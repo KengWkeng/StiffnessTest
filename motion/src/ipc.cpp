@@ -43,6 +43,40 @@ std::uint8_t CommandQueue::popReady(CycleId cycle, CommandEnvelope *out, std::ui
     return n;
 }
 
+std::uint8_t CommandQueue::peekReady(CycleId cycle, CommandEnvelope *out,
+                                     std::size_t *slots, std::uint8_t max) const noexcept
+{
+    if (!out || !slots) return 0;
+    if (max > kMaxCommandsPerCycle) max = kMaxCommandsPerCycle;
+    std::uint8_t n = 0;
+    for (std::size_t i = 0; i < m_slots.size() && n < max; ++i) {
+        const auto &slot = m_slots[i];
+        if (!slot.occupied || slot.consumed || cycle < slot.envelope.validFromCycle) continue;
+        out[n] = slot.envelope; slots[n++] = i;
+    }
+    return n;
+}
+
+void CommandQueue::consumeSlots(const std::size_t *slots, std::uint8_t count) noexcept
+{
+    for (std::uint8_t i = 0; i < count; ++i) {
+        auto &slot = m_slots[slots[i]];
+        if (slot.occupied) { slot.occupied = false; slot.consumed = true; --m_count; }
+    }
+}
+
+std::size_t CommandTable::freeSlots() const noexcept
+{
+    std::size_t n = 0;
+    for (const auto &entry : m_entries) if (!entry.used) ++n;
+    return n;
+}
+bool CommandTable::allTerminal() const noexcept
+{
+    for (const auto &entry : m_entries) if (entry.used && !isTerminal(entry.state)) return false;
+    return true;
+}
+
 void ProtectiveStopLatch::raise(const char *reason, CommandId related) noexcept
 {
     m_raised = true;
@@ -175,6 +209,10 @@ Result CommandTable::transition(CommandId id, CommandState to, CycleId now, Stat
         return Result::err(Status::InvalidArgument, "unknown command id");
     if (!canTransition(e->state, to))
         return Result::err(Status::Rejected, "illegal command state transition");
+    if (m_failCount > 0 && to == m_failState) {
+        --m_failCount;
+        return Result::err(Status::Faulted, "TEST injected transition failure; state unchanged");
+    }
     e->state = to;
     e->lastCycle = now;
     if (to == CommandState::Active) {

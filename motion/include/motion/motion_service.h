@@ -11,6 +11,14 @@
 
 namespace motion {
 
+// 队列接收不等于命令表接收；每个已消费信封都有不覆盖的有界回执。
+struct CommandReceipt {
+    CommandId commandId;
+    SessionEpoch sessionEpoch;
+    Result result;
+    CommandState state = CommandState::Rejected;
+};
+
 class MotionService {
 public:
     MotionService() noexcept;
@@ -30,7 +38,11 @@ public:
     MotionClient makeClient() noexcept;
 
     // 在命令读取截止点调用：消化队列、处理保护停止、作废超期命令。
-    void ingestAtDeadline(CycleId cycle) noexcept;
+    Result ingestAtDeadline(CycleId cycle) noexcept;
+    bool takeReceipt(CommandReceipt *receipt) noexcept;
+    std::size_t pendingReceipts() const noexcept { return m_receiptCount; }
+    // 仅空队列、回执已确认、全部命令终态时清空有限表并切换epoch；旧client必须失效。
+    Result rotateTerminalSession() noexcept;
 
 private:
     CommandQueue m_commands;
@@ -38,6 +50,8 @@ private:
     SnapshotSeqLock m_snapshots;
     CommandTable m_table;
     SafetySupervisor m_safety;
+    std::array<CommandReceipt, kCommandTableCapacity> m_receipts{};
+    std::size_t m_receiptHead = 0, m_receiptCount = 0;
     SessionEpoch m_epoch{1};
     ConfigGeneration m_config{1};
 };

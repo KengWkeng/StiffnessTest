@@ -44,6 +44,7 @@ public:
     bool setSimulationStartPositions(const QMap<int, double> &startsMm);
     OfflineMotionResult completeSimulatedMove();
     OfflineMotionResult cancelSimulatedMove();
+    motion::Result rotateSimulationSession();
     OfflineMotionResult lastSimulationResult() const { return m_lastSimulation; }
 
     // 模式切换

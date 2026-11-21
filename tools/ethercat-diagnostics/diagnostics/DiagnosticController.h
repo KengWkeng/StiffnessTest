@@ -4,8 +4,16 @@
 #include "DiagnosticWorker.h"
 #include <QPointer>
 #include <QThread>
+#include <atomic>
+#include <memory>
 
 class ConfigurationDocument;
+
+// 仅作生命周期证据；QPointer只在join成功后读取，计数可跨线程观察。
+struct DiagnosticLifetimeEvidence {
+    QPointer<QObject> worker;
+    std::atomic<int> destroyedCount{0};
+};
 
 // GUI线程只持有文档锁和状态；所有采集/CSV/事件日志I/O均由worker线程执行。
 class DiagnosticController : public QObject
@@ -20,6 +28,7 @@ public:
     bool start(ConfigurationDocument *document, const QString &csvPath, QString &error);
     // 非窗口销毁/无主事件循环的收尾入口，有限等待；失败不强杀线程或跨线程析构worker。
     bool shutdownAndWait(unsigned long timeoutMs = 3000);
+    std::shared_ptr<const DiagnosticLifetimeEvidence> lifetimeEvidence() const { return m_lifetime; }
     bool isRunning() const;
     bool isLogReady() const;
     bool isShutdown() const;
@@ -49,6 +58,7 @@ private slots:
     void receiveLog(const QString &record);
 
 private:
+    std::shared_ptr<DiagnosticLifetimeEvidence> m_lifetime;
     QPointer<QThread> m_thread;
     QPointer<ConfigurationDocument> m_document;
     QMetaObject::Connection m_documentDestroyed;

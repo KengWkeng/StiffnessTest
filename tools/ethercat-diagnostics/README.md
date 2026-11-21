@@ -30,3 +30,5 @@ QT_FATAL_WARNINGS=1 ctest --test-dir build-offline --output-on-failure
 正常closeEvent仍异步收尾，不让GUI等待文件I/O。普通QObject析构也请求worker排空，并最多等待3000ms join；无主GUI事件循环时不依赖GUI派发finished来完成worker文件关闭或删除。显式`shutdownAndWait(timeoutMs)`返回实际join结果，超时后拒绝新请求，可继续调用收尾；不会terminate或跨线程删除worker。若工厂违反取消约定、底层文件I/O永久卡住或线程尾部永不退出，不能在有限时间同时保证无损flush/join；返回false，析构超时打印告警并保留异步自收尾对象。无事件循环且永久卡住时不能承诺回收句柄，调用者应先检查显式收尾结果，不得宣称成功退出。这一异常边界没有以强杀线程掩盖。
 
 新增测试验证默认DisabledTransport、立即普通delete排空200条记录、在途异步取消后delete、无主循环显式join，以及0ms超时返回false后3000ms重试成功。DataRecorder本轮未改写。
+
+第三轮未因finished→deleteLater盲目改归属：保留Qt支持的回收链。新增存活于controller之外的证据对象，连接**实际worker的QObject::destroyed**累加原子计数，并保存QPointer。测试只在成功join/已观察shutdownFinished后检查destroyedCount==1且QPointer为空；涵盖正常异步退出、非窗口立即delete（排空200条）、在途delete、无主循环join、超时false后重试成功。此证据不以transport析构冒充worker析构；DataRecorder/QFile保持不动。详见 `../../docs/validation-round3/`。

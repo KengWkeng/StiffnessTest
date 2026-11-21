@@ -1,0 +1,91 @@
+Verified original code; static evidence, not observed hardware failures.
+
+493180b:experiment/OfflineMotionBackend.cpp:46-55
+46: OfflineMotionResult OfflineMotionBackend::submit(const HardwareInventory &inventory,
+47:                                                  const QVector<int> &axes, double targetMm)
+48: {
+49:     // 先校验整组轨迹，再提交单一命令票据；任一轴失败不得留下半组提交。
+50:     const auto starts = m_starts;
+51:     const auto configured = m_startConfiguration;
+52:     m_starts.clear(); m_startConfiguration.clear();
+53:     if (!isSimulation()) return reject("Explicit simulation selection required");
+54:     if (m_current.state == motion::CommandState::Accepted)
+55:         return reject("Cancel or complete the pending simulated command first");
+
+493180b:experiment/OfflineMotionBackend.cpp:82-89
+82:     candidate.result = m_bridge.client().submit(envelope);
+83:     if (!candidate.result.isOk()) return candidate;
+84:     m_bridge.ingestSubmitted(envelope.validFromCycle);
+85:     candidate.result = m_bridge.service().table().transition(envelope.commandId, motion::CommandState::Accepted,
+86:         envelope.validFromCycle, motion::Status::Ok, "TEST_SIMULATION accepted; not a device command");
+87:     candidate.commandId = envelope.commandId;
+88:     candidate.state = candidate.result.isOk() ? motion::CommandState::Accepted : motion::CommandState::Rejected;
+89:     m_current = candidate;
+
+493180b:experiment/OfflineMotionBackend.cpp:104-114
+104:     auto &table = m_bridge.service().table();
+105:     auto r = table.transition(m_current.commandId, motion::CommandState::Active, motion::CycleId{++m_cycle}, motion::Status::Ok, "TEST_SIMULATION explicit mathematical completion");
+106:     if (!r.isOk()) { m_current.result = r; return m_current; }
+107:     for (const auto &trajectory : m_current.trajectories) {
+108:         const auto point = motion::sampleTrajectory(trajectory, trajectory.duration);
+109:         m_current.simulatedEndpointsMm.append(point.q.v * 1000.0);
+110:     }
+111:     m_current.result = table.transition(m_current.commandId, motion::CommandState::Completed, motion::CycleId{++m_cycle}, motion::Status::Ok, "TEST_SIMULATION explicit mathematical completion");
+112:     m_current.state = motion::CommandState::Completed;
+113:     // 只是明确推进到数学片段终点；不写反馈缓存、不发targetReached、不触发自动试验或数据记录。
+114:     return m_current;
+
+493180b:motion/src/motion_service.cpp:18-51
+18: void MotionService::ingestAtDeadline(CycleId cycle) noexcept
+19: {
+20:     if (m_protective.isRaised())
+21:         m_safety.latchProtectiveStop(m_protective.reason());
+22:
+23:     CommandEnvelope batch[kMaxCommandsPerCycle];
+24:     const std::uint8_t n = m_commands.popReady(cycle, batch, kMaxCommandsPerCycle);
+25:     for (std::uint8_t i = 0; i < n; ++i) {
+26:         const CommandEnvelope &cmd = batch[i];
+27:         if (cmd.type == CommandType::ProtectiveStop) {
+28:             m_protective.raise("protective stop command", cmd.commandId);
+29:             m_safety.latchProtectiveStop("protective stop command");
+30:             continue;
+31:         }
+32:         if (cmd.type == CommandType::Cancel) {
+33:             // commandId 指向被取消的命令，不作为新行入库。
+34:             // Received 按状态表只能到 Rejected；Accepted/Active 按表进入 Cancelled 或 Stopping。
+35:             CommandState st;
+36:             if (!m_table.find(cmd.commandId, &st, nullptr))
+37:                 continue;
+38:             if (st == CommandState::Received)
+39:                 m_table.transition(cmd.commandId, CommandState::Rejected, cycle, Status::Ok,
+40:                                    "cancelled before accept");
+41:             else if (st == CommandState::Accepted)
+42:                 m_table.transition(cmd.commandId, CommandState::Cancelled, cycle, Status::Ok,
+43:                                    "cancelled before active");
+44:             else if (st == CommandState::Active)
+45:                 m_table.transition(cmd.commandId, CommandState::Stopping, cycle, Status::Ok,
+46:                                    "cancel of active motion enters stop procedure");
+47:             continue;
+48:         }
+49:         m_table.receive(cmd, cycle, m_config, m_epoch);
+50:     }
+51:     m_table.expireAt(cycle);
+
+493180b:motion/src/ipc.cpp:115-121
+115: CommandTable::Entry *CommandTable::allocEntry() noexcept
+116: {
+117:     for (auto &e : m_entries) {
+118:         if (!e.used)
+119:             return &e;
+120:     }
+121:     return nullptr;
+
+493180b:motion/src/ipc.cpp:158-165
+158:     Entry *slot = allocEntry();
+159:     if (!slot)
+160:         return Result::err(Status::QueueFull, "command table full; not dropped silently");
+161:     slot->used = true;
+162:     slot->envelope = cmd;
+163:     slot->state = CommandState::Received;
+164:     slot->generation = Generation{slot->generation.value + 1};
+165:     slot->lastCycle = now;

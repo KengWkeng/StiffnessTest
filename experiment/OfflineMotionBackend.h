@@ -14,6 +14,7 @@ struct OfflineMotionResult {
     QString source = QStringLiteral("DISABLED");
     QByteArray configurationSha256;
     motion::CommandId commandId{};
+    motion::SessionEpoch sessionEpoch{};
     motion::CommandState state = motion::CommandState::Rejected;
     motion::Result result = motion::Result::err(motion::Status::InvalidArgument, "Simulation not selected");
     QVector<motion::TrajectorySegment> trajectories;
@@ -32,9 +33,15 @@ public:
     OfflineMotionResult submit(const HardwareInventory &inventory, const QVector<int> &axes, double targetMm);
     OfflineMotionResult completeSimulation(const HardwareInventory &inventory);
     OfflineMotionResult cancel();
+    motion::Result rotateSimulationSession();
+    void injectTransitionFailureForTest(motion::CommandState state)
+    { m_bridge.service().table().injectTransitionFailureForTest(state); }
+    bool coreStateForTest(motion::CommandState *state)
+    { return m_bridge.service().table().find(m_current.commandId, state, nullptr); }
     static QByteArray fingerprint(const HardwareInventory &inventory);
 private:
     OfflineMotionResult reject(const char *reason) const;
+    motion::Result acknowledge(motion::CommandId id, motion::CycleId cycle);
     OfflineMotionMode m_mode = OfflineMotionMode::Disabled;
     stiffness::StiffnessMotionBridge m_bridge;
     QMap<int, double> m_starts;

@@ -1,4 +1,4 @@
-# 运动核心独立构建：不修改仓库根 CMakeLists.txt（头文件冻结后才与对方共同改交界文件）。
+# 运动核心独立构建；根工程也已纳入同一核心，不另建实现。
 # 不依赖 Qt 或 IgH。
 
 CXX ?= g++
@@ -17,9 +17,11 @@ SRC = \
 	src/stiffness_adapt.cpp \
 	src/simulated_runtime.cpp
 
+HEADERS = $(wildcard include/motion/*.h)
 BUILD = build
 
 TESTS = \
+	test_admission_capacity \
 	test_command_lifecycle \
 	test_planners \
 	test_csp_proxy \
@@ -35,14 +37,14 @@ all: test
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/libmotion.a: $(SRC) | $(BUILD)
+$(BUILD)/libmotion.a: $(SRC) $(HEADERS) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $(SRC)
 	mkdir -p $(BUILD)
 	mv *.o $(BUILD)/
 	ar rcs $@ $(BUILD)/*.o
 
 define TEST_RULE
-$(BUILD)/$(1): tests/$(1).cpp $(BUILD)/libmotion.a tests/test_support.h
+$(BUILD)/$(1): tests/$(1).cpp $(BUILD)/libmotion.a tests/test_support.h $(HEADERS)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) tests/$(1).cpp $(BUILD)/libmotion.a -o $$@
 endef
 

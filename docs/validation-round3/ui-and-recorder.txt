@@ -1,0 +1,9 @@
+SHA256 byte-boundary audit; no GUI launched.
+PASS mainwindow.ui: identical to all three baselines; SHA256=524434e28add02d750f6917da33cf751055910d44337f832863be82162b09137
+PASS mainwindow.h: identical to all three baselines; SHA256=ee9d855faf44bc876e48ff8f73972913a9f3110321002d53bd53d5cdf5239d26
+PASS main.cpp: identical to all three baselines; SHA256=a3f3e51968196b39fe302caccc796ebb7c98172d35b2a38dec8a3cdcdf3855ac
+PASS logo.png: identical to all three baselines; SHA256=c0acbf53b23d233ae0a18fe57316dd590bacc5fc1424efd7f99d1ad4f451a3ec
+PASS logo.ico: identical to all three baselines; SHA256=21984056b30c815dd6271b5ae55fe532b49f1c9021701c6ec18578f9fc7be3f7
+PASS unchanged this round: mainwindow.cpp
+PASS unchanged this round: experiment/DataRecorder.cpp
+PASS unchanged this round: experiment/DataRecorder.h

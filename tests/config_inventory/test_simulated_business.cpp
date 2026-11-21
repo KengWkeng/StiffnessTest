@@ -113,5 +113,62 @@ int main(int argc, char **argv)
     runner.selectOfflineMotionMode(OfflineMotionMode::ExplicitSimulation);
     CHECK(!runner.setSimulationStartPositions({{0,0}}));
     runner.moveMotor(0,1,1);CHECK(!runner.lastSimulationResult().result.isOk());
+    // 复现并修复：Accepted期间误提交不能吃掉明确提供给下一命令的起点。
+    HardwareInventory inv;QString parseError;CHECK(HardwareInventory::parse(root,inv,parseError));
+    OfflineMotionBackend backend;backend.selectMode(OfflineMotionMode::ExplicitSimulation);
+    CHECK(backend.setStarts(inv,{{0,0}}));CHECK(backend.submit(inv,{0},1).result.isOk());
+    CHECK(backend.setStarts(inv,{{0,0.25}}));CHECK(!backend.submit(inv,{0},2).result.isOk());
+    CHECK(backend.completeSimulation(inv).result.isOk());
+    auto preserved=backend.submit(inv,{0},2);CHECK(preserved.result.isOk());
+    CHECK(std::abs(preserved.trajectories[0].start.q.v-0.00025)<1e-12);
+    CHECK(backend.completeSimulation(inv).result.isOk());
+    CHECK(backend.setStarts(inv,{{0,0}}));CHECK(!backend.submit(inv,{},1).result.isOk());
+    CHECK(!backend.submit(inv,{0},1).result.isOk()); // 其它验证失败明确定义为消费起点。
+
+    // 错误注入保持实际核心状态；不得先填终点再谎报Completed。
+    CHECK(backend.setStarts(inv,{{0,0}}));CHECK(backend.submit(inv,{0},1).result.isOk());
+    backend.injectTransitionFailureForTest(motion::CommandState::Completed);
+    auto failed=backend.completeSimulation(inv);motion::CommandState actual;
+    CHECK(!failed.result.isOk() && failed.state==motion::CommandState::Active && failed.simulatedEndpointsMm.isEmpty());
+    CHECK(backend.coreStateForTest(&actual) && actual==failed.state);
+    CHECK(!backend.rotateSimulationSession().isOk());
+    CHECK(backend.completeSimulation(inv).state==motion::CommandState::Completed);
+    CHECK(backend.setStarts(inv,{{0,0}}));CHECK(backend.submit(inv,{0},1).result.isOk());
+    backend.injectTransitionFailureForTest(motion::CommandState::Active);
+    failed=backend.completeSimulation(inv);
+    CHECK(!failed.result.isOk() && failed.state==motion::CommandState::Accepted && failed.simulatedEndpointsMm.isEmpty());
+    CHECK(backend.coreStateForTest(&actual) && actual==failed.state);
+    CHECK(backend.completeSimulation(inv).result.isOk());
+    CHECK(backend.setStarts(inv,{{0,0}}));CHECK(backend.submit(inv,{0},1).result.isOk());
+    backend.injectTransitionFailureForTest(motion::CommandState::Completed);
+    CHECK(!backend.completeSimulation(inv).result.isOk());
+    const auto stopping=backend.cancel();
+    CHECK(stopping.result.isOk() && stopping.state==motion::CommandState::Stopping);
+    CHECK(backend.coreStateForTest(&actual) && actual==stopping.state);
+    const auto stopped=backend.completeSimulation(inv);
+    CHECK(stopped.result.isOk() && stopped.state==motion::CommandState::Completed && stopped.simulatedEndpointsMm.isEmpty());
+
+    OfflineMotionBackend boundedBackend;boundedBackend.selectMode(OfflineMotionMode::ExplicitSimulation);
+    quint64 lastId=0;
+    for(int i=0;i<96;++i) {
+        CHECK(boundedBackend.setStarts(inv,{{0,0},{1,0}}));
+        auto ticket=boundedBackend.submit(inv,{0,1},1);
+        if(i==32 || i==64) {
+            CHECK(ticket.result.status==motion::Status::QueueFull && ticket.state==motion::CommandState::Rejected);
+            CHECK(ticket.commandId.value==0 && ticket.trajectories.isEmpty());
+            CHECK(boundedBackend.rotateSimulationSession().isOk());
+            CHECK(!boundedBackend.submit(inv,{0,1},1).result.isOk()); // 满表失败与轮换都不保留旧起点。
+            CHECK(boundedBackend.setStarts(inv,{{0,0},{1,0}}));ticket=boundedBackend.submit(inv,{0,1},1);
+        }
+        CHECK(ticket.result.isOk() && ticket.state==motion::CommandState::Accepted && ticket.commandId.value>lastId);
+        lastId=ticket.commandId.value;
+        CHECK(ticket.sessionEpoch.value==quint64(i/32+1));
+        CHECK(boundedBackend.coreStateForTest(&actual) && actual==ticket.state);
+        const auto done=boundedBackend.completeSimulation(inv);
+        CHECK(done.result.isOk() && done.state==motion::CommandState::Completed && done.simulatedEndpointsMm.size()==2);
+        CHECK(!done.hardwareFeedbackValid && boundedBackend.coreStateForTest(&actual) && actual==done.state);
+    }
+    std::cout<<"CAPACITY_EVIDENCE 96 dual-axis commands, explicit rotations at 33/65, no partial ticket or false feedback\n";
+
     std::cout<<checks<<" simulated business assertions passed; no physical feedback or execution\n";
 }

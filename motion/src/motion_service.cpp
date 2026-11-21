@@ -15,40 +15,96 @@ MotionClient MotionService::makeClient() noexcept
     return MotionClient(&m_commands, &m_protective, &m_snapshots, m_epoch, m_config);
 }
 
-void MotionService::ingestAtDeadline(CycleId cycle) noexcept
+bool MotionService::takeReceipt(CommandReceipt *receipt) noexcept
 {
-    if (m_protective.isRaised())
-        m_safety.latchProtectiveStop(m_protective.reason());
+    if (!receipt || !m_receiptCount) return false;
+    *receipt = m_receipts[m_receiptHead];
+    m_receiptHead = (m_receiptHead + 1) % m_receipts.size();
+    --m_receiptCount;
+    return true;
+}
 
+Result MotionService::rotateTerminalSession() noexcept
+{
+    if (!m_commands.empty() || m_receiptCount || !m_table.allTerminal())
+        return Result::err(Status::Rejected, "Session rotation requires empty queue, acknowledged receipts and terminal commands");
+    if (m_epoch.value == UINT64_MAX)
+        return Result::err(Status::Rejected, "Session epoch exhausted");
+    m_table = CommandTable{};
+    bumpEpoch();
+    return Result::ok();
+}
+
+Result MotionService::ingestAtDeadline(CycleId cycle) noexcept
+{
+    if (m_protective.isRaised()) m_safety.latchProtectiveStop(m_protective.reason());
+    m_table.expireAt(cycle); // 回执背压也不能阻止过期命令失效。
     CommandEnvelope batch[kMaxCommandsPerCycle];
-    const std::uint8_t n = m_commands.popReady(cycle, batch, kMaxCommandsPerCycle);
+    std::size_t slots[kMaxCommandsPerCycle];
+    const auto n = m_commands.peekReady(cycle, batch, slots, kMaxCommandsPerCycle);
+    if (!n) return Result::ok();
+    // 回执没空间就完全不消费，不能先弹队列再丢失拒绝原因。
+    if (m_receipts.size() - m_receiptCount < n)
+        return Result::err(Status::QueueFull, "Ingress receipts full; ready commands retained in queue");
+    CommandReceipt outcomes[kMaxCommandsPerCycle];
+    Result firstFailure = Result::ok();
+    // 普通就绪批在副本预演；任一接收失败整批不进入表。
+    // 接口要求同一串行owner，不声称这是跨线程共享内存/锁自由传输。
+    CommandTable staged = m_table;
     for (std::uint8_t i = 0; i < n; ++i) {
-        const CommandEnvelope &cmd = batch[i];
-        if (cmd.type == CommandType::ProtectiveStop) {
+        const auto &cmd = batch[i];
+        outcomes[i].commandId = cmd.commandId; outcomes[i].sessionEpoch = cmd.sessionEpoch;
+        if (cmd.type == CommandType::Cancel || cmd.type == CommandType::ProtectiveStop) continue;
+        outcomes[i].result = staged.receive(cmd, cycle, m_config, m_epoch);
+        outcomes[i].state = CommandState::Received;
+        if (!outcomes[i].result.isOk() && firstFailure.isOk()) firstFailure = outcomes[i].result;
+    }
+    if (firstFailure.isOk()) m_table = staged;
+    else {
+        for (std::uint8_t i = 0; i < n; ++i) {
+            if (batch[i].type == CommandType::Cancel || batch[i].type == CommandType::ProtectiveStop) continue;
+            if (outcomes[i].result.isOk())
+                outcomes[i].result = Result::err(Status::Rejected, "Atomic ready batch rejected; another member failed admission");
+            outcomes[i].state = CommandState::Rejected;
+        }
+    }
+    // 即使普通批因满表拒绝，也执行本批控制命令；同批新命令先接收再取消，不能抢跑漏取消。
+    for (std::uint8_t i = 0; i < n; ++i) {
+        const auto &cmd = batch[i];
+        if (cmd.type != CommandType::Cancel && cmd.type != CommandType::ProtectiveStop) continue;
+        auto &receipt = outcomes[i];
+        if (cmd.protocolVersion != kCommandProtocolVersion) {
+            receipt.result = Result::err(Status::Rejected, "Unsupported control protocol");
+        } else if (cmd.expiresAtCycle.value && !(cycle < cmd.expiresAtCycle)) {
+            receipt.result = Result::err(Status::Expired, "Expired control command");
+        } else if (!(cmd.sessionEpoch == m_epoch) || !(cmd.configGeneration == m_config)) {
+            receipt.result = Result::err(Status::Rejected, "Stale control session/configuration");
+        } else if (cmd.type == CommandType::ProtectiveStop) {
             m_protective.raise("protective stop command", cmd.commandId);
             m_safety.latchProtectiveStop("protective stop command");
-            continue;
+            receipt.result = Result::ok(); receipt.state = CommandState::Accepted;
+        } else {
+            CommandState state;
+            if (!m_table.find(cmd.commandId, &state, nullptr))
+                receipt.result = Result::err(Status::Rejected, "Cancellation target unknown");
+            else {
+                const auto next = state == CommandState::Received ? CommandState::Rejected
+                    : state == CommandState::Accepted ? CommandState::Cancelled : CommandState::Stopping;
+                if (state != CommandState::Received && state != CommandState::Accepted && state != CommandState::Active)
+                    receipt.result = Result::err(Status::Rejected, "Cancellation target already terminal or stopping");
+                else receipt.result = m_table.transition(cmd.commandId, next, cycle, Status::Ok, "cancel confirmed");
+                m_table.find(cmd.commandId, &receipt.state, nullptr);
+            }
         }
-        if (cmd.type == CommandType::Cancel) {
-            // commandId 指向被取消的命令，不作为新行入库。
-            // Received 按状态表只能到 Rejected；Accepted/Active 按表进入 Cancelled 或 Stopping。
-            CommandState st;
-            if (!m_table.find(cmd.commandId, &st, nullptr))
-                continue;
-            if (st == CommandState::Received)
-                m_table.transition(cmd.commandId, CommandState::Rejected, cycle, Status::Ok,
-                                   "cancelled before accept");
-            else if (st == CommandState::Accepted)
-                m_table.transition(cmd.commandId, CommandState::Cancelled, cycle, Status::Ok,
-                                   "cancelled before active");
-            else if (st == CommandState::Active)
-                m_table.transition(cmd.commandId, CommandState::Stopping, cycle, Status::Ok,
-                                   "cancel of active motion enters stop procedure");
-            continue;
-        }
-        m_table.receive(cmd, cycle, m_config, m_epoch);
+        if (!receipt.result.isOk() && firstFailure.isOk()) firstFailure = receipt.result;
     }
+    for (std::uint8_t i = 0; i < n; ++i) {
+        m_receipts[(m_receiptHead + m_receiptCount) % m_receipts.size()] = outcomes[i];
+        ++m_receiptCount;
+    }
+    m_commands.consumeSlots(slots, n);
     m_table.expireAt(cycle);
+    return firstFailure;
 }
 
 MotionClient::MotionClient(CommandQueue *commands,

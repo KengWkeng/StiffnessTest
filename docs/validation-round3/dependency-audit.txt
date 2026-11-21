@@ -1,0 +1,14 @@
+CMake file-api dependency closure and local symbol audit:
+StiffnessTest -> StiffnessTest_autogen, StiffnessTest_autogen_timestamp_deps, configured_motion, motion_core, offline_motion, stiffness_motion_bridge
+offline_motion -> configured_motion, motion_core, offline_motion_autogen, offline_motion_autogen_timestamp_deps, stiffness_motion_bridge
+configured_motion -> configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core
+stiffness_motion_bridge -> motion_core, stiffness_motion_bridge_autogen, stiffness_motion_bridge_autogen_timestamp_deps
+motion_core -> (none)
+EthercatDiagnostics -> EthercatDiagnostics_autogen, EthercatDiagnostics_autogen_timestamp_deps, ethercat_diagnostic_core
+ethercat_diagnostic_core -> ethercat_diagnostic_core_autogen, ethercat_diagnostic_core_autogen_timestamp_deps
+PASS independent real access disabled: experiment/HardwareAccessPolicy.h
+PASS independent real access disabled: tools/ethercat-diagnostics/diagnostics/DiagnosticAccessPolicy.h
+PASS production closure includes pure bridge/config/core, no diagnostic/tools targets or include directories.
+PASS experiment shared configuration/adapter sources do not include diagnostic/tools.
+PASS actual production symbols include pure bridge; no raw_diagnostic, DiagnosticWorker/Controller, ecrt symbols.
+PASS tool default factory is DisabledTransport. Legacy Modbus/MotorCoordinator compiled classes are not removed; hardware access remains gated.
