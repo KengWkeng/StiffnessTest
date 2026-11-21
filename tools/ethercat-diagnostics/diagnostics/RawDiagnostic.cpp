@@ -1,5 +1,5 @@
 #include "RawDiagnostic.h"
-#include "experiment/HardwareAccessPolicy.h"
+#include "DiagnosticAccessPolicy.h"
 #include <QDateTime>
 #include <QUuid>
 #include <limits>
@@ -76,6 +76,15 @@ QStringList arguments(const Command &c)
     return {};
 }
 
+void DisabledTransport::request(const Command &, int, Done done)
+{
+    const auto token = m_generation;
+    QTimer::singleShot(0, this, [this, token, done = std::move(done)] {
+        if (token == m_generation)
+            done(Reply{false, {}, QStringLiteral("离线软件：默认DisabledTransport，不构造真实传输")});
+    });
+}
+
 CliTransport::CliTransport(const QString &executable, QObject *parent) : Transport(parent), program(executable)
 {}
 
@@ -96,7 +105,7 @@ void CliTransport::cancel()
 
 void CliTransport::request(const Command &c, int timeoutMs, Done done)
 {
-    if (!HardwareAccessPolicy::enabled) {
+    if (!DiagnosticAccessPolicy::realCliEnabled) {
         QTimer::singleShot(0, this, [done = std::move(done)] {
             done(Reply{false, {}, QStringLiteral("离线软件：真实CLI入口关闭，不连接硬件")});
         });

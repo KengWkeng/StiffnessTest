@@ -200,6 +200,55 @@ int main(int argc, char **argv)
     shutdown(orphanController);
     CHECK(orphan->cancelled > 0 && orphan->destroyed == 1 && !orphan->wrongThread);
 
+    // 无主事件循环也能排空并join：构造后立即普通delete，不走任何窗口closeEvent。
+    auto directState = std::make_shared<State>(); directState->gui = QThread::currentThread();
+    auto *direct = new DiagnosticController(factory(directState), directory.filePath("direct-delete.log"));
+    for (int i=0;i<200;++i) direct->recordEvent(QString("TEST_SIMULATION direct tail %1").arg(i));
+    delete direct;
+    CHECK(directState->destroyed==1 && !directState->wrongThread);
+    CHECK(read(directory.filePath("direct-delete.log")).contains("direct tail 199"));
+
+    // 在途异步取消后普通对象销毁；delete期间不泵GUI事件。
+    auto deleteState = std::make_shared<State>(); deleteState->gui=QThread::currentThread();
+    deleteState->delay=1000; deleteState->cancelDelay=30;
+    auto *inFlight = new DiagnosticController(factory(deleteState),directory.filePath("delete-in-flight.log"));
+    CHECK(until([&]{return inFlight->isLogReady();}));
+    CHECK(inFlight->start(&document,directory.filePath("delete-in-flight.csv"),error));
+    CHECK(until([&]{return deleteState->requests>0;}));
+    inFlight->recordEvent("TEST_SIMULATION before destructor");
+    delete inFlight;
+    CHECK(deleteState->cancelled>0 && deleteState->destroyed==1 && !deleteState->wrongThread);
+    CHECK(!document.isLocked());
+    CHECK(read(directory.filePath("delete-in-flight.log")).contains("before destructor"));
+
+    // 显式有界join不依赖主事件循环派发finished，超时可报告后重试，不无限wait。
+    auto joinState = std::make_shared<State>(); joinState->gui=QThread::currentThread();
+    DiagnosticController joiner(factory(joinState),directory.filePath("join-no-loop.log"));
+    joiner.recordEvent("TEST_SIMULATION explicit join tail");
+    CHECK(joiner.shutdownAndWait(3000));
+    CHECK(joiner.isShutdown() && joinState->destroyed==1 && !joinState->wrongThread);
+    CHECK(read(directory.filePath("join-no-loop.log")).contains("explicit join tail"));
+
+    auto boundedState = std::make_shared<State>(); boundedState->gui=QThread::currentThread();
+    boundedState->delay=1000; boundedState->cancelDelay=100;
+    DiagnosticController bounded(factory(boundedState),directory.filePath("bounded.log"));
+    CHECK(until([&]{return bounded.isLogReady();}));
+    CHECK(bounded.start(&document,directory.filePath("bounded.csv"),error));
+    CHECK(until([&]{return boundedState->requests>0;}));
+    CHECK(!bounded.shutdownAndWait(0));
+    CHECK(!bounded.start(&document,directory.filePath("after-timeout.csv"),error));
+    CHECK(bounded.shutdownAndWait(3000));
+    CHECK(boundedState->destroyed==1 && !boundedState->wrongThread && !document.isLocked());
+
+    // 默认控制器必须使用显式DisabledTransport，不依赖真实CLI的下层开关兜底。
+    DiagnosticController disabled(directory.filePath("disabled.log"));
+    CHECK(until([&]{return disabled.isLogReady();}));
+    CHECK(disabled.start(&document,directory.filePath("disabled.csv"),error));
+    CHECK(until([&]{return !disabled.isRunning();}));
+    CHECK(read(directory.filePath("disabled.log")).contains("DISABLED"));
+    CHECK(read(directory.filePath("disabled.csv")).contains("DisabledTransport"));
+    CHECK(disabled.shutdownAndWait(3000));
+
     // 默认CLI对象也在发起进程前拒绝，不使用任何真实可执行程序作替身。
     raw_diagnostic::CliTransport cli("/usr/bin/ethercat");
     bool rejected = false;

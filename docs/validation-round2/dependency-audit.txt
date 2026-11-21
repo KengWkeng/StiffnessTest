@@ -1,0 +1,11 @@
+CMake file-api dependency and symbol audit:
+StiffnessTest -> StiffnessTest_autogen, StiffnessTest_autogen_timestamp_deps, configured_motion, configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core, offline_motion, offline_motion_autogen, offline_motion_autogen_timestamp_deps, stiffness_motion_bridge, stiffness_motion_bridge_autogen, stiffness_motion_bridge_autogen_timestamp_deps
+offline_motion -> configured_motion, configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core, offline_motion_autogen, offline_motion_autogen_timestamp_deps, stiffness_motion_bridge, stiffness_motion_bridge_autogen, stiffness_motion_bridge_autogen_timestamp_deps
+configured_motion -> configured_motion_autogen, configured_motion_autogen_timestamp_deps, motion_core
+stiffness_motion_bridge -> motion_core, stiffness_motion_bridge_autogen, stiffness_motion_bridge_autogen_timestamp_deps
+motion_core -> (none)
+EthercatDiagnostics -> EthercatDiagnostics_autogen, EthercatDiagnostics_autogen_timestamp_deps, ethercat_diagnostic_core, ethercat_diagnostic_core_autogen, ethercat_diagnostic_core_autogen_timestamp_deps
+ethercat_diagnostic_core -> ethercat_diagnostic_core_autogen, ethercat_diagnostic_core_autogen_timestamp_deps
+PASS actual production linkage includes pure bridge, not tools or diagnostic targets/includes/symbols.
+PASS no ecrt symbols; shared configuration/adapter sources do not include tools.
+PASS tool transport policy is separate from production HardwareAccessPolicy.

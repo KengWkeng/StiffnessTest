@@ -46,6 +46,8 @@ add_library(configured_motion STATIC experiment/ConfiguredMotionPlanning.cpp exp
 target_link_libraries(configured_motion PUBLIC hardware_configuration motion_core)
 add_library(stiffness_motion_bridge STATIC experiment/StiffnessMotionBridge.cpp experiment/StiffnessMotionBridge.h)
 target_link_libraries(stiffness_motion_bridge PUBLIC motion_core)
+add_library(offline_motion STATIC experiment/OfflineMotionBackend.cpp experiment/OfflineMotionBackend.h)
+target_link_libraries(offline_motion PUBLIC configured_motion stiffness_motion_bridge)
 target_include_directories(stiffness_motion_bridge PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/experiment")
 if(WIN32)
     target_sources(StiffnessTest PRIVATE app.rc)
@@ -68,7 +70,7 @@ qt_add_resources(StiffnessTest "resources"
 
 target_link_libraries(StiffnessTest
     PRIVATE
-        configured_motion
+        offline_motion
         Qt::Core
         Qt::Widgets
         Qt::SerialBus

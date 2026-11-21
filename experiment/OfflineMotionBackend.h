@@ -1,0 +1,46 @@
+#ifndef OFFLINEMOTIONBACKEND_H
+#define OFFLINEMOTIONBACKEND_H
+
+#include "HardwareInventory.h"
+#include "StiffnessMotionBridge.h"
+#include "motion/planner.h"
+#include <QByteArray>
+#include <QMap>
+#include <QVector>
+
+// 模拟是显式选择的软件提交协议，不是运行时反馈或硬件运动许可。
+enum class OfflineMotionMode { Disabled, ExplicitSimulation };
+struct OfflineMotionResult {
+    QString source = QStringLiteral("DISABLED");
+    QByteArray configurationSha256;
+    motion::CommandId commandId{};
+    motion::CommandState state = motion::CommandState::Rejected;
+    motion::Result result = motion::Result::err(motion::Status::InvalidArgument, "Simulation not selected");
+    QVector<motion::TrajectorySegment> trajectories;
+    QVector<double> simulatedEndpointsMm;
+    bool hardwareFeedbackValid = false;
+    bool synchronizedTiming = false; // 双轴票据原子提交，不谎称实现周期时间同步。
+};
+Q_DECLARE_METATYPE(OfflineMotionResult)
+
+class OfflineMotionBackend {
+public:
+    void selectMode(OfflineMotionMode mode);
+    bool isSimulation() const;
+    // 每次提交都要显式给出合成起点；绑定配置快照，提交后即消费，绝不从旧缓存取0。
+    bool setStarts(const HardwareInventory &inventory, const QMap<int, double> &startsMm);
+    OfflineMotionResult submit(const HardwareInventory &inventory, const QVector<int> &axes, double targetMm);
+    OfflineMotionResult completeSimulation(const HardwareInventory &inventory);
+    OfflineMotionResult cancel();
+    static QByteArray fingerprint(const HardwareInventory &inventory);
+private:
+    OfflineMotionResult reject(const char *reason) const;
+    OfflineMotionMode m_mode = OfflineMotionMode::Disabled;
+    stiffness::StiffnessMotionBridge m_bridge;
+    QMap<int, double> m_starts;
+    QByteArray m_startConfiguration;
+    OfflineMotionResult m_current;
+    quint64 m_nextId = 1;
+    quint64 m_cycle = 0;
+};
+#endif // OFFLINEMOTIONBACKEND_H

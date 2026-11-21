@@ -45,6 +45,17 @@ public:
     // 注入传输默认明确标为测试，模拟记录不能冒充现场采集证据。
     virtual QString sourceLabel() const { return QStringLiteral("TEST_SIMULATION"); }
 };
+// 默认传输绝不构造QProcess；工具授权与主程序硬件策略互不授予权限。
+class DisabledTransport final : public Transport {
+public:
+    using Transport::Transport;
+    QString sourceLabel() const override { return QStringLiteral("DISABLED"); }
+    void request(const Command &, int, Done done) override;
+    void cancel() override { ++m_generation; }
+    bool busy() const override { return false; }
+private:
+    quint64 m_generation = 0;
+};
 class CliTransport final : public Transport {
 public:
     explicit CliTransport(const QString &executable, QObject *parent = nullptr);

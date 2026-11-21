@@ -9,7 +9,7 @@
 - 关闭工具异步停止新请求、撤销在途传输、关闭CSV、排空排队事件、flush文件、退出并join线程；不发设备停止/控制字。
 - 通知超过128条未消费时停止诊断，避免GUI队列无界增长；日志写入失败也停止，不以丢日志维持采集。
 
-**当前是真正的离线软件版本。** `HardwareAccessPolicy::enabled=false` 在CLI启动QProcess之前拒绝；不会执行真实 `ethercat`、串口或自动重连。界面编译已验证，未启动GUI。构造默认控制器不自动读取设备，模板rawDiagnostic策略未配置也拒绝开始。真实只读入口尚未开放，不是传感器调通交付。
+**当前是真正的离线软件版本。** 默认显式使用`DisabledTransport`；独立工具的`DiagnosticAccessPolicy::realCliEnabled=false`也在CLI启动QProcess之前拒绝（不依赖生产运动策略）；不会执行真实 `ethercat`、串口或自动重连。界面编译已验证，未启动GUI。构造默认控制器不自动读取设备，模板rawDiagnostic策略未配置也拒绝开始。真实只读入口尚未开放，不是传感器调通交付。
 
 测试使用工厂注入fake，仍走相同配置/身份/对象/文件路径。CSV附加 `transportSource=TEST_SIMULATION`，事件文件也写明测试传输来源。两路值仅为合成测试数据，不是现场结果。
 
@@ -24,3 +24,9 @@ QT_FATAL_WARNINGS=1 ctest --test-dir build-offline --output-on-failure
 ```
 
 也可独立配置此目录。`test_diagnostic_companion`只使用QCoreApplication，不创建窗口或外部进程，覆盖配置事务/锁/保存、不覆盖CSV、双路fake、查看器解除订阅后持续落盘、异步取消、UI线程心跳、错误CSV、文档销毁、退出排空及线程归属。源码中的软件策略不是硬件STO，不能约束其他进程。
+
+## 非窗口销毁和有界收尾
+
+正常closeEvent仍异步收尾，不让GUI等待文件I/O。普通QObject析构也请求worker排空，并最多等待3000ms join；无主GUI事件循环时不依赖GUI派发finished来完成worker文件关闭或删除。显式`shutdownAndWait(timeoutMs)`返回实际join结果，超时后拒绝新请求，可继续调用收尾；不会terminate或跨线程删除worker。若工厂违反取消约定、底层文件I/O永久卡住或线程尾部永不退出，不能在有限时间同时保证无损flush/join；返回false，析构超时打印告警并保留异步自收尾对象。无事件循环且永久卡住时不能承诺回收句柄，调用者应先检查显式收尾结果，不得宣称成功退出。这一异常边界没有以强杀线程掩盖。
+
+新增测试验证默认DisabledTransport、立即普通delete排空200条记录、在途异步取消后delete、无主循环显式join，以及0ms超时返回false后3000ms重试成功。DataRecorder本轮未改写。

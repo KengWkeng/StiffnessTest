@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "experiment/HardwareAccessPolicy.h"
 #include "ui_mainwindow.h"
 #include "experiment/ConfigManager.h"
 #include "experiment/DataRecorder.h"  // 包含 DataPoint 定义，用于 onDataPointRecorded 实现
@@ -798,8 +799,14 @@ void MainWindow::onLoadConfig()
 
 void MainWindow::onConnectDevice()
 {
-    // 保留原业务入口和界面；设备断电是预期状态，不建立旧Modbus连接或自动重连。
-    showInlineError("config", "当前为离线软件版本，真实IgH执行后端尚未接入，禁止连接和运动。");
+    // 保留原连接入口，明确区分配置路由；离线总闸对两种真实连接均生效。
+    const QString route = m_config->isEthercatProfile() ? "EtherCAT / IgH" : "旧串口 / Modbus";
+    if (!HardwareAccessPolicy::enabled) {
+        showInlineError("config", route + "：离线策略禁止真实连接，不自动重连或启用模拟。");
+        return;
+    }
+    // 尚无经审查的真实生产执行适配，不能靠打开策略常量回退旧设备调用。
+    showInlineError("config", route + "：未装配真实生产执行后端。");
 }
 
 // ==================== 表头保存/加载 ====================

@@ -1,0 +1,53 @@
+[  0%] Built target test_hardware_inventory_autogen_timestamp_deps
+[  0%] Built target ethercat_diagnostic_core_autogen_timestamp_deps
+[  0%] Built target test_readonly_runner_autogen_timestamp_deps
+[  8%] Built target motion_core
+[  8%] Built target test_hardware_readiness_autogen_timestamp_deps
+[  8%] Built target test_diagnostic_autogen_timestamp_deps
+[  8%] Built target test_planning_config_autogen_timestamp_deps
+[  8%] Built target test_simulated_business_autogen_timestamp_deps
+[  8%] Built target stiffness_motion_bridge_autogen_timestamp_deps
+[  8%] Built target configured_motion_autogen_timestamp_deps
+[  9%] Built target test_motion_command_lifecycle
+[ 11%] Built target test_motion_planners
+[ 12%] Built target test_motion_csp_proxy
+[ 13%] Built target test_motion_ipc_expiry
+[ 15%] Built target test_motion_constraints
+[ 16%] Built target test_motion_virtual_cycle
+[ 17%] Built target test_motion_stiffness_facade
+[ 17%] Built target ethercat_diagnostic_core_autogen
+[ 18%] Built target test_hardware_inventory_autogen
+[ 19%] Built target test_readonly_runner_autogen
+[ 20%] Built target test_hardware_readiness_autogen
+[ 21%] Built target test_diagnostic_autogen
+[ 21%] Built target test_planning_config_autogen
+[ 22%] Automatic MOC and UIC for target test_simulated_business
+[ 22%] Built target stiffness_motion_bridge_autogen
+[ 22%] Built target configured_motion_autogen
+[ 27%] Built target ethercat_diagnostic_core
+[ 29%] Built target test_hardware_inventory
+[ 29%] Built target test_simulated_business_autogen
+[ 31%] Built target test_hardware_readiness
+[ 42%] Built target test_diagnostic
+[ 51%] Built target test_readonly_runner
+[ 56%] Built target test_planning_config
+[ 58%] Built target stiffness_motion_bridge
+[ 60%] Built target configured_motion
+[ 60%] Built target EthercatDiagnostics_autogen_timestamp_deps
+[ 61%] Building CXX object tests/config_inventory/CMakeFiles/test_simulated_business.dir/test_simulated_business.cpp.o
+[ 61%] Built target test_diagnostic_companion_autogen_timestamp_deps
+[ 61%] Built target test_stiffness_motion_bridge_autogen_timestamp_deps
+[ 61%] Built target offline_motion_autogen_timestamp_deps
+[ 62%] Built target test_diagnostic_companion_autogen
+[ 62%] Built target EthercatDiagnostics_autogen
+[ 63%] Built target test_stiffness_motion_bridge_autogen
+[ 64%] Built target offline_motion_autogen
+[ 66%] Built target test_diagnostic_companion
+[ 70%] Built target EthercatDiagnostics
+[ 72%] Built target test_stiffness_motion_bridge
+[ 74%] Built target offline_motion
+[ 74%] Built target StiffnessTest_autogen_timestamp_deps
+[ 75%] Built target StiffnessTest_autogen
+[ 85%] Built target StiffnessTest
+[ 86%] Linking CXX executable test_simulated_business
+[100%] Built target test_simulated_business

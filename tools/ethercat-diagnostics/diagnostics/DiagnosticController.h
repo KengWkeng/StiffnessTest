@@ -18,6 +18,8 @@ public:
                          QObject *parent = nullptr);
     ~DiagnosticController() override;
     bool start(ConfigurationDocument *document, const QString &csvPath, QString &error);
+    // 非窗口销毁/无主事件循环的收尾入口，有限等待；失败不强杀线程或跨线程析构worker。
+    bool shutdownAndWait(unsigned long timeoutMs = 3000);
     bool isRunning() const;
     bool isLogReady() const;
     bool isShutdown() const;
@@ -41,6 +43,7 @@ signals:
     void shutdownRequested();
 
 private slots:
+    void observeShutdownCompletion();
     void updateRunning(bool running);
     void receiveSample(const raw_diagnostic::Sample &sample);
     void receiveLog(const QString &record);

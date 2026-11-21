@@ -7,6 +7,7 @@
 #include <QSet>
 #include "hal/ModbusTypes.h"
 #include "ConfiguredMotionPlanning.h"
+#include "OfflineMotionBackend.h"
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -37,6 +38,13 @@ public:
 
     // 动态目标仍由原业务提供；仅准备轨迹，不发送目标或改变运动许可。
     motion::PlanResult prepareConfiguredMove(int axisIndex, double startMm, double targetMm) const;
+
+    // 仅供显式离线调用；不会连接设备、授予就绪或写入真实反馈缓存。
+    void selectOfflineMotionMode(OfflineMotionMode mode);
+    bool setSimulationStartPositions(const QMap<int, double> &startsMm);
+    OfflineMotionResult completeSimulatedMove();
+    OfflineMotionResult cancelSimulatedMove();
+    OfflineMotionResult lastSimulationResult() const { return m_lastSimulation; }
 
     // 模式切换
     void enterManualTest();
@@ -83,6 +91,7 @@ public:
     DataRecorder *recorder() const { return m_recorder; }
 
 signals:
+    void simulationCommandResult(const OfflineMotionResult &result);
     void stateChanged(ExperimentState newState);
     void zeroSetComplete();
     void motorStatusUpdated(int motorIndex, MotorStatus status);
@@ -105,6 +114,9 @@ private slots:
 
 private:
     bool rejectHardwareOperation();
+    void publishSimulation(const OfflineMotionResult &result);
+    OfflineMotionBackend m_offlineMotion;
+    OfflineMotionResult m_lastSimulation;
     void setState(ExperimentState s);
     void buildPollingList();
     void startPolling();

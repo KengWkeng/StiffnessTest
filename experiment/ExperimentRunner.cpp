@@ -273,15 +273,22 @@ void ExperimentRunner::returnToPrep()
 
 void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed)
 {
-    if (rejectHardwareOperation()) return;
-    if (motorIndex < 0 || motorIndex >= m_motorPtrs.size()) return;
-    m_motorPtrs[motorIndex]->moveToPosition(target_mm, speed);
+    Q_UNUSED(speed); // 旧UI速度参数不是规划限值来源；算法和v/a/j只取已校验配置。
+    if (m_offlineMotion.isSimulation()) {
+        publishSimulation(m_offlineMotion.submit(m_config->hardwareInventory(), {motorIndex}, target_mm));
+        return;
+    }
+    rejectHardwareOperation();
 }
 
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
-    if (rejectHardwareOperation()) return;
-    m_coordinator->syncMoveToPosition(target_mm, speed);
+    Q_UNUSED(speed);
+    if (m_offlineMotion.isSimulation()) {
+        publishSimulation(m_offlineMotion.submit(m_config->hardwareInventory(), {0, 1}, target_mm));
+        return;
+    }
+    rejectHardwareOperation();
 }
 
 // ==================== 零点/清零 ====================
@@ -455,6 +462,7 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 
 void ExperimentRunner::stopExperiment()
 {
+    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     m_coordinator->syncStop();
     m_dwellTimer.stop();
@@ -465,12 +473,14 @@ void ExperimentRunner::stopExperiment()
 
 void ExperimentRunner::stopAllMotors()
 {
+    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     emergencyStopOnly();
 }
 
 void ExperimentRunner::stopAutoAndReturn()
 {
+    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     resetAutoProgress();
     m_coordinator->resetMoveSession();
@@ -479,6 +489,7 @@ void ExperimentRunner::stopAutoAndReturn()
 
 void ExperimentRunner::emergencyStopOnly()
 {
+    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2)
@@ -490,6 +501,7 @@ void ExperimentRunner::emergencyStopOnly()
 
 void ExperimentRunner::goHome()
 {
+    if (m_offlineMotion.isSimulation()) { syncMoveToPosition(0.0, 0); return; }
     if (rejectHardwareOperation()) return;
     double speed = m_config->motorConfigs().first().defaultSpeed;
     m_coordinator->syncMoveToPosition(0.0, speed);
@@ -497,6 +509,7 @@ void ExperimentRunner::goHome()
 
 void ExperimentRunner::emergencyStop()
 {
+    if (m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2) {
@@ -581,4 +594,40 @@ motion::PlanResult ExperimentRunner::prepareConfiguredMove(int axisIndex, double
     motion::PlanResult result;
     result.result = motion::Result::err(motion::Status::InvalidArgument, "Configured application axis missing");
     return result;
+}
+
+
+void ExperimentRunner::selectOfflineMotionMode(OfflineMotionMode mode)
+{
+    const auto cancelled = m_offlineMotion.cancel();
+    if (cancelled.state == motion::CommandState::Cancelled) publishSimulation(cancelled);
+    m_offlineMotion.selectMode(mode);
+    emit errorOccurred(mode == OfflineMotionMode::ExplicitSimulation
+        ? "TEST_SIMULATION：已显式选择软件模拟；起点必须另行提供，不代表反馈、标定或运动许可。"
+        : "模拟模式已关闭；真实硬件连接和运动仍禁止。");
+}
+
+bool ExperimentRunner::setSimulationStartPositions(const QMap<int, double> &startsMm)
+{
+    return m_offlineMotion.setStarts(m_config->hardwareInventory(), startsMm);
+}
+
+void ExperimentRunner::publishSimulation(const OfflineMotionResult &result)
+{
+    m_lastSimulation = result;
+    emit simulationCommandResult(result);
+    if (!result.result.isOk())
+        emit errorOccurred(QStringLiteral("TEST_SIMULATION拒绝：") + QString::fromUtf8(result.result.reason ? result.result.reason : "Unknown simulation failure"));
+}
+
+OfflineMotionResult ExperimentRunner::completeSimulatedMove()
+{
+    publishSimulation(m_offlineMotion.completeSimulation(m_config->hardwareInventory()));
+    return m_lastSimulation;
+}
+
+OfflineMotionResult ExperimentRunner::cancelSimulatedMove()
+{
+    publishSimulation(m_offlineMotion.cancel());
+    return m_lastSimulation;
 }

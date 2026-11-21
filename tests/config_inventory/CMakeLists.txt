@@ -22,6 +22,7 @@ add_executable(test_readonly_runner test_readonly_runner.cpp
     ../../devices/ModbusLoadCell.cpp ../../devices/ModbusLoadCell.h ../../devices/ILoadCell.h
     ../../devices/ModbusDisplacementSensor.cpp ../../devices/ModbusDisplacementSensor.h ../../devices/IDisplacementSensor.h
     ../../experiment/ConfiguredMotionPlanning.cpp
+    ../../experiment/OfflineMotionBackend.cpp
     ${MOTION_SOURCES})
 target_include_directories(test_readonly_runner PRIVATE ../.. ../../motion/include)
 target_compile_features(test_readonly_runner PRIVATE cxx_std_17)
@@ -47,3 +48,12 @@ target_include_directories(test_planning_config PRIVATE ../.. ../../motion/inclu
 target_compile_features(test_planning_config PRIVATE cxx_std_17)
 target_link_libraries(test_planning_config PRIVATE Qt6::Core)
 add_test(NAME planning_config COMMAND test_planning_config ${CMAKE_CURRENT_SOURCE_DIR}/../../configs/ethercat-bench-observed-readonly.json)
+
+# 复用同一Runner实现验证既有业务入口，而不是另造测试专用命令路径。
+get_target_property(RUNNER_TEST_SOURCES test_readonly_runner SOURCES)
+list(REMOVE_ITEM RUNNER_TEST_SOURCES test_readonly_runner.cpp)
+add_executable(test_simulated_business test_simulated_business.cpp ${RUNNER_TEST_SOURCES})
+target_include_directories(test_simulated_business PRIVATE ../.. ../../motion/include)
+target_compile_features(test_simulated_business PRIVATE cxx_std_17)
+target_link_libraries(test_simulated_business PRIVATE Qt6::Core Qt6::SerialBus)
+add_test(NAME simulated_business COMMAND test_simulated_business ${CMAKE_CURRENT_SOURCE_DIR}/../../configs/ethercat-bench-observed-readonly.json)

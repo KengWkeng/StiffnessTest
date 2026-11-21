@@ -1,9 +1,10 @@
 #include "DiagnosticController.h"
 #include "config/ConfigurationDocument.h"
 #include <utility>
+#include <QTimer>
 
 DiagnosticController::DiagnosticController(const QString &eventLogPath, QObject *parent)
-    : DiagnosticController([] { return new raw_diagnostic::CliTransport(QStringLiteral("/usr/bin/ethercat")); },
+    : DiagnosticController([] { return new raw_diagnostic::DisabledTransport; },
                            eventLogPath, parent)
 {
 }
@@ -33,24 +34,41 @@ DiagnosticController::DiagnosticController(DiagnosticTransportFactory factory,
     });
     connect(worker, &DiagnosticWorker::finished, thread, &QThread::quit, Qt::DirectConnection);
     connect(thread, &QThread::finished, worker, &QObject::deleteLater);
-    connect(thread, &QThread::finished, this, [this, thread] {
-        // worker已关闭文件并退出事件循环，此时join只回收线程尾部资源，不等待设备或写盘。
-        thread->wait();
-        m_shutdownFinished = true;
-        updateRunning(false);
-        emit shutdownFinished();
+    connect(thread, &QThread::finished, this, &DiagnosticController::observeShutdownCompletion);
+    const QPointer<DiagnosticController> owner(this);
+    connect(thread, &QThread::finished, thread, [thread, owner] {
+        // 只有控制器异常提前销毁的分支自回收；正常GUI路径不做阻塞等待。
+        if (!owner && thread->wait(1000)) thread->deleteLater();
     });
-    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
+}
+
+void DiagnosticController::observeShutdownCompletion()
+{
+    if (m_shutdownFinished) return;
+    if (m_thread && !m_thread->wait(0)) {
+        QTimer::singleShot(10, this, &DiagnosticController::observeShutdownCompletion);
+        return;
+    }
+    m_shutdownFinished = true;
+    updateRunning(false);
+    emit shutdownFinished();
 }
 
 DiagnosticController::~DiagnosticController()
 {
-    // 正常窗口退出先异步shutdown并等待信号再关闭；这里处理提前销毁的防御分支。
-    // 不同步等待worker文件I/O；工作对象和线程通过finished链自行回收。
+    // 普通QObject删除和没有GUI事件循环时也必须收尾，不能依赖closeEvent。
+    // 健康传输取消和写盘均在worker执行；只在此防御路径做有限join。
     shutdown();
-    if (m_document)
-        m_document->setLocked(false);
+    if (m_thread && m_thread->wait(3000)) {
+        delete m_thread.data();
+        m_thread = nullptr;
+        m_shutdownFinished = true;
+    } else if (m_thread) {
+        qWarning("Diagnostic shutdown deadline exceeded; live worker retained, no forced termination");
+    }
+    // 超时不能安全强杀/销毁活线程。保留finished自收尾链；显式调用者可检查返回值。
+    if (m_document) m_document->setLocked(false);
 }
 
 bool DiagnosticController::start(ConfigurationDocument *document, const QString &csvPath, QString &error)
@@ -120,6 +138,23 @@ void DiagnosticController::shutdown()
         return;
     m_shuttingDown = true;
     emit shutdownRequested();
+}
+
+bool DiagnosticController::shutdownAndWait(unsigned long timeoutMs)
+{
+    Q_ASSERT(QThread::currentThread() == thread());
+    shutdown();
+    if (m_thread && !m_thread->wait(timeoutMs)) return false;
+    if (m_thread) {
+        delete m_thread.data();
+        m_thread = nullptr;
+    }
+    if (!m_shutdownFinished) {
+        m_shutdownFinished = true;
+        updateRunning(false);
+        emit shutdownFinished();
+    }
+    return true;
 }
 
 bool DiagnosticController::isRunning() const { return m_running; }
