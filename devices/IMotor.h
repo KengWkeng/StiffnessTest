@@ -4,7 +4,12 @@
 #include <QObject>
 #include "hal/ModbusTypes.h"
 
-// 电机纯虚接口 — 所有电机实现必须实现此接口
+// 电机纯虚接口 — 现有 Modbus 电机实现必须实现此接口。
+// EtherCAT / CSP 两阶段加载不经本接口，而经 MotionClient 与 StiffnessFacade
+//（应用侧为 experiment/StiffnessMotionBridge）。请勿让界面绕过运动执行器、
+// 通过 IMotor 写 EtherCAT 轴。
+// stop() / emergencyStop() 对应既有 Modbus 控制位；它们不是硬件 STO / 急停，
+// 也不等于运动模块的软件受控停止。软件停止不会自动回零。
 class IMotor : public QObject {
     Q_OBJECT
 public:

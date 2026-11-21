@@ -5,6 +5,23 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets SerialBus Charts)
 
 qt_standard_project_setup()
 
+# 可复用运动核心：不依赖 Qt / IgH，不选定控制律，不预置未验证阈值。
+# 无硬件测试仍可用 motion/Makefile 与 tests/Makefile.stiffness_bridge。
+add_library(motion STATIC
+    motion/src/constraints.cpp
+    motion/src/csp.cpp
+    motion/src/ipc.cpp
+    motion/src/motion_service.cpp
+    motion/src/planner.cpp
+    motion/src/safety.cpp
+    motion/src/simulated_axis.cpp
+    motion/src/simulated_runtime.cpp
+    motion/src/stiffness_adapt.cpp
+    motion/src/virtual_clock.cpp
+)
+target_include_directories(motion PUBLIC ${CMAKE_SOURCE_DIR}/motion/include)
+target_compile_features(motion PUBLIC cxx_std_17)
+
 qt_add_executable(StiffnessTest
     WIN32 MACOSX_BUNDLE
     main.cpp
@@ -31,6 +48,8 @@ qt_add_executable(StiffnessTest
     experiment/DataRecorder.h
     experiment/ConfigManager.cpp
     experiment/ConfigManager.h
+    experiment/StiffnessMotionBridge.cpp
+    experiment/StiffnessMotionBridge.h
     app.rc
 )
 
@@ -47,6 +66,7 @@ target_link_libraries(StiffnessTest
         Qt::Widgets
         Qt::SerialBus
         Qt::Charts
+        motion
 )
 
 target_include_directories(StiffnessTest PRIVATE ${CMAKE_SOURCE_DIR})

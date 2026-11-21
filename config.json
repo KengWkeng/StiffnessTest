@@ -40,5 +40,10 @@
     "stepInterval_mm": 1.0,
     "rounds": 3,
     "dwellTimeMs": 1000
+  },
+  "reusableMotion": {
+    "criteriaSource": "operator",
+    "applicationAxisCoordinates": "not_wired",
+    "note": "平衡判据须由操作者勾选填写，不在此预置未验证阈值；s、b 仅来自向内为正的应用轴坐标，接入前不得把位移传感器当作电机 q。软件停止不是硬件 STO。周期、控制律与 1 ms 承诺不在此填写。"
   }
 }
