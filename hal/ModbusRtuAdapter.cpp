@@ -5,9 +5,6 @@
 #include <QSerialPort>
 #include <QDateTime>
 
-static const int ACTUAL_TIMEOUT_MS = 200;   // 单次请求超时（远小于配置的500ms）
-static const int ACTUAL_RETRIES = 1;         // 仅1次重试足够滤除噪声
-
 ModbusRtuAdapter::ModbusRtuAdapter(QObject *parent) : QObject(parent)
 {
     m_pollTimer = new QTimer(this);
@@ -36,8 +33,12 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
         return false;
     }
 
-    m_timeoutMs = ACTUAL_TIMEOUT_MS;
-    m_numberOfRetries = ACTUAL_RETRIES;
+    if (modbusCfg.timeoutMs < 1 || modbusCfg.numberOfRetries < 0 || modbusCfg.interFrameDelayMs < 0) {
+        emit replyError(0, 0, "Modbus超时、重试或帧间隔配置非法");
+        return false;
+    }
+    m_timeoutMs = modbusCfg.timeoutMs;
+    m_numberOfRetries = modbusCfg.numberOfRetries;
 
     // 直接在调用线程（主线程）中创建，QSerialPort 随之在此线程创建
     m_client = new QModbusRtuSerialClient();
@@ -52,8 +53,12 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
     else if (serialCfg.parity == "Odd") parity = QSerialPort::OddParity;
     m_client->setConnectionParameter(QModbusDevice::SerialParityParameter, parity);
 
-    m_client->setTimeout(ACTUAL_TIMEOUT_MS);
-    m_client->setNumberOfRetries(ACTUAL_RETRIES);
+    m_client->setTimeout(m_timeoutMs);
+    m_client->setNumberOfRetries(m_numberOfRetries);
+    m_client->setInterFrameDelay(modbusCfg.interFrameDelayMs * 1000); // Qt参数单位为us。
+    connect(m_client, &QModbusDevice::stateChanged, this, [this](QModbusDevice::State state) {
+        if (state == QModbusDevice::UnconnectedState) emit disconnected();
+    });
 
     if (!m_client->connectDevice()) {
         emit replyError(0, 0, QString("串口连接失败: %1").arg(m_client->errorString()));
@@ -75,6 +80,7 @@ void ModbusRtuAdapter::disconnectDevice()
         delete m_client;
         m_client = nullptr;
     }
+    emit disconnected();
 }
 
 bool ModbusRtuAdapter::isConnected() const

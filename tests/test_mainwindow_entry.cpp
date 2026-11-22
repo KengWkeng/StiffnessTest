@@ -169,6 +169,10 @@ int main(int argc,char **argv)
     CHECK(file.readAll().contains(remote ? "FAKE" : "逐拍输出参考"));
     qInfo()<<"PASS visible menu / Ctrl+O -> actual file dialog -> Ctrl+K -> original M1 / stop buttons / Ctrl+L";
     qInfo()<<"MAIN_LOG"<<runner.simulationLogPath();
+    runner.displacementUpdated(0,std::numeric_limits<double>::quiet_NaN());
+    CHECK(window.findChild<QLabel*>("disp1ValueLabel")->text().contains("无效"));
+    runner.displacementUpdated(0,.1234);
+    CHECK(window.findChild<QLabel*>("disp1ValueLabel")->text().contains("0.123"));
     window.close();
     if(remote){service.terminate();CHECK(service.waitForFinished(4000));CHECK(service.exitCode()==0);}
     return 0;

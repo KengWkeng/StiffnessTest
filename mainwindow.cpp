@@ -13,6 +13,7 @@
 #include <QHeaderView>
 #include <QFileInfo>
 #include <limits>
+#include <cmath>
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -550,10 +551,12 @@ void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, doubl
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 {
+    const QString text = std::isfinite(value_mm)
+        ? QString("%1 mm").arg(value_mm, 0, 'f', 3) : QStringLiteral("无效 / 未采集");
     if (sensorIndex == 0)
-        ui->disp1ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
+        ui->disp1ValueLabel->setText(text);
     else if (sensorIndex == 1)
-        ui->disp2ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
+        ui->disp2ValueLabel->setText(text);
 }
 
 void MainWindow::onOverloadAlarm(int channel, double rawValue)

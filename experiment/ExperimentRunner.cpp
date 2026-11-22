@@ -112,6 +112,8 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
         ModbusDisplacementSensor *disp2 = nullptr;
         QVector<ModbusDisplacementSensor*> otherDisp;
         for (const auto &cfg : m_config->displacementSensorConfigs()) {
+            QString error;
+            if (!cfg.ready(error)) continue;
             auto *disp = new ModbusDisplacementSensor(cfg, adapter);
             if (cfg.name == "DisplacementSensor_1")
                 disp1 = disp;
@@ -123,12 +125,17 @@ bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
 
         auto connectDisp = [this](ModbusDisplacementSensor *disp, int idx) {
             m_dispPtrs.append(disp);
-            connect(disp, &IDisplacementSensor::displacementRead, this,
-                    [this, idx](double v) {
-                        if (idx == 0)      m_cachedDispSensor1 = v;
-                        else if (idx == 1) m_cachedDispSensor2 = v;
-                        emit displacementUpdated(idx, v);
+            m_displacementSlots.insert(idx, disp);
+            connect(disp, &ModbusDisplacementSensor::sampleChanged, this,
+                    [this, idx](DisplacementSample sample) {
+                        const double value = sample.valid ? sample.value_mm
+                            : std::numeric_limits<double>::quiet_NaN();
+                        if (idx == 0) m_cachedDispSensor1 = value;
+                        else if (idx == 1) m_cachedDispSensor2 = value;
+                        emit displacementUpdated(idx, value);
                     });
+            connect(disp, &ModbusDisplacementSensor::acquisitionError,
+                    this, &ExperimentRunner::errorOccurred);
         };
 
         if (disp1) connectDisp(disp1, 0);
@@ -202,8 +209,10 @@ void ExperimentRunner::buildDeviceNameMap()
         auto id = static_cast<quint8>(m_config->loadCellConfig().slaveId);
         m_slaveToNames[id].append("力传感器");
     }
-    for (const auto &cfg : m_config->displacementSensorConfigs())
-        m_slaveToNames[static_cast<quint8>(cfg.slaveId)].append(cfg.name);
+    for (const auto &cfg : m_config->displacementSensorConfigs()) {
+        QString error;
+        if (cfg.ready(error)) m_slaveToNames[static_cast<quint8>(cfg.slaveId)].append(cfg.name);
+    }
 }
 
 void ExperimentRunner::onAdapterDeviceTimeout(quint8 slaveId)
@@ -238,8 +247,12 @@ void ExperimentRunner::buildPollingList()
     }
     if (m_config->devicePresence().hasLoadCell)
         tasks.append({static_cast<quint8>(m_config->loadCellConfig().slaveId), 0x0000, 4});
-    for (const auto &cfg : m_config->displacementSensorConfigs())
-        tasks.append({static_cast<quint8>(cfg.slaveId), 0x0000, 2});
+    for (const auto &cfg : m_config->displacementSensorConfigs()) {
+        QString error;
+        if (!cfg.ready(error)) continue;
+        const auto command = ModbusDisplacementSensor::readCommand(static_cast<quint8>(cfg.slaveId));
+        tasks.append({command.slaveId, command.startAddress, command.readCount});
+    }
 
     m_adapter->setPollingConfig(tasks, m_config->modbusConfig().pollingIntervalMs);
 }
@@ -473,8 +486,8 @@ void ExperimentRunner::onDwellTimerTimeout()
     dp.time = QTime::currentTime();
     dp.force1 = m_cachedForce1;
     dp.force2 = m_cachedForce2;
-    dp.disp1 = m_cachedDispSensor1;
-    dp.disp2 = m_cachedDispSensor2;
+    dp.disp1 = latestDisplacementMm(0);
+    dp.disp2 = latestDisplacementMm(1);
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
     emit autoStepCompleted(m_currentTarget_mm);
@@ -593,8 +606,8 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
     dp.time = QTime::currentTime();
     dp.force1 = m_cachedForce1;
     dp.force2 = m_cachedForce2;
-    dp.disp1 = m_cachedDispSensor1;
-    dp.disp2 = m_cachedDispSensor2;
+    dp.disp1 = latestDisplacementMm(0);
+    dp.disp2 = latestDisplacementMm(1);
     dp.extraFields = extraFields;
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
@@ -770,4 +783,14 @@ bool ExperimentRunner::connectRuntime(const QString &socketPath) {
     Q_UNUSED(socketPath);
     return false;
 #endif
+}
+
+// 记录时再次检查单调时钟年龄，避免事件循环未调度失效回调时记录旧值。
+// 旧Modbus设备仍在非RT owner内；不阻塞查询其他线程，更不由RT读取QObject。
+double ExperimentRunner::latestDisplacementMm(int index) const {
+    const auto sensor = m_displacementSlots.value(index);
+    if (!sensor || sensor->thread() != QThread::currentThread())
+        return std::numeric_limits<double>::quiet_NaN();
+    const auto sample = sensor->snapshot();
+    return sample.valid ? sample.value_mm : std::numeric_limits<double>::quiet_NaN();
 }

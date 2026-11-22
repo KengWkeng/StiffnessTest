@@ -1,0 +1,21 @@
+********* Start testing of DisplacementTest *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : DisplacementTest::initTestCase()
+PASS   : DisplacementTest::protocolAndManualVectors()
+PASS   : DisplacementTest::signedBoundaries(zero)
+PASS   : DisplacementTest::signedBoundaries(one-count)
+PASS   : DisplacementTest::signedBoundaries(minus-one)
+PASS   : DisplacementTest::signedBoundaries(min)
+PASS   : DisplacementTest::signedBoundaries(min-reversed)
+PASS   : DisplacementTest::signedBoundaries(max)
+PASS   : DisplacementTest::signedBoundaries(ABCD)
+PASS   : DisplacementTest::signedBoundaries(positive-reversed)
+PASS   : DisplacementTest::configuration()
+PASS   : DisplacementTest::preserveExistingProfileGuard()
+PASS   : DisplacementTest::invalidationAndNoWrites()
+PASS   : DisplacementTest::staleAndClockRejection()
+PASS   : DisplacementTest::queuedNonRtAdapter()
+PASS   : DisplacementTest::disabledAndAdapterLifetime()
+PASS   : DisplacementTest::cleanupTestCase()
+Totals: 17 passed, 0 failed, 0 skipped, 0 blacklisted, 54ms
+********* Finished testing of DisplacementTest *********

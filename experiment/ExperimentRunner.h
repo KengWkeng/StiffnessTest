@@ -5,6 +5,8 @@
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QSet>
+#include <QPointer>
+#include <limits>
 #include "hal/ModbusTypes.h"
 #include "ConfiguredMotionPlanning.h"
 #include "OfflineMotionBackend.h"
@@ -19,6 +21,7 @@ class DataRecorder;
 class IMotor;
 class ILoadCell;
 class IDisplacementSensor;
+class ModbusDisplacementSensor;
 
 // 实验状态枚举
 enum class ExperimentState {
@@ -161,6 +164,8 @@ private:
     QList<IMotor*> m_motorPtrs;
     ILoadCell *m_loadCell = nullptr;
     QList<IDisplacementSensor*> m_dispPtrs;
+    QMap<int, QPointer<ModbusDisplacementSensor>> m_displacementSlots;
+    double latestDisplacementMm(int index) const;
 
     // 状态
     ExperimentState m_state = ExperimentState::Idle;
@@ -207,8 +212,8 @@ private:
     // 传感器数据流最新值缓存（由轮询信号持续更新，采集时即为当前时刻最新值）
     double m_cachedForce1 = 0.0;
     double m_cachedForce2 = 0.0;
-    double m_cachedDispSensor1 = 0.0;  // mm
-    double m_cachedDispSensor2 = 0.0;  // mm
+    double m_cachedDispSensor1 = std::numeric_limits<double>::quiet_NaN();  // mm
+    double m_cachedDispSensor2 = std::numeric_limits<double>::quiet_NaN();  // mm
 
     // 设备名称映射（slaveId → 名称列表）和离线状态追踪
     QHash<quint8, QStringList> m_slaveToNames;

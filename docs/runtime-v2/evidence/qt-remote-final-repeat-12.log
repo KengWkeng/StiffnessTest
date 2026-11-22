@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-rt-v2/build-rt-v2
+Test project /workspace/StiffnessTest-rt-v2/build-rt-v2
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.42 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.40 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.40 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.51 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.48 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.48 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.46 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.43 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.45 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.46 sec
+    Start 3: mainwindow_remote_entry
+    Test #3: mainwindow_remote_entry ..........   Passed    1.43 sec
+    Start 3: mainwindow_remote_entry
+1/1 Test #3: mainwindow_remote_entry ..........   Passed    1.48 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  17.39 sec

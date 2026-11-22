@@ -20,6 +20,14 @@ fake示例显式 `requireRealtime=false/fifoPriority=0`，使用普通Linux调�
 
 IgH适配独立提供 `prepare/bindPdo/activate/receive/inputState/queueSend/stop/release` 契约、注入式fake测试与官方1.6头的对象编译检查，**尚未接入服务周期**。缺少PDO映射设置、DC、watchdog/SDO配置和实际CiA402输出；owner令牌不是OS线程身份锁，仍要求调用方单owner。`inputState.feedbackValid`只表示本拍接收且WKC完整，不能直接变成应用的实测有效标记；`stop()`去激活不是安全停驱动。真实策略默认关闭，服务只接受fake。细节见 `runtime/docs/IghPort.md`。Qt接线、Modbus更新及其缺口在最终验证记录中单独列出。真实PDO身份/映射、机械换算、看门狗与受载停机策略未完成核验前，不开放硬件动作。本轮未部署到用户电脑。
 
+## Modbus位移更新
+
+仍只有原 `ModbusDisplacementSensor`，复用原设备管理、Qt RTU客户端和轮询队列，不另建总线框架。新读取为功能码03、保持寄存器0x0037、恰好2字，高字在前解释有符号32位，100nm换算为0.0001mm；旧0x0000解析/旧清零帧不保留，清零调用明确拒绝。
+
+沿用原 `serialPort/modbus/displacementSensors` 配置段，补充协议版本、字序、显式启用和样本年龄。未知串口、站号或年龄阈值留null并禁用，不猜测现场地址。默认模板见 `configs/modbus-displacement-unconfigured.json`。同一RTU客户端应用配置的30ms及以上帧间隔，实际线上间隔仍未抓包验证。
+
+位移采集留在非RT Qt owner，绝不进入IgH周期。接收过期、错误、断线/销毁等产生无效快照；原Runner订阅失效，记录前再次读取owner内单调时钟快照，无效为NaN，界面显示“无效 / 未采集”，不沿用旧值或改成0。主机接收时间不等于物理采样时间，不能直接作为力控实时反馈。本轮原HAL的离线禁硬件开关保持关闭，所以不是已验证的串口实采版。
+
 ## 构建
 
 需要Linux、C++17、CMake与工程现有Qt6依赖。生产程序不是脚本；Python仅用作进程故障注入测试。
