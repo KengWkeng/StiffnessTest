@@ -1,0 +1,56 @@
+Internal ctest changing into directory: /workspace/StiffnessTest-rt-v2/build-rt-v2
+Test project /workspace/StiffnessTest-rt-v2/build-rt-v2
+      Start 25: basic_gui_paths
+      Start 15: runtime_process
+ 1/25 Test #15: runtime_process ..................   Passed    2.35 sec
+      Start  2: mainwindow_entry
+ 2/25 Test  #2: mainwindow_entry .................   Passed    1.92 sec
+      Start 14: runtime_qt_client
+ 3/25 Test #25: basic_gui_paths ..................   Passed    4.89 sec
+      Start  3: mainwindow_remote_entry
+ 4/25 Test #14: runtime_qt_client ................   Passed    1.82 sec
+      Start 16: diagnostic_companion
+ 5/25 Test  #3: mainwindow_remote_entry ..........   Passed    1.47 sec
+      Start 24: simulated_business
+ 6/25 Test #16: diagnostic_companion .............   Passed    0.32 sec
+      Start 22: diagnostic
+ 7/25 Test #22: diagnostic .......................   Passed    0.06 sec
+      Start 13: runtime_core
+ 8/25 Test #13: runtime_core .....................   Passed    0.05 sec
+      Start 23: planning_config
+ 9/25 Test #23: planning_config ..................   Passed    0.02 sec
+      Start 18: readonly_runner
+10/25 Test #18: readonly_runner ..................   Passed    0.02 sec
+      Start 20: observed_hardware_readiness
+11/25 Test #20: observed_hardware_readiness ......   Passed    0.02 sec
+      Start 21: observed_readonly_runner
+12/25 Test #21: observed_readonly_runner .........   Passed    0.02 sec
+      Start 19: hardware_readiness
+13/25 Test #24: simulated_business ...............   Passed    0.23 sec
+      Start 10: motion_virtual_cycle
+14/25 Test #19: hardware_readiness ...............   Passed    0.01 sec
+      Start 17: hardware_inventory
+15/25 Test #17: hardware_inventory ...............   Passed    0.01 sec
+      Start  7: motion_csp_proxy
+16/25 Test  #7: motion_csp_proxy .................   Passed    0.00 sec
+      Start  6: motion_planners
+17/25 Test #10: motion_virtual_cycle .............   Passed    0.02 sec
+      Start  5: motion_command_lifecycle
+18/25 Test  #6: motion_planners ..................   Passed    0.00 sec
+      Start  1: stiffness_motion_bridge
+19/25 Test  #5: motion_command_lifecycle .........   Passed    0.00 sec
+      Start  4: motion_admission_capacity
+20/25 Test  #1: stiffness_motion_bridge ..........   Passed    0.00 sec
+      Start  9: motion_ipc_expiry
+21/25 Test  #4: motion_admission_capacity ........   Passed    0.00 sec
+      Start 11: motion_stiffness_facade
+22/25 Test  #9: motion_ipc_expiry ................   Passed    0.00 sec
+      Start  8: motion_constraints
+23/25 Test #11: motion_stiffness_facade ..........   Passed    0.00 sec
+24/25 Test  #8: motion_constraints ...............   Passed    0.00 sec
+      Start 12: igh_port_fake
+25/25 Test #12: igh_port_fake ....................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 25
+
+Total Test time (real) =   6.63 sec

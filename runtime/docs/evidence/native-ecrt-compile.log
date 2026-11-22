@@ -1,0 +1,36 @@
+native compile at 2026-11-22 16:08:50 CST
+compiler: g++ (Debian 14.2.0-19) 14.2.0
+header: /workspace/rk3562-rt/ethercat/include/ecrt.h
+ECRT version macros:
+#define ECRT_VER_MAJOR 1
+#define ECRT_VER_MINOR 6
+#define ECRT_VERSION_MAGIC ECRT_VERSION(ECRT_VER_MAJOR, ECRT_VER_MINOR)
+sha256:
+279bc259b9b5b55a47d95a17ae635a7c5f59a888519bd34149893ce354122304  /workspace/rk3562-rt/ethercat/include/ecrt.h
+command:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -c -DBENCH_IGH_PROVIDE_NATIVE -I runtime/include -I /workspace/rk3562-rt/ethercat/include -o /tmp/IghPort.native.o runtime/src/IghPort.cpp
+undefined ecrt symbols:
+                 U ecrt_domain_data
+                 U ecrt_domain_process
+                 U ecrt_domain_queue
+                 U ecrt_domain_size
+                 U ecrt_domain_state
+                 U ecrt_master_activate
+                 U ecrt_master_create_domain
+                 U ecrt_master_deactivate
+                 U ecrt_master_get_slave
+                 U ecrt_master_receive
+                 U ecrt_master_send
+                 U ecrt_master_slave_config
+                 U ecrt_master_state
+                 U ecrt_release_master
+                 U ecrt_request_master
+                 U ecrt_slave_config_reg_pdo_entry
+                 U ecrt_slave_config_state
+defined native symbol:
+0000000000002042 T _ZN5bench12ighNativeApiEv
+fake test: /tmp/test_igh_port
+fake test ecrt undefined: none
+fake test result: PASS 152 checks
+fake compile:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -I runtime/include runtime/src/IghPort.cpp runtime/tests/test_igh_port.cpp -o /tmp/test_igh_port

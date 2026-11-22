@@ -1,3 +1,6 @@
+#ifdef BENCH_HAS_RUNTIME
+#include "app/RuntimeClient.h"
+#endif
 #include "ExperimentRunner.h"
 #include "ConfigManager.h"
 #include "HardwareAccessPolicy.h"
@@ -284,6 +287,12 @@ void ExperimentRunner::returnToPrep()
 
 void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed)
 {
+#ifdef BENCH_HAS_RUNTIME
+    if(m_runtimeSelected){
+        if(!m_runtimeActive || !m_runtimeClient || !m_runtimeClient->move(motorIndex,target_mm/1000.0))emit errorOccurred("独立FAKE运行时未就绪或不支持此轴；不回退旧后端");
+        return;
+    }
+#endif
     Q_UNUSED(speed); // 旧UI速度参数不是规划限值来源；算法和v/a/j只取已校验配置。
     if (m_offlineMotion.playbackEnabled()) {
         if (!m_simulationLogReady) { emit errorOccurred("TEST_SIMULATION后台文件未就绪，拒绝输出"); return; }
@@ -303,6 +312,7 @@ void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed
 void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 {
     Q_UNUSED(speed);
+    if(m_runtimeSelected){emit errorOccurred("独立运行时首版不支持双轴/自动实验");return;}
     if(m_offlineMotion.playbackEnabled()) { logSimulation("拒绝：双轴同步/回零未实现");emit errorOccurred("TEST_SIMULATION仅轴0单轴定位；双轴同步/回零未实现");return; }
     if (m_offlineMotion.isSimulation()) {
         publishSimulation(m_offlineMotion.submit(m_config->hardwareInventory(), {0, 1}, target_mm));
@@ -482,7 +492,7 @@ void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
 
 void ExperimentRunner::stopExperiment()
 {
-    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_runtimeSelected || m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     m_coordinator->syncStop();
     m_dwellTimer.stop();
@@ -493,14 +503,17 @@ void ExperimentRunner::stopExperiment()
 
 void ExperimentRunner::stopAllMotors()
 {
-    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+#ifdef BENCH_HAS_RUNTIME
+    if(m_runtimeSelected){if(m_runtimeClient)m_runtimeClient->stop();return;}
+#endif
+    if (m_runtimeSelected || m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     emergencyStopOnly();
 }
 
 void ExperimentRunner::stopAutoAndReturn()
 {
-    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_runtimeSelected || m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     resetAutoProgress();
     m_coordinator->resetMoveSession();
@@ -509,7 +522,7 @@ void ExperimentRunner::stopAutoAndReturn()
 
 void ExperimentRunner::emergencyStopOnly()
 {
-    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_runtimeSelected || m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2)
@@ -529,7 +542,7 @@ void ExperimentRunner::goHome()
 
 void ExperimentRunner::emergencyStop()
 {
-    if (m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
+    if (m_runtimeSelected || m_offlineMotion.playbackEnabled() || m_offlineMotion.isSimulation()) { cancelSimulatedMove(); return; }
     if (rejectHardwareOperation()) return;
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2) {
@@ -649,6 +662,9 @@ OfflineMotionResult ExperimentRunner::completeSimulatedMove()
 
 OfflineMotionResult ExperimentRunner::cancelSimulatedMove()
 {
+#ifdef BENCH_HAS_RUNTIME
+    if(m_runtimeSelected){if(m_runtimeClient)m_runtimeClient->stop();return m_lastSimulation;}
+#endif
     if(m_offlineMotion.playbackEnabled()) {
         publishSimulation(m_offlineMotion.stopPlayback());
         logSimulation("停止请求：只冻结虚拟参考；Stopping不代表实测停稳，保留票据至逻辑期限收尾。");
@@ -663,6 +679,13 @@ motion::Result ExperimentRunner::rotateSimulationSession()
 
 
 bool ExperimentRunner::activateGuiSimulation() {
+#ifdef BENCH_HAS_RUNTIME
+    if(m_runtimeSelected){
+        if(!m_runtimeClient||!m_runtimeClient->ready()){emit errorOccurred("独立FAKE服务未完成握手；不回退GUI虚拟拍");return false;}
+        m_runtimeActive=true;
+        emit simulationEvent("已连接独立FAKE服务；GUI不驱动周期，hardwareFeedbackValid=false");return true;
+    }
+#endif
     QString error;
     if(!m_config->isEthercatProfile() || !m_offlineMotion.openPlayback(m_config->hardwareInventory(),error)) {
         emit errorOccurred("离线模拟未启用："+error); return false;
@@ -673,6 +696,9 @@ bool ExperimentRunner::activateGuiSimulation() {
     return true;
 }
 void ExperimentRunner::deactivateGuiSimulation() {
+#ifdef BENCH_HAS_RUNTIME
+    if(m_runtimeSelected&&m_runtimeClient){m_runtimeActive=false;m_runtimeClient->stop();}
+#endif
     m_simulationTimer.stop();m_offlineMotion.closePlayback();m_simulationLogReady=false;
     // 关闭仅丢弃软件虚拟装配；既不发设备停机命令，也不声称运行中的硬件已停。
 }
@@ -700,4 +726,48 @@ void ExperimentRunner::advanceGuiSimulation() {
         m_simulationTimer.stop();
         logSimulation(r.state==motion::CommandState::Completed ? "参考轨迹逐拍输出完成（数学完成，非实测到位）" : "虚拟票据已终态；停止/错误不代表实机停稳");
     }
+}
+
+
+bool ExperimentRunner::guiSimulationEnabled() const {
+#ifdef BENCH_HAS_RUNTIME
+    if (m_runtimeSelected)
+        return m_runtimeActive && m_runtimeClient && m_runtimeClient->ready();
+#endif
+    return m_offlineMotion.playbackEnabled();
+}
+
+bool ExperimentRunner::guiSimulationBusy() const {
+#ifdef BENCH_HAS_RUNTIME
+    if (m_runtimeSelected)
+        return m_runtimeClient && m_runtimeClient->busy();
+#endif
+    return m_offlineMotion.playbackBusy();
+}
+
+bool ExperimentRunner::connectRuntime(const QString &socketPath) {
+#ifdef BENCH_HAS_RUNTIME
+    if (guiSimulationBusy())
+        return false;
+    m_runtimeSelected = true;
+    m_runtimeActive = false;
+    m_simulationTimer.stop();
+    m_offlineMotion.closePlayback();
+    m_simulationLogPath = socketPath + ".csv";
+    if (!m_runtimeClient) {
+        m_runtimeClient = new RuntimeClient(this);
+        connect(m_runtimeClient, &RuntimeClient::message, this,
+                [this](const QString &text) { emit simulationEvent(text); });
+        connect(m_runtimeClient, &RuntimeClient::statusChanged, this,
+                [this](double q, double, int state, int reason) {
+            emit simulationReferenceUpdated(0, q * 1000.0,
+                QString("独立FAKE服务 state=%1 reason=%2；hardwareFeedbackValid=false")
+                    .arg(state).arg(reason));
+        });
+    }
+    return m_runtimeClient->open(socketPath);
+#else
+    Q_UNUSED(socketPath);
+    return false;
+#endif
 }

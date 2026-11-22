@@ -5,3 +5,6 @@
 *.o
 *.a
 __pycache__/
+
+/build-rt-v2/
+/build-runtime-sanitizers/

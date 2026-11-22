@@ -41,6 +41,9 @@ qt_add_executable(StiffnessTest
 
 # 纯算法和Qt配置桥各自成库；生产目标绝不链接附加工具。
 add_subdirectory(motion)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_subdirectory(runtime)
+endif()
 add_library(hardware_configuration INTERFACE)
 target_include_directories(hardware_configuration INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(hardware_configuration INTERFACE Qt6::Core)
@@ -105,4 +108,17 @@ if(BUILD_TESTING)
     add_test(NAME mainwindow_entry COMMAND test_mainwindow_entry
         ${CMAKE_SOURCE_DIR}/configs/TEST_SIMULATION-basic.json ${CMAKE_BINARY_DIR}/mainwindow-entry-evidence)
     set_tests_properties(mainwindow_entry PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FATAL_WARNINGS=0" TIMEOUT 20)
+endif()
+
+if(TARGET runtime_client)
+    target_link_libraries(StiffnessTest PRIVATE runtime_client)
+    target_compile_definitions(StiffnessTest PRIVATE BENCH_HAS_RUNTIME)
+    if(TARGET test_mainwindow_entry)
+        target_link_libraries(test_mainwindow_entry PRIVATE runtime_client)
+        target_compile_definitions(test_mainwindow_entry PRIVATE BENCH_HAS_RUNTIME)
+        add_test(NAME mainwindow_remote_entry COMMAND test_mainwindow_entry
+            ${CMAKE_SOURCE_DIR}/configs/TEST_SIMULATION-basic.json ${CMAKE_BINARY_DIR}/mainwindow-remote-evidence
+            $<TARGET_FILE:ethercat-runtime> ${CMAKE_SOURCE_DIR}/runtime/configs/fake.json)
+        set_tests_properties(mainwindow_remote_entry PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FATAL_WARNINGS=0" TIMEOUT 25)
+    endif()
 endif()

@@ -10,6 +10,9 @@
 #include "OfflineMotionBackend.h"
 
 class ConfigManager;
+#ifdef BENCH_HAS_RUNTIME
+class RuntimeClient;
+#endif
 class ModbusRtuAdapter;
 class MotorCoordinator;
 class DataRecorder;
@@ -42,8 +45,8 @@ public:
     // 仅供显式离线调用；不会连接设备、授予就绪或写入真实反馈缓存。
     // 原按钮调用同一Runner；只有显式模拟profile可建立虚拟拍装配。
     bool activateGuiSimulation();
-    bool guiSimulationEnabled() const { return m_offlineMotion.playbackEnabled(); }
-    bool guiSimulationBusy() const { return m_offlineMotion.playbackBusy(); }
+    bool guiSimulationEnabled() const;
+    bool guiSimulationBusy() const;
     QString simulationLogPath() const { return m_simulationLogPath; }
     void deactivateGuiSimulation();
     void selectOfflineMotionMode(OfflineMotionMode mode);
@@ -52,6 +55,9 @@ public:
     OfflineMotionResult cancelSimulatedMove();
     motion::Result rotateSimulationSession();
     OfflineMotionResult lastSimulationResult() const { return m_lastSimulation; }
+
+    // 显式运行时入口；未指定socket时维持原离线行为。
+    bool connectRuntime(const QString &socketPath);
 
     // 模式切换
     void enterManualTest();
@@ -126,6 +132,11 @@ private:
     void publishSimulation(const OfflineMotionResult &result);
     void advanceGuiSimulation();
     void logSimulation(const QString &text);
+    bool m_runtimeSelected=false;
+    bool m_runtimeActive=false;
+#ifdef BENCH_HAS_RUNTIME
+    RuntimeClient *m_runtimeClient=nullptr;
+#endif
     QTimer m_simulationTimer; // GUI owner，只驱动虚拟拍，不是实时硬件定时器。
     QString m_simulationLogPath;
     bool m_simulationLogReady = false;

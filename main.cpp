@@ -24,6 +24,10 @@ int main(int argc, char *argv[])
     MainWindow w(&config, &adapter, &runner);
     w.setWindowIcon(QIcon(":/new/prefix1/logo.ico"));
     w.show();
+    // 显式双进程fake入口；不自动启动服务、不访问总线、不改变原窗口布局。
+    const auto args=a.arguments();
+    const int socketArg=args.indexOf("--runtime-socket");
+    if(socketArg>=0 && socketArg+1<args.size())runner.connectRuntime(args[socketArg+1]);
 
     return a.exec();
 }

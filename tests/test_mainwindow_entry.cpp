@@ -15,6 +15,8 @@
 #include <QLineEdit>
 #include <QFileInfo>
 #include <QUuid>
+#include <QProcess>
+#include <QTemporaryDir>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -45,7 +47,8 @@ static QRect inWindow(QWidget *widget, QWidget *window)
 }
 int main(int argc,char **argv)
 {
-    CHECK(argc==3);
+    CHECK(argc==3 || argc==5);
+    const bool remote = argc==5;
     const QString evidence=QString::fromLocal8Bit(argv[2]);
     CHECK(QDir().mkpath(evidence+"/runtime"));
     CHECK(QFile::setPermissions(evidence+"/runtime",QFile::ReadOwner|QFile::WriteOwner|QFile::ExeOwner));
@@ -60,6 +63,18 @@ int main(int argc,char **argv)
     QObject::connect(&runner,&ExperimentRunner::errorOccurred,[](const QString &line){qInfo()<<"UI_ERROR"<<line;});
     QObject::connect(&runner,&ExperimentRunner::simulationEvent,[&](const QString &line){if(line.contains("已连接"))logReady=true;});
     QObject::connect(&runner,&ExperimentRunner::simulationReferenceUpdated,[&](int,double q,const QString &){reference=q;++updates;});
+    QTemporaryDir serviceDir;
+    QProcess service;
+    if(remote) {
+        CHECK(serviceDir.isValid());
+        CHECK(QFile::setPermissions(serviceDir.path(),QFile::ReadOwner|QFile::WriteOwner|QFile::ExeOwner));
+        const QString socket = serviceDir.filePath("runtime.sock");
+        service.start(QString::fromLocal8Bit(argv[3]), {"--fake",QString::fromLocal8Bit(argv[4]),"--socket",socket});
+        CHECK(service.waitForStarted());
+        CHECK(until([&]{return QFile::exists(socket);}));
+        CHECK(runner.connectRuntime(socket));
+        QTest::qWait(150); // 仅建立IPC；配置连接仍须由原菜单触发。
+    }
     MainWindow window(&config,&adapter,&runner);
     window.showNormal();window.resize(1280,800);window.activateWindow();QTest::qWait(50);
     const QRect viewport(0,0,1280,800);
@@ -125,11 +140,11 @@ int main(int argc,char **argv)
     auto *move=window.findChild<QPushButton*>("moveM1Btn");
     auto *stop=window.findChild<QPushButton*>("prepEmergencyBtn");
     CHECK(viewport.contains(inWindow(move,&window)) && viewport.contains(inWindow(stop,&window)));
-    target->setValue(.5);QTest::mouseClick(move,Qt::LeftButton);
-    CHECK(runner.guiSimulationBusy() && runner.lastSimulationResult().simulatedEndpointsMm.isEmpty());
-    CHECK(until([&]{return updates>=5;}));CHECK(reference>0 && reference<.5);
+    updates=0;target->setValue(.5);QTest::mouseClick(move,Qt::LeftButton);
+    CHECK(until([&]{return runner.guiSimulationBusy();}) && runner.lastSimulationResult().simulatedEndpointsMm.isEmpty());
+    CHECK(until([&]{return updates>=5 && reference>0;}));CHECK(reference>0 && reference<=.5);
     CHECK(until([&]{return !runner.guiSimulationBusy();}));
-    CHECK(runner.lastSimulationResult().state==motion::CommandState::Completed && std::abs(reference-.5)<1e-9);
+    CHECK((remote || runner.lastSimulationResult().state==motion::CommandState::Completed) && std::abs(reference-.5)<1e-9);
     CHECK(window.findChild<QLabel*>("motor1PosLabel")->text().contains("模拟参考"));
     QTest::keyClick(&window,Qt::Key_L,Qt::ControlModifier);
     SimulationLogWindow *logWindow=nullptr;
@@ -140,14 +155,21 @@ int main(int argc,char **argv)
     updates=0;target->setValue(2);QTest::mouseClick(move,Qt::LeftButton);
     CHECK(until([&]{return updates>=5;}));
     QTest::mouseClick(stop,Qt::LeftButton);
-    CHECK(until([&]{return runner.lastSimulationResult().state==motion::CommandState::Stopping;}));
-    const double frozen=reference;QTest::qWait(50);
-    CHECK(reference==frozen && runner.lastSimulationResult().simulatedEndpointsMm.isEmpty());
+    if(remote) {
+        CHECK(until([&]{return !runner.guiSimulationBusy();}));
+        CHECK(reference<2); // fake减速而非原本地计时器冻结位置。
+    } else {
+        CHECK(until([&]{return runner.lastSimulationResult().state==motion::CommandState::Stopping;}));
+        const double frozen=reference;QTest::qWait(50);
+        CHECK(reference==frozen);
+    }
+    CHECK(runner.lastSimulationResult().simulatedEndpointsMm.isEmpty());
     CHECK(!runner.lastSimulationResult().hardwareFeedbackValid);
     QFile file(runner.simulationLogPath());CHECK(file.open(QIODevice::ReadOnly));
-    CHECK(file.readAll().contains("逐拍输出参考"));
+    CHECK(file.readAll().contains(remote ? "FAKE" : "逐拍输出参考"));
     qInfo()<<"PASS visible menu / Ctrl+O -> actual file dialog -> Ctrl+K -> original M1 / stop buttons / Ctrl+L";
     qInfo()<<"MAIN_LOG"<<runner.simulationLogPath();
     window.close();
+    if(remote){service.terminate();CHECK(service.waitForFinished(4000));CHECK(service.exitCode()==0);}
     return 0;
 }

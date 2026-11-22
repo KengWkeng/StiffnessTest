@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "backend": "fake",
+  "periodUs": 2000,
+  "leaseMs": 600,
+  "stopTimeoutMs": 1000,
+  "maxLatenessUs": 100000,
+  "qMinM": -0.01,
+  "qMaxM": 0.01,
+  "vMaxMps": 0.01,
+  "aMaxMps2": 0.02,
+  "jMaxMps3": 0.2,
+  "planner": "sCurve",
+  "initialPositionM": 0.0,
+  "requireRealtime": false,
+  "fifoPriority": 0
+}
