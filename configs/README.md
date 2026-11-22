@@ -49,3 +49,11 @@ ctest --test-dir /tmp/stiffness-config-tests --output-on-failure
 需要Qt6 Core/SerialBus开发包。测试含结构校验、版本兼容、示例分段标定、缺轴/失联/无效WKC/超龄/重复序号阻断及空适配器下入口拒绝。所有测试中的标定系数与新增第二台伺服身份均为显式标注的合成示例，绝不写回现场配置。
 
 本分支已迁移 axisSlots 宏兼容修复及 WIN32 app.rc 条件，并以 Qt6.8.2 完成主程序/附加工具链接。生产硬件策略和工具真实CLI入口均固定关闭，旧Modbus不会兜底。DataRecorder收尾已改为类型安全调用、工作线程析构，不强杀线程。完整回归见 `docs/validation/`；这不等于Qt6.5或实机验证。
+
+## 新位移协议配置（单一旧设备管理链路）
+
+`modbus-displacement-unconfigured.json` 沿用现有 `serialPort`、`modbus`、`displacementSensors` 三个段，不增加第二套适配器或配置来源。设备内 `schemaVersion=1` 描述本次新位移配置，**不是**顶层 EtherCAT 清单版本。协议固定 38400/8N1、03读0x0037两寄存器、ABCD有符号32位、每计数0.1um，输出mm；帧间隔至少30ms。
+
+未知串口、站号、新鲜度阈值明确为null，设备disabled，不把手册示例1号站当作现场地址。`config.json`/`AllDevice.json` 的位移段已同样更新并禁用、去掉旧COM5；其他旧电机/力配置仅保留历史示例含义，不是新硬件的核验记录。不得直接依此启用硬件或自动清零。
+
+现有 `ethercat_read_only` 清单仍禁止混装这些串口段；本补丁不绕过其保护。由统一集成者在本轮运行时配置入口决定新位移配置的接入，不能直接把示例拼入只读清单冒充已接通。精确接线片段和离线测试见 `tests/modbus_displacement/README.md`。

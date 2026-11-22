@@ -22,6 +22,7 @@ struct ModbusConfig {
     int timeoutMs = 500;
     int numberOfRetries = 3;
     int pollingIntervalMs = 50;
+    int interFrameDelayMs = 0; // 新位移协议配置至少30ms，交给现有Qt RTU适配器应用。
 };
 
 // 电机配置
@@ -56,8 +57,16 @@ struct LoadCellConfig {
 // 位移传感器配置
 struct DisplacementSensorConfig {
     QString name;
-    int slaveId = 4;
+    int slaveId = 0; // 0=未配置，不向广播地址发读请求。
     bool reverseReading = false;
+    int schemaVersion = 0;
+    QString rawUnit;
+    QString unit;
+    QString wordOrder;
+    bool enabled = false;
+    int maxSampleAgeMs = 0;
+    bool validate(QString &error) const;
+    bool ready(QString &error) const;
 };
 
 // 实验配置

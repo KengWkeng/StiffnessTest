@@ -1,15 +1,16 @@
 {
   "serialPort": {
-    "portName": "COM5",
+    "portName": null,
     "baudRate": 38400,
     "dataBits": 8,
     "stopBits": 1,
     "parity": "None"
   },
   "modbus": {
-    "timeoutMs": 500,
-    "numberOfRetries": 3,
-    "pollingIntervalMs": 100
+    "timeoutMs": 200,
+    "numberOfRetries": 1,
+    "pollingIntervalMs": 100,
+    "interFrameDelayMs": 30
   },
   "motors": [
     {
@@ -31,8 +32,14 @@
   "displacementSensors": [
     {
       "name": "DisplacementSensor_1",
-      "slaveId": 2,
-      "reverseReading": false
+      "slaveId": null,
+      "reverseReading": false,
+      "schemaVersion": 1,
+      "rawUnit": "0.1um",
+      "unit": "mm",
+      "wordOrder": "ABCD",
+      "enabled": false,
+      "maxSampleAgeMs": null
     }
   ],
   "autoTest": {
