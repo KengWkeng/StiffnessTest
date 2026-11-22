@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "backend": "ethercat",
+  "reload": "restart-or-stop",
+  "ethercat": {
+    "masterIndex": 0,
+    "cycleNs": 1000000,
+    "realtime": {
+      "fifoPriority": 80,
+      "cpuAffinity": null,
+      "mlock": true,
+      "ifPermissionDenied": "diagnostic-exchange-only"
+    },
+    "commandQueue": { "capacity": 32, "defaultDeadlineNs": 200000000 }
+  },
+  "axes": [
+    {
+      "enabled": false,
+      "alias": null,
+      "identity": {
+        "vendorId": "0x00000766",
+        "productCode": "0x00000402",
+        "revision": "0x00000204"
+      },
+      "unit": null,
+      "countsPerUnit": null,
+      "direction": 1,
+      "trajectoryMode": "none",
+      "maxSpeed": null,
+      "maxAccel": null,
+      "maxJerk": null,
+      "dc": null
+    },
+    {
+      "enabled": false,
+      "alias": null,
+      "identity": { "vendorId": null, "productCode": null, "revision": null },
+      "unit": null,
+      "countsPerUnit": null,
+      "direction": 1,
+      "trajectoryMode": "none",
+      "maxSpeed": null,
+      "maxAccel": null,
+      "maxJerk": null,
+      "dc": null
+    }
+  ],
+  "io": {
+    "enabled": false,
+    "alias": null,
+    "identity": {
+      "vendorId": "0x00000B95",
+      "productCode": "0x00000000",
+      "revision": "0x01010116",
+      "moduleIdent": "0x04110830"
+    },
+    "slot": 0,
+    "channels": [
+      { "pdoChannel": 0, "scale": 1.0, "a": 0.0, "b": 0.0, "c": 1.0, "d": 0.0 },
+      { "pdoChannel": 1, "scale": 1.0, "a": 0.0, "b": 0.0, "c": 1.0, "d": 0.0 }
+    ]
+  },
+  "displacement": {
+    "buses": [
+      {
+        "enabled": false,
+        "port": null,
+        "baudRate": 38400,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1,
+        "frameGapMs": 30,
+        "responseTimeoutMs": 200,
+        "retries": 1,
+        "sensors": [
+          { "enabled": false, "station": null, "name": "disp0" },
+          { "enabled": false, "station": null, "name": "disp1" }
+        ]
+      }
+    ]
+  },
+  "log": { "rtPrint": false, "level": "info" }
+}

@@ -4,8 +4,8 @@
 #include <QSerialPort>
 #include <QDateTime>
 
-static const int ACTUAL_TIMEOUT_MS = 200;   // 单次请求超时（远小于配置的500ms）
-static const int ACTUAL_RETRIES = 1;         // 仅1次重试足够滤除噪声
+static const int ACTUAL_TIMEOUT_MS = 200;
+static const int ACTUAL_RETRIES = 1;
 
 ModbusRtuAdapter::ModbusRtuAdapter(QObject *parent) : QObject(parent)
 {
@@ -31,8 +31,10 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
         return false;
     }
 
-    m_timeoutMs = ACTUAL_TIMEOUT_MS;
-    m_numberOfRetries = ACTUAL_RETRIES;
+    if (!m_timeoutPinned) {
+        m_timeoutMs = ACTUAL_TIMEOUT_MS;
+        m_numberOfRetries = ACTUAL_RETRIES;
+    }
 
     // 直接在调用线程（主线程）中创建，QSerialPort 随之在此线程创建
     m_client = new QModbusRtuSerialClient();
@@ -47,8 +49,8 @@ bool ModbusRtuAdapter::connectToDevice(const SerialPortConfig &serialCfg, const 
     else if (serialCfg.parity == "Odd") parity = QSerialPort::OddParity;
     m_client->setConnectionParameter(QModbusDevice::SerialParityParameter, parity);
 
-    m_client->setTimeout(ACTUAL_TIMEOUT_MS);
-    m_client->setNumberOfRetries(ACTUAL_RETRIES);
+    m_client->setTimeout(m_timeoutMs);
+    m_client->setNumberOfRetries(m_numberOfRetries);
 
     if (!m_client->connectDevice()) {
         emit replyError(0, 0, QString("串口连接失败: %1").arg(m_client->errorString()));
@@ -118,6 +120,21 @@ void ModbusRtuAdapter::abortAll()
     m_pollBurstIndex = 0;
     // 不重置 m_busy：让当前在途请求自然完成，
     // onModbusReplyFinished 会自动处理队列中的急停命令
+}
+
+void ModbusRtuAdapter::setIoTimeout(int timeoutMs, int retries)
+{
+    if (timeoutMs < 20) timeoutMs = 20;
+    if (timeoutMs > 5000) timeoutMs = 5000;
+    if (retries < 0) retries = 0;
+    if (retries > 5) retries = 5;
+    m_timeoutMs = timeoutMs;
+    m_numberOfRetries = retries;
+    m_timeoutPinned = true;
+    if (m_client) {
+        m_client->setTimeout(timeoutMs);
+        m_client->setNumberOfRetries(retries);
+    }
 }
 
 void ModbusRtuAdapter::setPollingConfig(const QVector<PollTask> &tasks, int intervalMs)
@@ -263,6 +280,16 @@ void ModbusRtuAdapter::onModbusReplyFinished()
     }
 
     m_busy = false;
+    if (m_frameGapMs > 0) {
+        QTimer::singleShot(m_frameGapMs, this, [this]() {
+            if (!m_commandQueue.isEmpty()) {
+                processNextCommand();
+                return;
+            }
+            if (m_inFullPollBurst) sendNextPollInBurst();
+        });
+        return;
+    }
 
     // 1. 优先处理高优先级命令
     if (!m_commandQueue.isEmpty()) {

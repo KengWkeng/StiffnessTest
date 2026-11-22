@@ -1,6 +1,8 @@
 #ifndef CONFIGMANAGER_H
 #define CONFIGMANAGER_H
 
+#include "ethercat/app_config.h"
+
 #include <QObject>
 #include <QString>
 #include <QVector>
@@ -90,6 +92,8 @@ public:
     QVector<DisplacementSensorConfig> displacementSensorConfigs() const { return m_dispSensors; }
     ExperimentConfig autoTestConfig() const { return m_experiment; }
     DevicePresence devicePresence() const { return m_presence; }
+    bool isEthercatProfile() const { return m_app.version == 1 && m_app.ethercat; }
+    const AppJson& appJson() const { return m_app; }
 
     // 校验：停留时间 ≥ 2×轮询周期
     int effectiveDwellTimeMs() const;
@@ -104,6 +108,7 @@ private:
     QVector<DisplacementSensorConfig> m_dispSensors;
     ExperimentConfig m_experiment;
     DevicePresence m_presence;
+    AppJson m_app;
     QString m_lastError;
 };
 

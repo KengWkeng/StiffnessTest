@@ -36,9 +36,11 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_stream << "# 刚度测试数据\n";
     m_stream << "# 日期: " << QDateTime::currentDateTime().toString("yyyy-MM-dd") << "\n";
     m_stream << "# 说明: " << description << "\n";
+    m_stream << "# F 列为校准值 y。默认系数时 y 等于原始计数，不是已证实的物理牛。\n";
 
     // 初始化固定列（表头在首次采集时写入）
-    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)"};
+    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)",
+                       "F1_raw", "F1_x", "F1_y", "F2_raw", "F2_x", "F2_y"};
     m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
@@ -83,6 +85,18 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
             row.append(QString::number(point.force2, 'f', 3));
         } else if (col == "D2(mm)") {
             row.append(QString::number(point.disp2, 'f', 3));
+        } else if (col == "F1_raw") {
+            row.append(QString::number(point.f1_raw, 'f', 0));
+        } else if (col == "F1_x") {
+            row.append(QString::number(point.f1_x, 'f', 3));
+        } else if (col == "F1_y") {
+            row.append(QString::number(point.f1_y, 'f', 3));
+        } else if (col == "F2_raw") {
+            row.append(QString::number(point.f2_raw, 'f', 0));
+        } else if (col == "F2_x") {
+            row.append(QString::number(point.f2_x, 'f', 3));
+        } else if (col == "F2_y") {
+            row.append(QString::number(point.f2_y, 'f', 3));
         } else {
             // 附加字段：在 extraFields 中查找
             bool found = false;

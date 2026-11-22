@@ -198,12 +198,12 @@ void MainWindow::setupUiConnections()
 
     // --- PREP 模式 ---
     connect(ui->moveM1Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(),
-                             m_config->motorConfigs().at(0).defaultSpeed);
+        quint16 speed = m_config->motorConfigs().isEmpty() ? 0 : m_config->motorConfigs().at(0).defaultSpeed;
+        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(), speed);
     });
     connect(ui->moveM2Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(),
-                             m_config->motorConfigs().at(1).defaultSpeed);
+        quint16 speed = m_config->motorConfigs().size() < 2 ? 0 : m_config->motorConfigs().at(1).defaultSpeed;
+        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(), speed);
     });
     connect(ui->prepEmergencyBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
     connect(ui->setZeroButton, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
@@ -212,8 +212,8 @@ void MainWindow::setupUiConnections()
 
     // --- MANUAL 模式 ---
     connect(ui->syncMoveBtn, &QPushButton::clicked, this, [this]() {
-        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(),
-                                      m_config->motorConfigs().first().defaultSpeed);
+        quint16 speed = m_config->motorConfigs().isEmpty() ? 0 : m_config->motorConfigs().first().defaultSpeed;
+        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(), speed);
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
         if (!m_runner->recorder()->isRecording()) {
@@ -246,7 +246,7 @@ void MainWindow::setupUiConnections()
         QMessageBox::information(this, "提示", "表头已保存到 tableHeader.ini");
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
-        double speed = m_config->motorConfigs().first().defaultSpeed;
+        double speed = m_config->motorConfigs().isEmpty() ? 0 : m_config->motorConfigs().first().defaultSpeed;
         m_runner->syncMoveToPosition(0.0, speed);
     });
 
@@ -488,7 +488,7 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
-    posLabel->setText(QString("%1 mm").arg(pos_mm, 0, 'f', 4));
+    posLabel->setText(QString("%1").arg(pos_mm, 0, 'f', 4));
 
     // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
     if (m_runner->state() == ExperimentState::ManualTest) {
@@ -505,10 +505,10 @@ void MainWindow::updateMotorLabel(int motorIndex)
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
-    ui->lcRaw1Label->setText(QString("原始: %1 N").arg(raw1, 0, 'f', 3));
-    ui->lcRaw2Label->setText(QString("原始: %1 N").arg(raw2, 0, 'f', 3));
-    ui->lcDisp1Label->setText(QString("%1 N").arg(disp1, 0, 'f', 3));
-    ui->lcDisp2Label->setText(QString("%1 N").arg(disp2, 0, 'f', 3));
+    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1, 0, 'f', 0));
+    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2, 0, 'f', 0));
+    ui->lcDisp1Label->setText(QString("%1").arg(disp1, 0, 'f', 3));
+    ui->lcDisp2Label->setText(QString("%1").arg(disp2, 0, 'f', 3));
 }
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
@@ -792,12 +792,14 @@ void MainWindow::onConnectDevice()
         return;
     }
 
-    m_adapter->connectToDevice(m_config->serialPortConfig(),
-                               m_config->modbusConfig());
     m_runner->initialize(m_adapter);
+    if (!m_config->isEthercatProfile()) {
+        m_adapter->connectToDevice(m_config->serialPortConfig(),
+                                   m_config->modbusConfig());
+    }
 
     m_connected = true;
-    ui->connectionStatusLabel->setText("已连接");
+    ui->connectionStatusLabel->setText(m_config->isEthercatProfile() ? "已启动" : "已连接");
     ui->connectionStatusLabel->setStyleSheet(
         "color: #28a745; padding: 2px 6px;"
         "border: 1px solid #28a745; border-radius: 3px;");

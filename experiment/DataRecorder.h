@@ -10,8 +10,9 @@
 // 单次采集数据点
 struct DataPoint {
     QTime time;
-    double force1 = 0.0, force2 = 0.0;  // N
-    double disp1 = 0.0, disp2 = 0.0;    // mm
+    double force1 = 0.0, force2 = 0.0;
+    double disp1 = 0.0, disp2 = 0.0;
+    double f1_raw = 0, f1_x = 0, f1_y = 0, f2_raw = 0, f2_x = 0, f2_y = 0;
     // 手动模式附加字段: {name, value}
     QVector<QPair<QString, QString>> extraFields;
 };

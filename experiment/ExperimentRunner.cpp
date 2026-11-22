@@ -9,8 +9,22 @@
 #include "devices/ModbusDisplacementSensor.h"
 #include "MotorCoordinator.h"
 #include "DataRecorder.h"
+#include "ethercat/EthercatCycle.h"
+#include "devices/EthercatAxis.h"
+#include "devices/EthercatLoadCell.h"
+#include <QEventLoop>
 #include <QThread>
 #include <cmath>
+
+namespace {
+
+quint16 configuredSpeed(ConfigManager *cfg)
+{
+    if (!cfg || cfg->motorConfigs().isEmpty()) return 0;
+    return (quint16)cfg->motorConfigs().first().defaultSpeed;
+}
+
+}
 
 ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
     : QObject(parent), m_config(config)
@@ -30,6 +44,9 @@ ExperimentRunner::ExperimentRunner(ConfigManager *config, QObject *parent)
 
 ExperimentRunner::~ExperimentRunner()
 {
+    if (m_cycle) m_cycle->stopJoin();
+    for (auto *d : m_dispPtrs) d->disconnect();
+    stopDispBuses();
     stopExperiment();
 
     // 安全停止 DataRecorder 线程：先关文件 → 再退出线程 → 最后删除
@@ -48,6 +65,123 @@ ExperimentRunner::~ExperimentRunner()
 bool ExperimentRunner::initialize(ModbusRtuAdapter *adapter)
 {
     m_adapter = adapter;
+    if (m_config->isEthercatProfile()) {
+        m_ethercatProfile = true;
+        const AppJson& app = m_config->appJson();
+        bool need_ecat = app.io.enabled;
+        for (const auto& ax : app.axes) if (ax.enabled) need_ecat = true;
+        if (need_ecat) {
+            m_cycle = new EthercatCycle(this);
+            connect(m_cycle, &EthercatCycle::snapshotTick, this, [this]() {
+                BusSnapshot s;
+                if (!m_cycle->latest(s)) return;
+                for (auto* ax : m_ecatAxes) ax->applySnap(s);
+                if (m_ecatLoad) m_ecatLoad->applySnap(s);
+            });
+            connect(m_cycle, &EthercatCycle::logLine, this, [](const QString& t) {
+                qInfo().noquote() << t;
+            });
+            m_cycle->start(app);
+            int idx = 0;
+            for (const auto& ax : app.axes) {
+                if (idx >= 2) break;
+                if (ax.enabled) {
+                    auto* motor = new EthercatAxis(idx, ax, m_cycle, this);
+                    m_ecatAxes.push_back(motor);
+                    m_motorPtrs.append(motor);
+                }
+                ++idx;
+            }
+            m_coordinator->setMotors(m_motorPtrs);
+            if (app.io.enabled) {
+                m_ecatLoad = new EthercatLoadCell(m_cycle, this);
+                m_loadCell = m_ecatLoad;
+                connect(m_loadCell, &ILoadCell::forceRead, this,
+                        [this](double r1, double r2, double d1, double d2) {
+                            m_cachedForce1 = d1;
+                            m_cachedForce2 = d2;
+                            emit loadCellUpdated(r1, r2, d1, d2);
+                        });
+                connect(m_ecatLoad, &EthercatLoadCell::stages, this,
+                        [this](double r0, double x0, double y0, double r1, double x1, double y1) {
+                            m_f1raw = r0; m_f1x = x0; m_f1y = y0;
+                            m_f2raw = r1; m_f2x = x1; m_f2y = y1;
+                        });
+            }
+        }
+        for (const auto& bus : app.buses) {
+            if (!bus.enabled) continue;
+            DispBusRuntime worker;
+            worker.thread = new QThread();
+            worker.anchor = new QObject();
+            worker.anchor->moveToThread(worker.thread);
+            QEventLoop started;
+            QObject::connect(worker.thread, &QThread::started, &started, &QEventLoop::quit);
+            worker.thread->start();
+            started.exec();
+            ModbusRtuAdapter *created = nullptr;
+            QMetaObject::invokeMethod(worker.anchor, [&]() {
+                created = new ModbusRtuAdapter();
+            }, Qt::BlockingQueuedConnection);
+            worker.adapter = created;
+            QVector<PollTask> tasks;
+            for (const auto& sen : bus.sensors) {
+                if (sen.enabled && sen.station)
+                    tasks.append({(quint8)*sen.station, 0x0037, 2});
+            }
+            SerialPortConfig serial;
+            serial.portName = bus.port;
+            serial.baudRate = bus.baud;
+            serial.dataBits = bus.data_bits;
+            serial.stopBits = bus.stop_bits;
+            serial.parity = bus.parity == "even" ? "Even" : (bus.parity == "odd" ? "Odd" : "None");
+            ModbusConfig mb;
+            mb.timeoutMs = bus.response_timeout_ms;
+            mb.numberOfRetries = bus.retries;
+            int gap = bus.frame_gap_ms > 0 ? bus.frame_gap_ms : 30;
+            QMetaObject::invokeMethod(worker.adapter, [=]() {
+                worker.adapter->setFrameGapMs(gap);
+                worker.adapter->setIoTimeout(mb.timeoutMs, mb.numberOfRetries);
+                worker.adapter->setPollingConfig(tasks, gap);
+                worker.adapter->connectToDevice(serial, mb);
+                worker.adapter->startPolling();
+            }, Qt::BlockingQueuedConnection);
+            m_dispBuses.append(worker);
+            for (const auto& sen : bus.sensors) {
+                if (!sen.enabled || !sen.station) continue;
+                DisplacementSensorConfig cfg;
+                cfg.name = sen.name;
+                cfg.slaveId = *sen.station;
+                auto* disp = new ModbusDisplacementSensor(cfg, worker.adapter, this);
+                int idx = m_dispPtrs.size();
+                m_dispPtrs.append(disp);
+                connect(disp, &IDisplacementSensor::displacementRead, this,
+                        [this, idx](double v) {
+                            if (idx == 0) m_cachedDispSensor1 = v;
+                            else if (idx == 1) m_cachedDispSensor2 = v;
+                            emit displacementUpdated(idx, v);
+                        });
+            }
+        }
+        for (int i = 0; i < m_motorPtrs.size(); ++i) {
+            auto* motor = m_motorPtrs[i];
+            connect(motor, &IMotor::positionChanged, this, [this, i](double p) {
+                if (m_lastMotorPositions.size() <= i) m_lastMotorPositions.resize(i + 1);
+                m_lastMotorPositions[i] = p;
+                emit motorPositionUpdated(i, p);
+            });
+            connect(motor, &IMotor::statusChanged, this, [this, i](MotorStatus s) {
+                emit motorStatusUpdated(i, s);
+            });
+            connect(motor, &IMotor::faultOccurred, this, [this](int code) {
+                emit errorOccurred(QString("电机故障, 报警码: %1").arg(code));
+            });
+        }
+        connect(m_coordinator, &MotorCoordinator::bothTargetReached, this, &ExperimentRunner::onMotorTargetReached);
+        m_lastMotorPositions.resize(m_motorPtrs.size());
+        setState(ExperimentState::Prep);
+        return true;
+    }
     auto presence = m_config->devicePresence();
 
     // === 创建电机实例 ===
@@ -318,7 +452,7 @@ void ExperimentRunner::startAutoExperiment()
     double firstPos = m_lastMotorPositions.isEmpty() ? 0.0 : m_lastMotorPositions.first();
     if (std::abs(firstPos) > ZERO_TOLERANCE_MM) {
         m_preStartReturnToZeroPending = true;
-        double speed = m_config->motorConfigs().first().defaultSpeed;
+        double speed = configuredSpeed(m_config);
         m_coordinator->syncMoveToPosition(0.0, speed);
         m_autoSubState = AutoSubState::MovingToTarget;
         return;
@@ -382,7 +516,7 @@ void ExperimentRunner::advanceAutoSequence()
             m_autoRound++;
             emit autoProgressUpdated(m_autoRound, cfg.rounds, 0, totalSteps);
             if (m_autoRound >= cfg.rounds) {
-                double speed = m_config->motorConfigs().first().defaultSpeed;
+                double speed = configuredSpeed(m_config);
                 m_coordinator->syncMoveToPosition(0.0, speed);
                 resetAutoProgress();
                 setState(ExperimentState::Ready);
@@ -394,7 +528,7 @@ void ExperimentRunner::advanceAutoSequence()
     }
 
     m_currentTarget_mm = m_autoStep * cfg.stepInterval_mm;
-    double speed = m_config->motorConfigs().first().defaultSpeed;
+    double speed = configuredSpeed(m_config);
     m_coordinator->syncMoveToPosition(m_currentTarget_mm, speed);
     m_autoSubState = AutoSubState::MovingToTarget;
     emit autoProgressUpdated(m_autoRound + 1, cfg.rounds, m_autoStep, totalSteps);
@@ -431,12 +565,37 @@ void ExperimentRunner::onDwellTimerTimeout()
     dp.force2 = m_cachedForce2;
     dp.disp1 = m_cachedDispSensor1;
     dp.disp2 = m_cachedDispSensor2;
+    dp.f1_raw = m_f1raw; dp.f1_x = m_f1x; dp.f1_y = m_f1y;
+    dp.f2_raw = m_f2raw; dp.f2_x = m_f2x; dp.f2_y = m_f2y;
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));
     emit autoStepCompleted(m_currentTarget_mm);
 
     // 进入下一步
     advanceAutoSequence();
+}
+
+void ExperimentRunner::stopDispBuses()
+{
+    for (auto &b : m_dispBuses) {
+        if (b.adapter && b.thread && b.thread->isRunning()) {
+            QMetaObject::invokeMethod(b.adapter, [ad = b.adapter, an = b.anchor]() {
+                ad->stopPolling();
+                ad->disconnectDevice();
+                delete ad;
+                delete an;
+            }, Qt::BlockingQueuedConnection);
+            b.adapter = nullptr;
+            b.anchor = nullptr;
+        }
+        if (b.thread) {
+            b.thread->quit();
+            b.thread->wait(2000);
+            delete b.thread;
+            b.thread = nullptr;
+        }
+    }
+    m_dispBuses.clear();
 }
 
 void ExperimentRunner::onLoadCellOverload(int channel, double rawValue)
@@ -469,6 +628,11 @@ void ExperimentRunner::stopAutoAndReturn()
 
 void ExperimentRunner::emergencyStopOnly()
 {
+    if (m_ethercatProfile) {
+        for (auto *motor : m_motorPtrs) motor->emergencyStop();
+        m_dwellTimer.stop();
+        return;
+    }
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2)
         m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[1].slaveId);
@@ -479,12 +643,18 @@ void ExperimentRunner::emergencyStopOnly()
 
 void ExperimentRunner::goHome()
 {
-    double speed = m_config->motorConfigs().first().defaultSpeed;
-    m_coordinator->syncMoveToPosition(0.0, speed);
+    m_coordinator->syncMoveToPosition(0.0, configuredSpeed(m_config));
 }
 
 void ExperimentRunner::emergencyStop()
 {
+    if (m_ethercatProfile) {
+        for (auto* motor : m_motorPtrs) motor->emergencyStop();
+        m_dwellTimer.stop();
+        resetAutoProgress();
+        if (m_state != ExperimentState::Idle) setState(ExperimentState::Ready);
+        return;
+    }
     auto motorCfgs = m_config->motorConfigs();
     if (motorCfgs.size() >= 2) {
         m_adapter->enqueueEmergencyStop(motorCfgs[0].slaveId, motorCfgs[1].slaveId);
@@ -516,7 +686,7 @@ void ExperimentRunner::onEmergencyStopConfirmed()
     for (auto *motor : m_motorPtrs)
         motor->clearEmergency();
 
-    double speed = m_config->motorConfigs().first().defaultSpeed;
+    double speed = configuredSpeed(m_config);
     m_coordinator->syncMoveToPosition(0.0, speed);
     resetAutoProgress();
     setState(ExperimentState::Ready);
@@ -534,6 +704,8 @@ void ExperimentRunner::manualCapture(const QVector<QPair<QString, QString>> &ext
     dp.force2 = m_cachedForce2;
     dp.disp1 = m_cachedDispSensor1;
     dp.disp2 = m_cachedDispSensor2;
+    dp.f1_raw = m_f1raw; dp.f1_x = m_f1x; dp.f1_y = m_f1y;
+    dp.f2_raw = m_f2raw; dp.f2_x = m_f2x; dp.f2_y = m_f2y;
     dp.extraFields = extraFields;
     QMetaObject::invokeMethod(m_recorder, "recordSnapshot", Qt::QueuedConnection,
                               Q_ARG(DataPoint, dp));

@@ -23,6 +23,24 @@ bool ConfigManager::loadFromFile(const QString &filePath)
         return false;
     }
     QJsonObject root = doc.object();
+    if (root.contains("version")) {
+        m_app = load_app_json(data);
+        if (!m_app.error.isEmpty()) {
+            m_lastError = m_app.error;
+            return false;
+        }
+        m_presence = {};
+        m_presence.motorCount = 0;
+        for (const auto& ax : m_app.axes) if (ax.enabled) m_presence.motorCount++;
+        m_presence.hasLoadCell = m_app.io.enabled;
+        m_presence.dispCount = 0;
+        for (const auto& b : m_app.buses) {
+            if (!b.enabled) continue;
+            for (const auto& s : b.sensors) if (s.enabled) m_presence.dispCount++;
+        }
+        return true;
+    }
+    m_app = {};
 
     // --- 串口配置 ---
     if (root.contains("serialPort")) {

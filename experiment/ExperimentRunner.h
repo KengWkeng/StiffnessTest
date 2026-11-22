@@ -9,6 +9,10 @@
 
 class ConfigManager;
 class ModbusRtuAdapter;
+class EthercatCycle;
+class EthercatAxis;
+class EthercatLoadCell;
+class QThread;
 class MotorCoordinator;
 class DataRecorder;
 class IMotor;
@@ -111,6 +115,17 @@ private:
 
     ConfigManager *m_config;
     ModbusRtuAdapter *m_adapter = nullptr;
+    EthercatCycle *m_cycle = nullptr;
+    QList<EthercatAxis*> m_ecatAxes;
+    EthercatLoadCell *m_ecatLoad = nullptr;
+    bool m_ethercatProfile = false;
+    struct DispBusRuntime {
+        QThread *thread = nullptr;
+        QObject *anchor = nullptr;
+        ModbusRtuAdapter *adapter = nullptr;
+    };
+    QList<DispBusRuntime> m_dispBuses;
+    void stopDispBuses();
     MotorCoordinator *m_coordinator = nullptr;
     DataRecorder *m_recorder = nullptr;
     QThread *m_recorderThread = nullptr;  // DataRecorder 工作线程，手动管理生命周期
@@ -165,6 +180,7 @@ private:
     // 传感器数据流最新值缓存（由轮询信号持续更新，采集时即为当前时刻最新值）
     double m_cachedForce1 = 0.0;
     double m_cachedForce2 = 0.0;
+    double m_f1raw = 0, m_f1x = 0, m_f1y = 0, m_f2raw = 0, m_f2x = 0, m_f2y = 0;
     double m_cachedDispSensor1 = 0.0;  // mm
     double m_cachedDispSensor2 = 0.0;  // mm
 
