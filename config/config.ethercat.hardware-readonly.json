@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "backend": "ethercat",
+  "ethercat": {
+    "masterIndex": 0,
+    "cycleNs": 1000000,
+    "logDir": "logs/sessions",
+    "realtime": {
+      "fifoPriority": 80,
+      "cpuAffinity": null,
+      "mlock": true,
+      "ifPermissionDenied": "diagnostic-exchange-only"
+    },
+    "commandQueue": {
+      "capacity": 32,
+      "defaultDeadlineNs": 200000000
+    }
+  },
+  "axes": [
+    {
+      "enabled": true,
+      "alias": 1,
+      "position": 0,
+      "identity": {
+        "vendorId": "0x766",
+        "productCode": "0x402",
+        "revision": "0x204"
+      },
+      "unit": "counts",
+      "countsPerUnit": null,
+      "direction": 1,
+      "trajectoryMode": "none",
+      "maxSpeed": 50000,
+      "maxAccel": 200000,
+      "maxJerk": null,
+      "allowMotion": false,
+      "dc": {
+        "assignActivate": "0x0300",
+        "sync0CycleNs": 1000000,
+        "sync0ShiftNs": 0
+      }
+    },
+    {
+      "enabled": false,
+      "alias": null,
+      "position": null,
+      "identity": {
+        "vendorId": null,
+        "productCode": null,
+        "revision": null
+      },
+      "unit": "counts",
+      "countsPerUnit": null,
+      "direction": 1,
+      "trajectoryMode": "none",
+      "maxSpeed": null,
+      "maxAccel": null,
+      "maxJerk": null,
+      "allowMotion": false,
+      "dc": null
+    }
+  ],
+  "io": {
+    "enabled": true,
+    "alias": 0,
+    "position": 1,
+    "slot": 0,
+    "identity": {
+      "vendorId": "0xB95",
+      "productCode": "0x0",
+      "revision": "0x01010116",
+      "moduleIdent": "0x04110830"
+    },
+    "channels": [
+      { "scale": 1, "a": 0, "b": 0, "c": 1, "d": 0 },
+      { "scale": 1, "a": 0, "b": 0, "c": 1, "d": 0 }
+    ]
+  },
+  "displacement": {
+    "buses": [
+      {
+        "enabled": false,
+        "port": "",
+        "baudRate": 38400,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1,
+        "frameGapMs": 30,
+        "responseTimeoutMs": 200,
+        "retries": 1,
+        "sensors": [
+          { "enabled": false, "station": null, "name": "DisplacementSensor_1" },
+          { "enabled": false, "station": null, "name": "DisplacementSensor_2" }
+        ]
+      }
+    ]
+  }
+}

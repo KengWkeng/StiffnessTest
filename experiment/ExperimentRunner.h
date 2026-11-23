@@ -2,13 +2,18 @@
 #define EXPERIMENTRUNNER_H
 
 #include <QObject>
+#include <QString>
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QSet>
-#include "hal/ModbusTypes.h"
+#include "devices/MotorStatus.h"
 
 class ConfigManager;
 class ModbusRtuAdapter;
+class EthercatCycle;
+class EthercatAxis;
+class EthercatLoadCell;
+class QThread;
 class MotorCoordinator;
 class DataRecorder;
 class IMotor;
@@ -31,8 +36,20 @@ public:
     explicit ExperimentRunner(ConfigManager *config, QObject *parent = nullptr);
     ~ExperimentRunner() override;
 
-    // 初始化：创建设备实例 + 硬件初始化
-    bool initialize(ModbusRtuAdapter *adapter);
+    /* 连接/断开总线：非阻塞。成功由 busReady 通知，失败由 busFailed / lastInitError。 */
+    bool connectBus(ModbusRtuAdapter *adapter);
+    void disconnectBus();
+    bool busConnected() const { return m_busConnected; }
+    bool busConnecting() const { return m_busConnecting; }
+    bool busStopping() const { return m_busStopping; }
+    QString lastInitError() const { return m_initError; }
+    uint8_t connectedAxisMask() const;
+
+    void requestEnable(int axisMask = -1);
+    void requestDisable(int axisMask = -1);
+    void requestQuickStop(int axisMask = -1);
+    void clearQuickStop(int axisMask = -1);
+    void cancelConnect();
 
     // 模式切换
     void enterManualTest();
@@ -54,9 +71,9 @@ public:
     void stopExperiment();
     void stopAllMotors();
     void stopAutoAndReturn();
-    void emergencyStop();
-    void emergencyStopOnly();
-    void goHome();
+    void emergencyStop();      /* 快停 + 停自动序列，不隐式回零 */
+    void emergencyStopOnly();  /* 仅快停 */
+    void goHome();             /* 运动到软件零点，不暗含使能 */
 
     // 数据采集（手动模式）
     void manualCapture(const QVector<QPair<QString, QString>> &extraFields);
@@ -91,18 +108,22 @@ signals:
     void errorOccurred(const QString &msg);
     void deviceOffline(const QString &deviceName, quint8 slaveId);
     void deviceOnline(const QString &deviceName, quint8 slaveId);
-    void allDevicesOnlineChanged(bool allOnline); // 用于状态灯
+    void allDevicesOnlineChanged(bool allOnline);
+    void busReady();
+    void busFailed(const QString &msg);
+    void busDisconnected();
 
 private slots:
     void onMotorTargetReached();
     void onLoadCellOverload(int channel, double rawValue);
     void onDwellTimerTimeout();
     void onEmergencyStopConfirmed();
+    void onBusPhaseChanged(int phase);
+    void onCycleSnapshotTick();
+    void onCycleLogLine(const QString &text);
 
 private:
     void setState(ExperimentState s);
-    void buildPollingList();
-    void startPolling();
     void advanceAutoSequence();
 
     // 自动实验会话重置（打断、停止、返回Prep、新开始前必须调用）
@@ -111,6 +132,24 @@ private:
 
     ConfigManager *m_config;
     ModbusRtuAdapter *m_adapter = nullptr;
+    EthercatCycle *m_cycle = nullptr;
+    QList<EthercatAxis*> m_ecatAxes;
+    EthercatLoadCell *m_ecatLoad = nullptr;
+    QString m_initError;
+    bool m_ethercatProfile = false;
+    bool m_busConnected = false;
+    bool m_busConnecting = false;
+    bool m_busStopping = false;
+    int m_cleanupGen = 0;
+    bool m_signalsWired = false;
+    struct DispBusRuntime {
+        QThread *thread = nullptr;
+        QObject *anchor = nullptr;
+        ModbusRtuAdapter *adapter = nullptr;
+    };
+    QList<DispBusRuntime> m_dispBuses;
+    void startDispBuses();
+    void stopDispBuses();
     MotorCoordinator *m_coordinator = nullptr;
     DataRecorder *m_recorder = nullptr;
     QThread *m_recorderThread = nullptr;  // DataRecorder 工作线程，手动管理生命周期
@@ -165,6 +204,7 @@ private:
     // 传感器数据流最新值缓存（由轮询信号持续更新，采集时即为当前时刻最新值）
     double m_cachedForce1 = 0.0;
     double m_cachedForce2 = 0.0;
+    double m_f1raw = 0, m_f1x = 0, m_f1y = 0, m_f2raw = 0, m_f2x = 0, m_f2y = 0;
     double m_cachedDispSensor1 = 0.0;  // mm
     double m_cachedDispSensor2 = 0.0;  // mm
 
@@ -176,6 +216,10 @@ private:
     void onAdapterDeviceTimeout(quint8 slaveId);
     void onAdapterDeviceRecovered(quint8 slaveId);
     void emitAllOnlineState();
+    void wireDeviceSignals();
+    void requestBusStop(const char *why);
+    void finishBusCleanup(bool failed, const QString &why);
+    void teardownBusObjects();
 };
 
 #endif // EXPERIMENTRUNNER_H

@@ -5,10 +5,12 @@
 #include <QChart>
 #include <QScatterSeries>
 #include <QMap>
+#include <QList>
 #include "experiment/ExperimentRunner.h"
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
 class QLabel;
+class QPushButton;
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -53,11 +55,23 @@ private slots:
     // 手动加载/连接
     void onLoadConfig();
     void onConnectDevice();
+    void onDisconnectBus();
+    void onRequestEnable();
+    void onRequestDisable();
+    void onBusReady();
+    void onBusFailed(const QString &msg);
+    void onBusDisconnected();
 
 private:
     void setupUiConnections();
+    void insertCommandButtons();
+    void setBusUi(const QString &text, bool connected, bool busy);
+    void refreshBusControls();
+    void resetStatusLights();
+    void addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName);
     void applyModeGuard();
     void updateInputLimits();
+    void applyEthercatUnits();
     void updateAutoTestLabels();
     void clearCharts();
     void lockExtraInfoTable();
@@ -90,14 +104,19 @@ private:
     QChart *m_chart2 = nullptr;
 
     bool m_connected = false;
+    QPushButton *m_disconnectButton = nullptr; /* 不再作为主入口，连接按钮兼断开/取消 */
+    QList<QPushButton*> m_enableAllButtons;
+    QList<QPushButton*> m_disableAllButtons;
+    QList<QPushButton*> m_clearQsButtons;
+    QLabel *m_motorTitleLabels[2] {};
+    QString m_posUnitSuffix = " mm";
     bool m_extraTableLocked = false;
 
     int m_lastValidTabIndex = 0;  // 用于页面锁定保护
     int m_dataPointCount = 0;     // 当前记录的数据点数量（用于UI显示）
 
     // 电机状态位指示灯（方框样式，每电机7个bit）
-    // 顺序与 MotorStatus 位定义一致：
-    // 0:到位, 1:回零完成, 2:运行中, 3:故障, 4:使能, 5:正软限位, 6:负软限位
+    // 0:到位 1:驱动快停 2:运行中 3:故障 4:使能 5:已接通 6:软件快停锁存
     QLabel *m_motorStatusLeds[2][7] {};
 
     // 系统状态指示灯：0=通信, 1=报警

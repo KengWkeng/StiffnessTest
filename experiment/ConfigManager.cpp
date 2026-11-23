@@ -15,6 +15,7 @@ bool ConfigManager::loadFromFile(const QString &filePath)
     }
     QByteArray data = file.readAll();
     file.close();
+    m_loadedPath = filePath;
 
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
@@ -23,84 +24,43 @@ bool ConfigManager::loadFromFile(const QString &filePath)
         return false;
     }
     QJsonObject root = doc.object();
-
-    // --- 串口配置 ---
-    if (root.contains("serialPort")) {
-        QJsonObject sp = root["serialPort"].toObject();
-        m_serialPort.portName = sp.value("portName").toString("COM3");
-        m_serialPort.baudRate = sp.value("baudRate").toInt(115200);
-        m_serialPort.dataBits = sp.value("dataBits").toInt(8);
-        m_serialPort.stopBits = sp.value("stopBits").toInt(1);
-        m_serialPort.parity = sp.value("parity").toString("None");
-    }
-
-    // --- Modbus 配置 ---
-    if (root.contains("modbus")) {
-        QJsonObject mb = root["modbus"].toObject();
-        m_modbus.timeoutMs = mb.value("timeoutMs").toInt(500);
-        m_modbus.numberOfRetries = mb.value("numberOfRetries").toInt(3);
-        m_modbus.pollingIntervalMs = mb.value("pollingIntervalMs").toInt(50);
-    }
-
-    // --- 电机配置（数组） ---
-    if (root.contains("motors")) {
-        for (const auto &v : root["motors"].toArray()) {
-            QJsonObject o = v.toObject();
-            MotorConfig cfg;
-            cfg.name = o.value("name").toString();
-            cfg.slaveId = o.value("slaveId").toInt(1);
-            cfg.defaultSpeed = o.value("defaultSpeed").toInt(100);
-            cfg.defaultDirection = o.value("defaultDirection").toInt(0);
-            cfg.debugInputLimit_mm = o.value("debugInputLimit_mm").toDouble(60.0);
-            cfg.softLimitForward_mm = o.value("softLimitForward_mm").toDouble(50.0);
-            cfg.softLimitReverse_mm = o.value("softLimitReverse_mm").toDouble(-50.0);
-            m_motors.append(cfg);
+    if (root.contains("version")) {
+        m_app = load_app_json(data);
+        if (!m_app.error.isEmpty()) {
+            m_lastError = m_app.error;
+            return false;
         }
-    }
-
-    // --- 力传感器配置 ---
-    if (root.contains("loadCell")) {
-        QJsonObject o = root["loadCell"].toObject();
-        m_loadCell.slaveId = o.value("slaveId").toInt(3);
-        m_loadCell.reverseCh1 = o.value("reverseCh1").toBool(false);
-        m_loadCell.reverseCh2 = o.value("reverseCh2").toBool(false);
-        m_loadCell.rawAlarmLimit = o.value("rawAlarmLimit").toDouble(9800.0);
-    }
-
-    // --- 位移传感器配置（数组） ---
-    if (root.contains("displacementSensors")) {
-        for (const auto &v : root["displacementSensors"].toArray()) {
-            QJsonObject o = v.toObject();
-            DisplacementSensorConfig cfg;
-            cfg.name = o.value("name").toString();
-            cfg.slaveId = o.value("slaveId").toInt(4);
-            cfg.reverseReading = o.value("reverseReading").toBool(false);
-            m_dispSensors.append(cfg);
+        if (!m_app.ethercat) {
+            m_lastError = "配置不是 EtherCAT 方案（缺少 ethercat 段）";
+            return false;
         }
+        m_presence = {};
+        m_presence.motorCount = 0;
+        for (const auto& ax : m_app.axes) if (ax.enabled) m_presence.motorCount++;
+        m_presence.hasLoadCell = m_app.io.enabled;
+        m_presence.dispCount = 0;
+        for (const auto& b : m_app.buses) {
+            if (!b.enabled) continue;
+            for (const auto& s : b.sensors) if (s.enabled) m_presence.dispCount++;
+        }
+        m_loadedPath = filePath;
+        return true;
     }
-
-    // --- 实验配置 ---
-    if (root.contains("autoTest")) {
-        QJsonObject o = root["autoTest"].toObject();
-        m_experiment.endPosition_mm = o.value("endPosition_mm").toDouble(5.0);
-        m_experiment.stepInterval_mm = o.value("stepInterval_mm").toDouble(1.0);
-        m_experiment.rounds = o.value("rounds").toInt(3);
-        m_experiment.dwellTimeMs = o.value("dwellTimeMs").toInt(2000);
-    }
-
-    parseDevicePresence();
-    return true;
+    m_lastError = "已不再支持旧的 Modbus 电机/力传感器配置，请使用 config/config.ethercat.*.json";
+    return false;
 }
 
-void ConfigManager::parseDevicePresence()
-{
-    m_presence.motorCount = m_motors.size();
-    m_presence.hasLoadCell = (m_loadCell.slaveId > 0);
-    m_presence.dispCount = m_dispSensors.size();
-}
 
 int ConfigManager::effectiveDwellTimeMs() const
 {
     int minDwell = 2 * m_modbus.pollingIntervalMs;
     return std::max(m_experiment.dwellTimeMs, minDwell);
+}
+
+double ConfigManager::axisCommandSpeed(int index) const
+{
+    if (index < 0 || index >= m_app.axes.size()) return 0;
+    const auto& ax = m_app.axes[index];
+    if (!ax.enabled || !ax.max_speed) return 0;
+    return *ax.max_speed;
 }

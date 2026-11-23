@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QList>
 #include <QSet>
-#include "hal/ModbusTypes.h"
+#include "devices/MotorStatus.h"
 
 class IMotor;
 

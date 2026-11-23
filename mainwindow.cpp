@@ -13,9 +13,14 @@
 #include <QFileInfo>
 #include <limits>
 #include <QLabel>
+#include <QPushButton>
+#include <QList>
+#include <QToolTip>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QGridLayout>
+#include <QSizePolicy>
+#include <QFontMetrics>
 #include <QGroupBox>
 #include <QSettings>
 #include <QApplication>
@@ -23,7 +28,9 @@
 #include <QPixmap>
 
 // 注意：mainwindow.h 中只前向声明了 QLabel，这里需要完整定义才能 new QLabel 和调用成员函数
-// （上面的 #include <QLabel> 已提供完整定义）
+// （上面的 #include <QLabel>
+#include <QPushButton>
+#include <QToolTip>
 
 MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
                        ExperimentRunner *runner, QWidget *parent)
@@ -32,6 +39,7 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 {
     ui->setupUi(this);
     setWindowTitle("刚度测试控制系统");
+    insertCommandButtons();
 
     // 将 logo 放在 topAreaLayout 左侧，高度自动匹配，宽度按比例自适应
     if (auto *topAreaLayout = ui->centralwidget->findChild<QVBoxLayout*>("topAreaLayout")) {
@@ -157,20 +165,10 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    // 手动模式下电机未归零时禁止直接关闭程序
-    if (m_runner->state() == ExperimentState::ManualTest &&
-        !m_runner->motorsAtZeroPosition(0.05)) {
-        QMessageBox::warning(this, "操作受限",
-            "结束手动实验前请先将电机位置归零，否则无法关闭程序。");
-        event->ignore();
-        return;
-    }
-
-    // 安全退出序列
-    if (m_runner->state() == ExperimentState::AutoTest ||
-        m_runner->state() == ExperimentState::ManualTest) {
-        m_runner->emergencyStop();
-    }
+    /* 不再要求先回零；关窗不隐式运动。总线断开与主站释放在 Runner 析构/disconnect 中完成。 */
+    if (m_runner->busConnected() || m_runner->busConnecting() || m_runner->busStopping())
+        m_runner->disconnectBus();
+    /* 不在关窗路径上同步 join 主站；Runner 析构会完成释放。 */
     m_adapter->stopPolling();
     m_adapter->disconnectDevice();
     event->accept();
@@ -190,20 +188,23 @@ void MainWindow::setupUiConnections()
 
     // --- 急停 / 回零 ---
     connect(ui->emergencyButton, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
+    ui->emergencyButton->setText("急停");
+    ui->emergencyButton->setToolTip("CiA402 快停（PDO 锁存 + 邮箱 SDO），不是 STO，也不是取消使能");
     connect(ui->goHomeButton, &QPushButton::clicked, m_runner, &ExperimentRunner::goHome);
 
     // --- 加载配置 / 连接设备 ---
     connect(ui->loadConfigButton, &QPushButton::clicked, this, &MainWindow::onLoadConfig);
     connect(ui->connectButton, &QPushButton::clicked, this, &MainWindow::onConnectDevice);
+    connect(m_runner, &ExperimentRunner::busReady, this, &MainWindow::onBusReady);
+    connect(m_runner, &ExperimentRunner::busFailed, this, &MainWindow::onBusFailed);
+    connect(m_runner, &ExperimentRunner::busDisconnected, this, &MainWindow::onBusDisconnected);
 
     // --- PREP 模式 ---
     connect(ui->moveM1Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(),
-                             m_config->motorConfigs().at(0).defaultSpeed);
+        m_runner->moveMotor(0, ui->m1TargetSpinBox->value(), m_config->axisCommandSpeed(0));
     });
     connect(ui->moveM2Btn, &QPushButton::clicked, this, [this]() {
-        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(),
-                             m_config->motorConfigs().at(1).defaultSpeed);
+        m_runner->moveMotor(1, ui->m2TargetSpinBox->value(), m_config->axisCommandSpeed(1));
     });
     connect(ui->prepEmergencyBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
     connect(ui->setZeroButton, &QPushButton::clicked, m_runner, &ExperimentRunner::setMotorZero);
@@ -212,8 +213,7 @@ void MainWindow::setupUiConnections()
 
     // --- MANUAL 模式 ---
     connect(ui->syncMoveBtn, &QPushButton::clicked, this, [this]() {
-        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(),
-                                      m_config->motorConfigs().first().defaultSpeed);
+        m_runner->syncMoveToPosition(ui->syncTargetSpinBox->value(), m_config->axisCommandSpeed(0));
     });
     connect(ui->captureBtn, &QPushButton::clicked, this, [this]() {
         if (!m_runner->recorder()->isRecording()) {
@@ -246,8 +246,7 @@ void MainWindow::setupUiConnections()
         QMessageBox::information(this, "提示", "表头已保存到 tableHeader.ini");
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
-        double speed = m_config->motorConfigs().first().defaultSpeed;
-        m_runner->syncMoveToPosition(0.0, speed);
+        m_runner->syncMoveToPosition(0.0, m_config->axisCommandSpeed(0));
     });
 
     // --- MANUAL 模式: 停止所有电机 ---
@@ -299,13 +298,6 @@ void MainWindow::setupUiConnections()
         if (m_runner->isAutoExperimentRunning()) {
             allowSwitch = false;
             blockReason = "自动实验正在运行中，禁止切换页面。请先手动打断或等待实验结束。";
-        }
-
-        // 2. 手动实验模式下，电机未归零禁止切换
-        if (m_runner->state() == ExperimentState::ManualTest &&
-            !m_runner->motorsAtZeroPosition()) {
-            allowSwitch = false;
-            blockReason = "结束手动实验前请先将电机位置归零";
         }
 
         if (!allowSwitch) {
@@ -393,21 +385,23 @@ void MainWindow::onStateChanged(ExperimentState state)
     // ui->modeLabel->setText("模式: " + modeText);  // 状态栏已隐藏
     qDebug() << "Mode changed to:" << modeText;
 
-    // 状态变化时刷新保护机制
+    // 状态变化时刷新保护机制；不在此处禁用连接按钮。
     updateManualZeroWarning();
     applyModeGuard();
+    refreshBusControls();
 }
 
 void MainWindow::applyModeGuard()
 {
-    // 逻辑：
-    // - 程序第一次运行且从未在硬件上设置过零点时，锁定 MANUAL/AUTO 标签（必须先在 PREP 完成设零）
-    // - 一旦硬件设置过一次零点（m_hasEverSetZero == true），后续不再锁定标签切换，
-    //   因为硬件零点不会因软件模式切换而失效。
-    bool canAccessAdvancedTabs = m_runner->hasEverSetZero() || m_runner->isZeroSet();
-
-    ui->tabWidget->setTabEnabled(1, canAccessAdvancedTabs);  // MANUAL tab
-    ui->tabWidget->setTabEnabled(2, canAccessAdvancedTabs);  // AUTO tab
+    /* 总线进入 Prep 后即可进入手动/自动；软件设零不再作为页签锁。 */
+    bool can = m_runner->busConnected() && m_runner->state() != ExperimentState::Idle
+        && m_runner->state() != ExperimentState::Init
+        && m_runner->state() != ExperimentState::Error;
+    ui->tabWidget->setTabEnabled(1, can);
+    ui->tabWidget->setTabEnabled(2, can);
+    /* 连接按钮始终可点：由 refreshBusControls 改文案（连接/取消/断开），这里不得 setEnabled(false)。 */
+    if (ui->connectButton)
+        ui->connectButton->setEnabled(true);
 }
 
 void MainWindow::updateManualZeroWarning()
@@ -450,37 +444,50 @@ void MainWindow::updateInputLimits()
 
 void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 {
-    // 电机状态已简化，不再显示状态和速度标签
-    // 只保留每bit独立灯更新
-
-    // === 每bit独立灯更新（核心需求） ===
     if (motorIndex < 0 || motorIndex > 1) return;
 
-    // 颜色定义（亮/灭）
-    auto setLed = [](QLabel *led, bool on, const QString &onColor) {
+    auto setLed = [](QLabel *led, int mode, const QString &onColor, const QString &tip) {
         if (!led) return;
-        if (on) {
-            led->setStyleSheet(QString(
-                "QLabel { background-color: %1; border: none; border-radius: 3px; }"
-            ).arg(onColor));
+        led->setToolTip(tip);
+        if (mode < 0) {
+            led->setStyleSheet("QLabel { background-color: #cfd8dc; border: 1px dashed #90a4ae; border-radius: 3px; }");
+        } else if (mode > 0) {
+            led->setStyleSheet(QString("QLabel { background-color: %1; border: none; border-radius: 3px; }").arg(onColor));
         } else {
-            led->setStyleSheet(
-                "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
-            );
+            led->setStyleSheet("QLabel { background-color: #555555; border: none; border-radius: 3px; }");
         }
     };
 
-    // 顺序必须与 MotorStatus 位 + bitNames 一致
-    setLed(m_motorStatusLeds[motorIndex][0], status.targetReached, "#00c853");   // 到位 - 绿
-    setLed(m_motorStatusLeds[motorIndex][1], status.homingComplete, "#00c853");  // 回零完成 - 绿
-    setLed(m_motorStatusLeds[motorIndex][2], status.running, "#2196f3");         // 运行中 - 蓝
-    setLed(m_motorStatusLeds[motorIndex][3], status.fault, "#f44336");           // 故障 - 红（重要）
-    setLed(m_motorStatusLeds[motorIndex][4], status.enabled, "#00c853");         // 使能 - 绿
-    setLed(m_motorStatusLeds[motorIndex][5], status.posLimit, "#ff9800");        // 正软限位 - 橙
-    setLed(m_motorStatusLeds[motorIndex][6], status.negLimit, "#ff9800");        // 负软限位 - 橙
+    if (m_motorTitleLabels[motorIndex]) {
+        if (!status.axisConfigured)
+            m_motorTitleLabels[motorIndex]->setText(QString("电机%1: 未启用").arg(motorIndex + 1));
+        else if (!status.feedbackValid)
+            m_motorTitleLabels[motorIndex]->setText(QString("电机%1: 反馈无效").arg(motorIndex + 1));
+        else
+            m_motorTitleLabels[motorIndex]->setText(QString("电机%1:").arg(motorIndex + 1));
+    }
 
-    // 电机故障 bit3 → 系统报警灯联动
-    m_motorFault[motorIndex] = status.fault;
+    const QString tip = (!status.axisConfigured)
+        ? QString("未在配置中启用，不显示伪造状态")
+        : (!status.feedbackValid)
+            ? QString("反馈无效（未连接、WKC 丢失、超时或尚未进入 OP）")
+            : QString("状态字 0x%1  %2  错误码 0x%3")
+                .arg(status.statusword, 4, 16, QChar('0'))
+                .arg(status.ciaName)
+                .arg(status.errorCode, 4, 16, QChar('0'));
+
+    const bool show = status.axisConfigured && status.feedbackValid;
+    const int unk = -1;
+    auto m = [&](bool bit){ return show ? (bit ? 1 : 0) : unk; };
+    setLed(m_motorStatusLeds[motorIndex][0], m(status.targetReached), "#00c853", tip);
+    setLed(m_motorStatusLeds[motorIndex][1], m(status.quickStopActive), "#ff9800", tip);
+    setLed(m_motorStatusLeds[motorIndex][2], m(status.running), "#2196f3", tip);
+    setLed(m_motorStatusLeds[motorIndex][3], m(status.fault), "#f44336", tip);
+    setLed(m_motorStatusLeds[motorIndex][4], m(status.enabled), "#00c853", tip);
+    setLed(m_motorStatusLeds[motorIndex][5], m(status.switchedOn), "#2196f3", tip);
+    setLed(m_motorStatusLeds[motorIndex][6], m(status.qsLatched), "#ff9800", tip);
+
+    m_motorFault[motorIndex] = show && status.fault;
     bool anyFault = m_motorFault[0] || m_motorFault[1];
     setSystemStatusLed(1, anyFault, "#f44336");
 }
@@ -488,7 +495,8 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
-    posLabel->setText(QString("%1 mm").arg(pos_mm, 0, 'f', 4));
+    int dec = (m_posUnitSuffix.contains("counts")) ? 0 : 4;
+    posLabel->setText(QString("%1%2").arg(pos_mm, 0, 'f', dec).arg(m_posUnitSuffix));
 
     // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
     if (m_runner->state() == ExperimentState::ManualTest) {
@@ -505,10 +513,10 @@ void MainWindow::updateMotorLabel(int motorIndex)
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
-    ui->lcRaw1Label->setText(QString("原始: %1 N").arg(raw1, 0, 'f', 3));
-    ui->lcRaw2Label->setText(QString("原始: %1 N").arg(raw2, 0, 'f', 3));
-    ui->lcDisp1Label->setText(QString("%1 N").arg(disp1, 0, 'f', 3));
-    ui->lcDisp2Label->setText(QString("%1 N").arg(disp2, 0, 'f', 3));
+    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1, 0, 'f', 0));
+    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2, 0, 'f', 0));
+    ui->lcDisp1Label->setText(QString("%1").arg(disp1, 0, 'f', 3));
+    ui->lcDisp2Label->setText(QString("%1").arg(disp2, 0, 'f', 3));
 }
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
@@ -543,7 +551,7 @@ void MainWindow::updateAutoTestLabels()
     ui->autoStepValueLabel->setText(QString("%1 mm").arg(cfg.stepInterval_mm, 0, 'f', 4));
     ui->autoRoundsValueLabel->setText(QString::number(cfg.rounds));
     ui->autoDwellValueLabel->setText(QString("%1 ms").arg(cfg.dwellTimeMs));
-    ui->lcAlarmLabel->setText(QString("报警限: %1 N").arg(m_config->loadCellConfig().rawAlarmLimit, 0, 'f', 1));
+    ui->lcAlarmLabel->setText(QString("报警限: 未配置（接口预留）"));
 }
 
 void MainWindow::clearCharts()
@@ -674,7 +682,7 @@ void MainWindow::unlockExtraInfoTable()
 void MainWindow::setupMotorStatusLights()
 {
     const QStringList bitNames = {
-        "到位", "回零完成", "运行中", "故障", "使能", "正软限位", "负软限位"
+        "到位", "驱动快停", "运行中", "故障", "使能", "已接通", "软件快停锁存"
     };
 
     // 动态创建容器（不在 .ui 中，避免 Designer 误删）
@@ -705,16 +713,19 @@ void MainWindow::setupMotorStatusLights()
         row->setSpacing(6);
 
         QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
+        title->setObjectName(QString("motorStatusTitle%1").arg(m + 1));
         title->setStyleSheet("font-weight:bold;");
-        title->setMinimumWidth(fontMetrics().horizontalAdvance("电机1:") + 4);
-        title->setMaximumWidth(fontMetrics().horizontalAdvance("电机1:") + 16);
+        title->setMinimumWidth(fontMetrics().horizontalAdvance("电机1: 反馈无效") + 4);
+        title->setMaximumWidth(fontMetrics().horizontalAdvance("电机1: 反馈无效") + 16);
+        m_motorTitleLabels[m] = title;
         row->addWidget(title);
 
         for (int b = 0; b < 7; ++b) {
             QLabel *led = new QLabel();
+            led->setObjectName(QString("statusLed_m%1_b%2").arg(m).arg(b));
             led->setFixedSize(ledSize, ledSize);
             led->setStyleSheet(
-                "QLabel { background-color: #555555; border: none; border-radius: 3px; }"
+                "QLabel { background-color: #cfd8dc; border: 1px dashed #90a4ae; border-radius: 3px; }"
             );
             m_motorStatusLeds[m][b] = led;
 
@@ -769,6 +780,10 @@ void MainWindow::setupMotorStatusLights()
 
 void MainWindow::onLoadConfig()
 {
+    if (m_runner->busConnected() || m_runner->busConnecting() || m_runner->busStopping()) {
+        QMessageBox::information(this, "提示", "请先断开总线再加载配置");
+        return;
+    }
     QString filePath = QFileDialog::getOpenFileName(
         this, "选择配置文件", ".", "JSON 文件 (*.json);;所有文件 (*)");
     if (filePath.isEmpty()) return;
@@ -782,32 +797,272 @@ void MainWindow::onLoadConfig()
     ui->serialStatusLabel->setStyleSheet("color: #28a745;");
     // ui->messageLabel->setText("配置已加载: " + filePath);  // 状态栏已隐藏
     qDebug() << "Config loaded:" << filePath;
+    applyEthercatUnits();
     updateAutoTestLabels();
+    resetStatusLights();
+    refreshBusControls();
+}
+
+void MainWindow::applyEthercatUnits()
+{
+    m_posUnitSuffix = " mm";
+    int decimals = 4;
+    if (m_config->isEthercatProfile()) {
+        bool counts = true;
+        for (const auto& ax : m_config->appJson().axes) {
+            if (ax.enabled && ax.counts_per_unit && *ax.counts_per_unit != 0)
+                counts = false;
+        }
+        if (counts) {
+            m_posUnitSuffix = " counts";
+            decimals = 0;
+        }
+    }
+    ui->m1TargetSpinBox->setSuffix(m_posUnitSuffix);
+    ui->m2TargetSpinBox->setSuffix(m_posUnitSuffix);
+    ui->syncTargetSpinBox->setSuffix(m_posUnitSuffix);
+    ui->m1TargetSpinBox->setDecimals(decimals);
+    ui->m2TargetSpinBox->setDecimals(decimals);
+    ui->syncTargetSpinBox->setDecimals(decimals);
+}
+
+void MainWindow::addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName)
+{
+    if (!zeroBtn) return;
+    QWidget *parent = zeroBtn->parentWidget();
+    if (!parent) return;
+    if (auto *box = qobject_cast<QGroupBox*>(parent))
+        box->setTitle(QStringLiteral("硬件调试"));
+
+    QPushButton *forceZero = nullptr;
+    QPushButton *dispZero = nullptr;
+    if (QLayout *old = parent->layout()) {
+        for (int i = 0; i < old->count(); ++i) {
+            QLayoutItem *item = old->itemAt(i);
+            auto *w = item ? qobject_cast<QPushButton*>(item->widget()) : nullptr;
+            if (!w || w == zeroBtn) continue;
+            const QString n = w->objectName();
+            if (n.contains(QStringLiteral("loadCell"), Qt::CaseInsensitive)
+                || w->text().contains(QStringLiteral("力传感器")))
+                forceZero = w;
+            else if (n.contains(QStringLiteral("Disp"), Qt::CaseInsensitive)
+                     || n.contains(QStringLiteral("disp"))
+                     || w->text().contains(QStringLiteral("位移")))
+                dispZero = w;
+        }
+        while (old->count() > 0) {
+            QLayoutItem *it = old->takeAt(0);
+            delete it;
+        }
+        delete old;
+    }
+
+    auto *en = new QPushButton(QStringLiteral("使能全部电机"), parent);
+    auto *dis = new QPushButton(QStringLiteral("取消使能全部电机"), parent);
+    auto *clr = new QPushButton(QStringLiteral("解除快停"), parent);
+    en->setObjectName(enableName);
+    dis->setObjectName(disableName);
+    clr->setObjectName(clearName);
+    en->setToolTip(QStringLiteral("对已连接且配置启用的全部电机请求 CiA402 Operation Enabled，不自动运动"));
+    dis->setToolTip(QStringLiteral("对已连接且配置启用的全部电机执行 CiA402 Shutdown/取消使能"));
+    clr->setToolTip(QStringLiteral("解除软件快停锁存并对齐当前位置，不自动再使能"));
+
+    const bool compact = parent->objectName() == QStringLiteral("manualCalibGroup");
+    auto relax = [](QPushButton *b) {
+        if (!b) return;
+        b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        b->setMinimumWidth(0);
+        b->setMinimumHeight(0);
+        QFont f = b->font();
+        f.setPointSize(10);
+        f.setBold(true);
+        b->setFont(f);
+    };
+    relax(en); relax(dis); relax(clr);
+    relax(zeroBtn); relax(forceZero); relax(dispZero);
+
+    auto *grid = new QGridLayout(parent);
+    grid->setObjectName(compact ? QStringLiteral("manualCalibGrid") : QStringLiteral("prepZeroGrid"));
+    if (compact) {
+        grid->setContentsMargins(8, 4, 8, 4);
+        grid->setHorizontalSpacing(8);
+        grid->setVerticalSpacing(6);
+    } else {
+        grid->setContentsMargins(12, 8, 12, 8);
+        grid->setHorizontalSpacing(8);
+        grid->setVerticalSpacing(8);
+    }
+    grid->setAlignment(Qt::AlignTop);
+    for (int c = 0; c < 3; ++c)
+        grid->setColumnStretch(c, 1);
+    grid->setRowStretch(0, 0);
+    grid->setRowStretch(1, 0);
+    grid->setRowStretch(2, 1);
+    grid->addWidget(en, 0, 0);
+    grid->addWidget(dis, 0, 1);
+    grid->addWidget(clr, 0, 2);
+    grid->addWidget(zeroBtn, 1, 0);
+    if (forceZero) grid->addWidget(forceZero, 1, 1);
+    if (dispZero) grid->addWidget(dispZero, 1, 2);
+
+    /* 按当前字体预留下限，窄窗口也不裁切按钮文字。 */
+    int cell = 0;
+    const QList<QPushButton*> all{en, dis, clr, zeroBtn, forceZero, dispZero};
+    for (auto *b : all) {
+        if (!b) continue;
+        const QFontMetrics fm(b->font());
+        cell = qMax(cell, fm.horizontalAdvance(b->text()) + 20);
+    }
+    const int margins = grid->contentsMargins().left() + grid->contentsMargins().right();
+    const int need = cell * 3 + grid->horizontalSpacing() * 2 + margins;
+    parent->setMinimumWidth(need);
+    int inherited = need;
+    for (QWidget *w = parent->parentWidget(); w; w = w->parentWidget()) {
+        inherited += 24;
+        w->setMinimumWidth(qMax(w->minimumWidth(), inherited));
+        if (w == this) break;
+    }
+
+    m_enableAllButtons.append(en);
+    m_disableAllButtons.append(dis);
+    m_clearQsButtons.append(clr);
+    connect(en, &QPushButton::clicked, this, &MainWindow::onRequestEnable);
+    connect(dis, &QPushButton::clicked, this, &MainWindow::onRequestDisable);
+    connect(clr, &QPushButton::clicked, this, [this]() { if (m_runner) m_runner->clearQuickStop(-1); });
+}
+
+void MainWindow::insertCommandButtons()
+{
+    /* 连接按钮本身承担连接/取消/断开，不再另插「断开总线」，也不把使能放在顶栏以免找不到。 */
+    ui->connectButton->setEnabled(true);
+    ui->connectButton->setToolTip("空闲时连接，连接中取消，已连接时断开。此按钮不会被禁用。");
+    addEnableButtonsToZeroRow(ui->setZeroButton, "enableAllMotorsButton", "disableAllMotorsButton", "clearQuickStopButton");
+    addEnableButtonsToZeroRow(ui->manualSetZeroBtn, "enableAllMotorsButtonManual", "disableAllMotorsButtonManual", "clearQuickStopButtonManual");
+    refreshBusControls();
+}
+
+void MainWindow::setBusUi(const QString &text, bool connected, bool busy)
+{
+    Q_UNUSED(text);
+    Q_UNUSED(connected);
+    Q_UNUSED(busy);
+    refreshBusControls();
+}
+
+void MainWindow::refreshBusControls()
+{
+    /* t25u：连接按钮始终 enabled。只有加载配置在连接/运行/清理时变灰。 */
+    ui->connectButton->setEnabled(true);
+    const bool stopping = m_runner && m_runner->busStopping();
+    const bool connecting = m_runner && m_runner->busConnecting();
+    const bool connected = m_runner && m_runner->busConnected();
+    m_connected = connected && !stopping;
+    if (stopping) {
+        ui->connectButton->setText("正在断开");
+        ui->connectionStatusLabel->setText("正在断开");
+        ui->connectionStatusLabel->setStyleSheet(
+            "color: #856404; padding: 2px 6px; border: 1px solid #ffc107; border-radius: 3px;");
+    } else if (connecting) {
+        ui->connectButton->setText("取消连接");
+        ui->connectionStatusLabel->setText("连接中");
+        ui->connectionStatusLabel->setStyleSheet(
+            "color: #856404; padding: 2px 6px; border: 1px solid #ffc107; border-radius: 3px;");
+    } else if (connected) {
+        ui->connectButton->setText("断开连接");
+        ui->connectionStatusLabel->setText("已连接");
+        ui->connectionStatusLabel->setStyleSheet(
+            "color: #28a745; padding: 2px 6px; border: 1px solid #28a745; border-radius: 3px;");
+    } else {
+        ui->connectButton->setText("连接设备");
+        ui->connectionStatusLabel->setText("未连接");
+        ui->connectionStatusLabel->setStyleSheet(
+            "color: #dc3545; padding: 2px 6px; border: 1px solid #dc3545; border-radius: 3px;");
+        resetStatusLights();
+    }
+    ui->loadConfigButton->setEnabled(!connected && !connecting && !stopping);
+    const bool canCia = connected && !stopping && !connecting;
+    for (auto *b : m_enableAllButtons) if (b) b->setEnabled(canCia);
+    for (auto *b : m_disableAllButtons) if (b) b->setEnabled(canCia);
+    for (auto *b : m_clearQsButtons) if (b) b->setEnabled(canCia);
+}
+
+void MainWindow::resetStatusLights()
+{
+    MotorStatus blank;
+    blank.axisConfigured = true;
+    blank.feedbackValid = false;
+    onMotorStatusUpdated(0, blank);
+    MotorStatus axis1;
+    axis1.axisConfigured = false;
+    axis1.feedbackValid = false;
+    if (m_config && m_config->isEthercatProfile()) {
+        const auto& axes = m_config->appJson().axes;
+        blank.axisConfigured = (axes.size() > 0 && axes[0].enabled);
+        onMotorStatusUpdated(0, blank);
+        axis1.axisConfigured = (axes.size() > 1 && axes[1].enabled);
+    }
+    onMotorStatusUpdated(1, axis1);
 }
 
 void MainWindow::onConnectDevice()
 {
-    if (m_connected) {
-        QMessageBox::information(this, "提示", "设备已连接");
+    if (!m_runner) return;
+    if (m_runner->busStopping()) {
+        /* 正在断开：幂等，不重入、不新建会话。 */
+        refreshBusControls();
         return;
     }
-
-    m_adapter->connectToDevice(m_config->serialPortConfig(),
-                               m_config->modbusConfig());
-    m_runner->initialize(m_adapter);
-
-    m_connected = true;
-    ui->connectionStatusLabel->setText("已连接");
-    ui->connectionStatusLabel->setStyleSheet(
-        "color: #28a745; padding: 2px 6px;"
-        "border: 1px solid #28a745; border-radius: 3px;");
-    updateInputLimits();
-    applyModeGuard();
-    // ui->messageLabel->setText("设备已连接，进入准备模式");  // 状态栏已隐藏
-    qDebug() << "Device connected, entering ready mode";
+    if (m_runner->busConnecting()) {
+        m_runner->cancelConnect();
+        refreshBusControls();
+        return;
+    }
+    if (m_runner->busConnected()) {
+        m_runner->disconnectBus();
+        refreshBusControls();
+        return;
+    }
+    if (!m_config->isEthercatProfile()) {
+        showInlineError("connect", "请先加载 EtherCAT 配置");
+        return;
+    }
+    clearInlineError("connect");
+    if (!m_runner->connectBus(m_adapter)) {
+        showInlineError("connect", "连接失败：" + m_runner->lastInitError());
+    }
+    refreshBusControls();
 }
 
-// ==================== 表头保存/加载 ====================
+void MainWindow::onDisconnectBus()
+{
+    if (m_runner) m_runner->disconnectBus();
+    refreshBusControls();
+}
+
+void MainWindow::onRequestEnable() { if (m_runner) m_runner->requestEnable(-1); }
+void MainWindow::onRequestDisable() { if (m_runner) m_runner->requestDisable(-1); }
+
+void MainWindow::onBusReady()
+{
+    refreshBusControls();
+    applyEthercatUnits();
+    updateInputLimits();
+    applyModeGuard();
+    clearInlineError("connect");
+}
+
+void MainWindow::onBusFailed(const QString &msg)
+{
+    refreshBusControls();
+    showInlineError("connect", "连接失败：" + msg);
+    applyModeGuard();
+}
+
+void MainWindow::onBusDisconnected()
+{
+    refreshBusControls();
+    applyModeGuard();
+}
 
 void MainWindow::saveTableHeader()
 {

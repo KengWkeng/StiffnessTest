@@ -41,12 +41,16 @@ void MotorCoordinator::syncMoveToPosition(double target_mm, quint16 speed)
 
 void MotorCoordinator::syncStop()
 {
-    for (auto *m : m_motors) m->stop();
+    for (auto *m : m_motors) {
+        if (m) m->stop();
+    }
 }
 
 void MotorCoordinator::syncEmergencyStop()
 {
-    for (auto *m : m_motors) m->emergencyStop();
+    for (auto *m : m_motors) {
+        if (m) m->emergencyStop();
+    }
 }
 
 void MotorCoordinator::syncSetZero()
