@@ -19,6 +19,7 @@ public:
 
     // 废弃当前同步移动会话（清 pending + moveConfirmed），防止旧 targetReached 信号污染下一次实验
     void resetMoveSession();
+    void beginSyncMove();  /* 登记一次同步运动，等待全部到位 */
 
     // 同步控制 — 所有电机同时执行
     void syncMoveToPosition(double target_mm, quint16 speed);

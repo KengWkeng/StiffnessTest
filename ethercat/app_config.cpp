@@ -3,7 +3,12 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QFile>
+#include <QSaveFile>
+#include <QDir>
+#include <QJsonValue>
 #include <cmath>
+#include <algorithm>
 
 namespace {
 
@@ -140,6 +145,49 @@ AppJson load_app_json(const QByteArray& bytes)
         if (ax.direction != 1 && ax.direction != -1) {
             cfg.error = base + ".direction 只能是 1 或 -1";
             return cfg;
+        }
+        if (o.contains("inputScaleOp") && !o.value("inputScaleOp").isNull()) {
+            QString op = o.value("inputScaleOp").toString().trimmed().toLower();
+            if (op == "multiply" || op == "mul" || op == "*") ax.input_scale_op = InputScaleOp::Multiply;
+            else if (op == "divide" || op == "div" || op == "/") ax.input_scale_op = InputScaleOp::Divide;
+            else {
+                cfg.error = base + ".inputScaleOp 只能是 multiply 或 divide";
+                return cfg;
+            }
+        }
+        if (o.contains("inputScaleFactor") && !o.value("inputScaleFactor").isNull()) {
+            if (!finite_num(o.value("inputScaleFactor")) || o.value("inputScaleFactor").toDouble() <= 0) {
+                cfg.error = base + ".inputScaleFactor 必须是有限正数或 null";
+                return cfg;
+            }
+            ax.input_scale_factor = o.value("inputScaleFactor").toDouble();
+        }
+        auto opt_finite = [&](const char* key, std::optional<double>& dst) {
+            QJsonValue val = o.value(key);
+            if (!o.contains(key) || val.isNull() || val.isUndefined()) return;
+            if (!finite_num(val)) cfg.error = base + "." + key + " 必须是有限数或 null";
+            else dst = val.toDouble();
+        };
+        opt_finite("softLimitForward", ax.soft_limit_forward);
+        if (!cfg.error.isEmpty()) return cfg;
+        opt_finite("softLimitReverse", ax.soft_limit_reverse);
+        if (!cfg.error.isEmpty()) return cfg;
+        if (ax.soft_limit_forward && ax.soft_limit_reverse && *ax.soft_limit_forward < *ax.soft_limit_reverse) {
+            cfg.error = base + ".softLimitForward 不能小于 softLimitReverse";
+            return cfg;
+        }
+        if (o.contains("zeroCounts") && !o.value("zeroCounts").isNull()) {
+            QJsonValue zv = o.value("zeroCounts");
+            if (!zv.isDouble() || !std::isfinite(zv.toDouble()) || std::floor(zv.toDouble()) != zv.toDouble()) {
+                cfg.error = base + ".zeroCounts 必须是整数或 null";
+                return cfg;
+            }
+            double zd = zv.toDouble();
+            if (zd > 2147483647.0 || zd < -2147483648.0) {
+                cfg.error = base + ".zeroCounts 超出 int32 范围";
+                return cfg;
+            }
+            ax.zero_counts = (int32_t)zd;
         }
         ax.trajectory = parse_mode(o.value("trajectoryMode").toString("none"), cfg.error, base + ".trajectoryMode");
         if (!cfg.error.isEmpty()) return cfg;
@@ -308,5 +356,167 @@ AppJson load_app_json(const QByteArray& bytes)
         }
         cfg.buses.push_back(bus);
     }
+
+    if (root.contains("autoTest") && root.value("autoTest").isObject()) {
+        QJsonObject at = root.value("autoTest").toObject();
+        auto take_pos = [&](const char* key, double& dest) {
+            if (!at.contains(key) || at.value(key).isNull()) return;
+            if (!finite_num(at.value(key))) {
+                cfg.error = QString("autoTest.%1 必须是有限数").arg(key);
+                return;
+            }
+            dest = at.value(key).toDouble();
+        };
+        take_pos("endPosition", cfg.auto_test.end_position);
+        if (!cfg.error.isEmpty()) return cfg;
+        take_pos("stepInterval", cfg.auto_test.step_interval);
+        if (!cfg.error.isEmpty()) return cfg;
+        if (at.contains("rounds") && !at.value("rounds").isNull()) {
+            if (!at.value("rounds").isDouble() || at.value("rounds").toInt() != at.value("rounds").toDouble()) {
+                /* Qt 把整数也读成 Double；允许整数值。 */
+            }
+            double r = at.value("rounds").toDouble();
+            if (!std::isfinite(r) || std::floor(r) != r || r < 1 || r > 1000000) {
+                cfg.error = "autoTest.rounds 必须是 1..1000000 的整数";
+                return cfg;
+            }
+            cfg.auto_test.rounds = (int)r;
+        }
+        if (at.contains("dwellTimeMs") && !at.value("dwellTimeMs").isNull()) {
+            double d = at.value("dwellTimeMs").toDouble();
+            if (!std::isfinite(d) || std::floor(d) != d || d < 0 || d > 86400000) {
+                cfg.error = "autoTest.dwellTimeMs 必须是 0..86400000 的整数";
+                return cfg;
+            }
+            cfg.auto_test.dwell_time_ms = (int)d;
+        }
+        QString verr = validate_auto_test(cfg.auto_test, cfg);
+        if (!verr.isEmpty()) {
+            cfg.error = "autoTest: " + verr;
+            return cfg;
+        }
+    }
     return cfg;
+}
+
+QString validate_auto_test(const AutoTestJson& t, const AppJson& app)
+{
+    if (!std::isfinite(t.end_position) || !std::isfinite(t.step_interval))
+        return QStringLiteral("终点位置和分度值必须是有限数");
+    if (!(t.step_interval > 0))
+        return QStringLiteral("分度值必须大于 0");
+    if (t.rounds < 1)
+        return QStringLiteral("测试轮数必须是正整数");
+    if (t.dwell_time_ms < 0)
+        return QStringLiteral("停留时间不能为负");
+    const int steps = (int)std::floor(std::abs(t.end_position) / t.step_interval + 1e-12);
+    if (steps < 1)
+        return QStringLiteral("终点位置的绝对值必须不小于分度值（至少一步）");
+    bool any = false;
+    double lo = 0, hi = 0;
+    for (const auto& ax : app.axes) {
+        if (!ax.enabled) continue;
+        const double r = axis_soft_limit_reverse(ax);
+        const double f = axis_soft_limit_forward(ax);
+        if (!any) { lo = r; hi = f; any = true; }
+        else { lo = std::max(lo, r); hi = std::min(hi, f); }
+    }
+    if (!any && !app.axes.isEmpty()) {
+        lo = axis_soft_limit_reverse(app.axes.first());
+        hi = axis_soft_limit_forward(app.axes.first());
+        any = true;
+    }
+    if (any && (t.end_position < lo || t.end_position > hi))
+        return QString("终点位置超出软限位 [%1, %2]").arg(lo, 0, 'g', 12).arg(hi, 0, 'g', 12);
+    return {};
+}
+
+bool save_auto_test_config(const QString& path, const AutoTestJson& t, QString& error)
+{
+    error.clear();
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) {
+        error = QString("无法打开配置文件写回自动实验参数: %1").arg(path);
+        return false;
+    }
+    QByteArray raw = in.readAll();
+    in.close();
+    QJsonParseError pe;
+    QJsonDocument doc = QJsonDocument::fromJson(raw, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+        error = QString("写回自动实验参数时 JSON 解析失败: %1").arg(pe.errorString());
+        return false;
+    }
+    QJsonObject root = doc.object();
+    QJsonObject at;
+    at.insert("endPosition", t.end_position);
+    at.insert("stepInterval", t.step_interval);
+    at.insert("rounds", t.rounds);
+    at.insert("dwellTimeMs", t.dwell_time_ms);
+    root.insert("autoTest", at);
+    doc.setObject(root);
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+        error = QString("无法写入配置文件: %1").arg(path);
+        return false;
+    }
+    QByteArray bytes = doc.toJson(QJsonDocument::Indented);
+    if (out.write(bytes) != bytes.size()) {
+        error = "写回自动实验参数时写入不完整";
+        out.cancelWriting();
+        return false;
+    }
+    if (!out.commit()) {
+        error = QString("提交配置文件失败: %1").arg(out.errorString());
+        return false;
+    }
+    return true;
+}
+
+
+bool save_axis_zero_counts(const QString& path, const int32_t zero[2], QString& error)
+{
+    error.clear();
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) {
+        error = QString("无法打开配置文件写回零点: %1").arg(path);
+        return false;
+    }
+    QByteArray raw = in.readAll();
+    in.close();
+    QJsonParseError pe;
+    QJsonDocument doc = QJsonDocument::fromJson(raw, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+        error = QString("写回零点时 JSON 解析失败: %1").arg(pe.errorString());
+        return false;
+    }
+    QJsonObject root = doc.object();
+    QJsonArray axes = root.value("axes").toArray();
+    if (axes.isEmpty()) {
+        error = "配置没有 axes，无法写回 zeroCounts";
+        return false;
+    }
+    for (int i = 0; i < axes.size() && i < 2; ++i) {
+        QJsonObject o = axes[i].toObject();
+        o.insert("zeroCounts", (double)zero[i]);
+        axes[i] = o;
+    }
+    root.insert("axes", axes);
+    doc.setObject(root);
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+        error = QString("无法写入配置文件: %1").arg(path);
+        return false;
+    }
+    QByteArray bytes = doc.toJson(QJsonDocument::Indented);
+    if (out.write(bytes) != bytes.size()) {
+        error = "写回 zeroCounts 时写入不完整";
+        out.cancelWriting();
+        return false;
+    }
+    if (!out.commit()) {
+        error = QString("提交配置文件失败: %1").arg(out.errorString());
+        return false;
+    }
+    return true;
 }

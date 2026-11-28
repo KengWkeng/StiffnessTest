@@ -26,6 +26,11 @@
       },
       "unit": "counts",
       "countsPerUnit": null,
+      "inputScaleOp": "multiply",
+      "inputScaleFactor": 1.0,
+      "softLimitForward": 100000,
+      "softLimitReverse": -100000,
+      "zeroCounts": null,
       "direction": 1,
       "trajectoryMode": "none",
       "maxSpeed": null,
@@ -39,6 +44,11 @@
       "identity": { "vendorId": null, "productCode": null, "revision": null },
       "unit": "counts",
       "countsPerUnit": null,
+      "inputScaleOp": "multiply",
+      "inputScaleFactor": 1.0,
+      "softLimitForward": 100000,
+      "softLimitReverse": -100000,
+      "zeroCounts": null,
       "direction": 1,
       "trajectoryMode": "none",
       "maxSpeed": null,
@@ -82,6 +92,12 @@
         ]
       }
     ]
+  },
+  "autoTest": {
+    "endPosition": 5.0,
+    "stepInterval": 1.0,
+    "rounds": 3,
+    "dwellTimeMs": 2000
   },
   "log": { "rtPrint": false, "level": "info" }
 }

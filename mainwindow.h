@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <cstdint>
 #include <QChart>
 #include <QScatterSeries>
 #include <QMap>
@@ -11,6 +12,9 @@
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
 class QLabel;
 class QPushButton;
+class QDoubleSpinBox;
+class QSpinBox;
+class QGroupBox;
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -38,6 +42,7 @@ private slots:
     void onStateChanged(ExperimentState state);
     void onMotorStatusUpdated(int motorIndex, MotorStatus status);
     void onMotorPositionUpdated(int motorIndex, double pos_mm);
+    void onMotorRawEncoderUpdated(int motorIndex, int32_t counts, bool valid);
     void onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2);
     void onDisplacementUpdated(int sensorIndex, double value_mm);
     void onOverloadAlarm(int channel, double rawValue);
@@ -70,9 +75,16 @@ private:
     void resetStatusLights();
     void addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName);
     void applyModeGuard();
+    void applyEmergencyButtonLook(QPushButton *btn);
+    void applyManualMoveLock();
     void updateInputLimits();
     void applyEthercatUnits();
     void updateAutoTestLabels();
+    void setupAutoParamPanel();
+    void onConfirmAutoTestParams();
+    void refreshAutoParamEditability();
+    void setupUniformButtonSizes();
+    void unifyButtonGroup(const QList<QPushButton*> &buttons, int minHeight, bool equalMinWidth);
     void clearCharts();
     void lockExtraInfoTable();
     void unlockExtraInfoTable();
@@ -110,6 +122,15 @@ private:
     QList<QPushButton*> m_clearQsButtons;
     QLabel *m_motorTitleLabels[2] {};
     QString m_posUnitSuffix = " mm";
+    int m_posDecimals = 4;
+    QDoubleSpinBox *m_autoEndPosSpin = nullptr;
+    QDoubleSpinBox *m_autoStepSpin = nullptr;
+    QSpinBox *m_autoRoundsSpin = nullptr;
+    QSpinBox *m_autoDwellSpin = nullptr;
+    QPushButton *m_autoConfirmBtn = nullptr;
+    QGroupBox *m_autoParamInputGroup = nullptr;
+    QGroupBox *m_autoParamActiveGroup = nullptr;
+    QLabel *m_encoderLabels[2] {};
     bool m_extraTableLocked = false;
 
     int m_lastValidTabIndex = 0;  // 用于页面锁定保护

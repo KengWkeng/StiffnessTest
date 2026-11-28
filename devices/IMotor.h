@@ -2,6 +2,7 @@
 #define IMOTOR_H
 
 #include <QObject>
+#include <cstdint>
 #include "devices/MotorStatus.h"
 
 class IMotor : public QObject {
@@ -42,6 +43,8 @@ signals:
     void stopped();
     void emergencyStopped();
     void errorOccurred(QString msg);
+    void rawEncoderChanged(int32_t counts, bool valid);
 };
+
 
 #endif // IMOTOR_H

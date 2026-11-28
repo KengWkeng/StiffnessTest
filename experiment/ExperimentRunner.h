@@ -2,6 +2,7 @@
 #define EXPERIMENTRUNNER_H
 
 #include <QObject>
+#include <cstdint>
 #include <QString>
 #include <QTimer>
 #include <QElapsedTimer>
@@ -59,7 +60,9 @@ public:
     // 运动命令（PREP模式：单电机独立控制）
     void moveMotor(int motorIndex, double target_mm, quint16 speed);
     // 运动命令（MANUAL/AUTO模式：双电机同步）
-    void syncMoveToPosition(double target_mm, quint16 speed);
+    /* allowWhenBusy：回零等安全操作可替换进行中的目标，但界面仍保持锁定直到新运动结束。 */
+    void syncMoveToPosition(double target_mm, quint16 speed, bool allowWhenBusy = false);
+    bool isManualMoveBusy() const { return m_manualMoveBusy; }
 
     // 设置零点 / 传感器清零
     void setMotorZero();
@@ -70,9 +73,10 @@ public:
     void startAutoExperiment();
     void stopExperiment();
     void stopAllMotors();
-    void stopAutoAndReturn();
-    void emergencyStop();      /* 快停 + 停自动序列，不隐式回零 */
-    void emergencyStopOnly();  /* 仅快停 */
+    void stopAutoAndReturn();          /* 兼容旧名，转调 estopAndReturnToOrigin */
+    void estopAndReturnToOrigin();     /* 中止自动实验：急停确认刹停后以 maxSpeed 回原点 */
+    void emergencyStop();      /* 快停 + 停自动序列，不隐式回零；会打断回原点流程 */
+    void emergencyStopOnly();  /* 仅快停；若正在回原点则中止并保持快停锁存 */
     void goHome();             /* 运动到软件零点，不暗含使能 */
 
     // 数据采集（手动模式）
@@ -88,6 +92,8 @@ public:
 
     // 保护机制相关
     bool isAutoExperimentRunning() const;   // 自动实验是否正在运行中（不允许切页）
+    bool isEstopHomeRunning() const;
+    QString estopHomePhaseName() const;
     bool motorsAtZeroPosition(double toleranceMm = 0.05) const;  // 所有电机是否都在零点附近
     MotorCoordinator *coordinator() const { return m_coordinator; }
     QList<IMotor*> motors() const { return m_motorPtrs; }
@@ -100,6 +106,7 @@ signals:
     void zeroSetComplete();
     void motorStatusUpdated(int motorIndex, MotorStatus status);
     void motorPositionUpdated(int motorIndex, double pos_mm);
+    void motorRawEncoderUpdated(int motorIndex, int32_t counts, bool valid);
     void loadCellUpdated(double raw1, double raw2, double disp1, double disp2);
     void displacementUpdated(int sensorIndex, double value_mm);
     void overloadAlarm(int channel, double rawValue);
@@ -112,6 +119,9 @@ signals:
     void busReady();
     void busFailed(const QString &msg);
     void busDisconnected();
+    void manualMoveBusyChanged(bool busy);
+    void estopHomePhaseChanged(QString phase);
+    void estopHomeFinished(bool ok, QString message);
 
 private slots:
     void onMotorTargetReached();
@@ -121,6 +131,7 @@ private slots:
     void onBusPhaseChanged(int phase);
     void onCycleSnapshotTick();
     void onCycleLogLine(const QString &text);
+    void onCycleCommandResult(uint32_t seq, uint8_t type, uint8_t ack, uint8_t reason, uint8_t axis_mask);
 
 private:
     void setState(ExperimentState s);
@@ -163,6 +174,37 @@ private:
     ExperimentState m_state = ExperimentState::Idle;
     bool m_zeroSet = false;           // 当前是否已设置零点
     bool m_hasEverSetZero = false;    // 程序生命周期内是否曾经设置过零点（用于解除首次锁定）
+    bool m_pendingZeroPersist = false;
+    uint32_t m_zeroSeqAtRequest[2] = {0, 0};
+
+    bool m_manualMoveBusy = false;
+    uint32_t m_manualMoveSeq = 0;
+    void setManualMoveBusy(uint32_t seq);
+    void clearManualMoveBusy(const QString &why = QString());
+
+    enum class EstopHomePhase {
+        Idle,
+        WaitStop,
+        WaitClear,
+        WaitEnable,
+        WaitHome
+    };
+    struct EstopHomeState {
+        EstopHomePhase phase = EstopHomePhase::Idle;
+        bool cmd_sent = false;
+        uint32_t cmd_seq = 0;
+        int stable_ticks = 0;
+        int32_t last_actual[2] = {0, 0};
+        bool have_last[2] = {false, false};
+        QElapsedTimer timer;
+        qint64 timeout_ms = 0;
+    } m_estopHome;
+    void pollEstopHome();
+    void beginEstopHomePhase(EstopHomePhase phase, qint64 timeout_ms);
+    void finishEstopHome(bool ok, const QString &msg);
+    void abortEstopHome(const QString &why, bool keep_quickstop);
+    bool allEnabledAxesAllowMotion() const;
+    static QString estopHomePhaseLabel(EstopHomePhase p);
 
     // ============================================================
     // 自动实验状态机（Auto Experiment State Machine）

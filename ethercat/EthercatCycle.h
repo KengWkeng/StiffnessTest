@@ -30,7 +30,7 @@ public:
     bool threadJoinable() const { return m_thread.joinable(); }
 
     void setCustomLaw(CustomLaw law);
-    bool submit(const MotionCmd& cmd);
+    bool submit(const MotionCmd& cmd, uint32_t* seq_out = nullptr);
     /* 队列满时仍能送达：周期线程优先消费该掩码。 */
     bool requestQuickStop(uint8_t axis_mask);
     void flushMotionQueue();
@@ -45,15 +45,19 @@ signals:
     void snapshotTick();
     void logLine(QString text);
     void phaseChanged(int phase);
+    void commandResult(uint32_t seq, uint8_t type, uint8_t ack, uint8_t reason, uint8_t axis_mask);
 
 private:
     void threadMain();
     void publish(const BusSnapshot& s);
     void pushNote(const char* text);
     void fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim);
+    void pushCmdResults(const CmdResult* r, int n);
+    void drainCmdResults();
 
     AppJson m_cfg;
     SpscQueue<MotionCmd, 32> m_cmds;
+    SpscQueue<CmdResult, 32> m_results;
     TripleBuffer<BusSnapshot> m_snap;
     std::atomic<bool> m_run{false};
     std::atomic<bool> m_sim{false};

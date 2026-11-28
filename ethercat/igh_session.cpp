@@ -510,6 +510,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
     if (!realtime_ok) log_both(hooks, LOG_WARN, "rt", "实时权限不足：只做数据交换，不开放运行使能");
 
     AxisRuntime runtime[2];
+    VirtualMaster vm;
     for (int i = 0; i < 2; ++i) {
         runtime[i].enabled = i < cfg.axes.size() && cfg.axes[i].enabled;
         runtime[i].present = axis_ok[i];
@@ -524,6 +525,11 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             runtime[i].limits.max_accel = cfg.axes[i].max_accel.value_or(0);
             runtime[i].limits.max_jerk = cfg.axes[i].max_jerk.value_or(0);
             runtime[i].limits.mode = cfg.axes[i].trajectory;
+            runtime[i].direction = cfg.axes[i].direction;
+            if (cfg.axes[i].zero_counts) {
+                runtime[i].zero = *cfg.axes[i].zero_counts;
+                runtime[i].have_zero = true;
+            }
         }
         if (axis_ok[i] && !allow_cfg)
             log_both(hooks, LOG_INFO, "axis", "allowMotion=false，连接后不会自动使能，命令使能也会被拒绝");
@@ -795,7 +801,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             while (n < 8 && hooks.cmds->pop(batch[n])) ++n;
         }
         CycleStepResult step{};
-        cycle_apply_cmds(runtime, batch, n, epoch, now_ns, hooks.custom, step);
+        cycle_apply_cmds(runtime, batch, n, epoch, now_ns, hooks.custom, step, &vm);
         cycle_observe_status(runtime, now_ns, 2000000000ull, step);
         cycle_update_target_flags(runtime, 2, 5);
         for (int k = 0; k < step.nresults; ++k) {
@@ -816,7 +822,9 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                           (step.results[k].ack == ACK_REJECTED) ? cmd_reject_name(step.results[k].reason) : "");
             rt_log_push(ev);
         }
-        cycle_emit(runtime, period / 1e9, 1, hooks.custom, step);
+        if (hooks.push_results && step.nresults > 0)
+            hooks.push_results(hooks.ctx, step.results, step.nresults);
+        cycle_emit(runtime, period / 1e9, 1, hooks.custom, step, &vm);
         SafetyHooks safety = null_safety_hooks();
         safety.request_safety_stop(safety.ctx);
         safety.check_limits(safety.ctx, nullptr);
@@ -845,6 +853,10 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         for (int i = 0; i < 2; ++i) {
             snap.actual[i] = runtime[i].actual;
             snap.target[i] = runtime[i].desired_goal;
+            snap.zero[i] = runtime[i].zero;
+            snap.have_zero[i] = runtime[i].have_zero;
+            snap.move_seq[i] = runtime[i].move_seq;
+            snap.zero_seq[i] = runtime[i].zero_seq;
             snap.statusword[i] = runtime[i].statusword;
             snap.controlword[i] = hold_cw[i];
             snap.cia_state[i] = (uint8_t)cia402_state_from_statusword(runtime[i].statusword);
@@ -904,7 +916,10 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             std::snprintf(ev.text, sizeof ev.text, "WKC不完整，IO不作为有效采样");
             rt_log_push(ev);
         }
-        if (hooks.publish) hooks.publish(hooks.ctx, snap);
+        if (hooks.publish) {
+            snap.master_s = vm.s_cmd;
+            hooks.publish(hooks.ctx, snap);
+        }
         if (any_dc) {
             ecrt_master_sync_reference_clock_to(master, now_ns);
             ecrt_master_sync_slave_clocks(master);

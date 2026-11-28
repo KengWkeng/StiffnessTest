@@ -9,12 +9,16 @@
 #include "DataRecorder.h"
 #include "ethercat/EthercatCycle.h"
 #include "devices/EthercatAxis.h"
+#include "ethercat/cycle_core.h"
+#include "ethercat/cia402.h"
+#include "ethercat/axis_units.h"
 #include "devices/EthercatLoadCell.h"
 #include "ethercat/session_log.h"
 #include "ethercat/igh_session.h"
 #include <QMetaObject>
 #include <QThread>
 #include <cmath>
+#include <algorithm>
 
 namespace {
 
@@ -123,6 +127,7 @@ bool ExperimentRunner::connectBus(ModbusRtuAdapter *adapter)
         connect(m_cycle, &EthercatCycle::snapshotTick, this, &ExperimentRunner::onCycleSnapshotTick);
         connect(m_cycle, &EthercatCycle::logLine, this, &ExperimentRunner::onCycleLogLine);
         connect(m_cycle, &EthercatCycle::phaseChanged, this, &ExperimentRunner::onBusPhaseChanged);
+        connect(m_cycle, &EthercatCycle::commandResult, this, &ExperimentRunner::onCycleCommandResult);
         if (!m_cycle->start(app)) {
             m_busConnecting = false;
             m_initError = "周期线程已在运行或无法启动";
@@ -187,6 +192,14 @@ void ExperimentRunner::onBusPhaseChanged(int phase)
         startDispBuses();
         wireDeviceSignals();
         m_lastMotorPositions.resize(m_motorPtrs.size());
+        m_zeroSet = false;
+        for (const auto& ax : app.axes) {
+            if (ax.enabled && ax.zero_counts) {
+                m_zeroSet = true;
+                m_hasEverSetZero = true;
+            }
+        }
+        m_pendingZeroPersist = false;
         m_busConnecting = false;
         m_busConnected = true;
         session_log_line(LOG_INFO, "session", "-", m_cycle && m_cycle->simMode() ? "模拟域已运行（不是现场硬件）" : "硬件周期已进入 OP");
@@ -213,6 +226,28 @@ void ExperimentRunner::onCycleSnapshotTick()
     if (!m_cycle->latest(s)) return;
     for (auto* ax : m_ecatAxes) ax->applySnap(s);
     if (m_ecatLoad) m_ecatLoad->applySnap(s);
+    if (m_pendingZeroPersist && !m_ecatAxes.isEmpty()) {
+        bool all = true;
+        int32_t zeros[2] = {0, 0};
+        for (auto* ax : m_ecatAxes) {
+            if (!ax) continue;
+            int i = ax->index();
+            if (i < 0 || i > 1) { all = false; break; }
+            if (!s.have_zero[i] || s.zero_seq[i] <= m_zeroSeqAtRequest[i])
+                all = false;
+            zeros[i] = s.zero[i];
+        }
+        if (all) {
+            m_pendingZeroPersist = false;
+            m_zeroSet = true;
+            m_hasEverSetZero = true;
+            QString err;
+            if (!m_config->persistZeroCounts(zeros, &err))
+                emit errorOccurred(QString("零点已锁存，但写回配置失败：%1").arg(err));
+            emit zeroSetComplete();
+        }
+    }
+    pollEstopHome();
 }
 
 void ExperimentRunner::onCycleLogLine(const QString &text)
@@ -266,6 +301,8 @@ void ExperimentRunner::requestBusStop(const char *why)
 void ExperimentRunner::finishBusCleanup(bool failed, const QString &why)
 {
     ++m_cleanupGen;
+    abortEstopHome(QStringLiteral("连接已断开，回原点已中止"), false);
+    clearManualMoveBusy(QStringLiteral("总线断开"));
     session_log_line(failed ? LOG_ERROR : LOG_INFO, "session", "-",
                      qPrintable(QString("finishBusCleanup begin failed=%1 %2").arg(int(failed)).arg(why)));
     if (m_cycle && m_cycle->threadJoinable()) {
@@ -337,11 +374,18 @@ void ExperimentRunner::wireDeviceSignals()
             m_lastMotorPositions[i] = p;
             emit motorPositionUpdated(i, p);
         });
+        connect(motor, &IMotor::rawEncoderChanged, this, [this, i](int32_t counts, bool valid) {
+            emit motorRawEncoderUpdated(i, counts, valid);
+        });
         connect(motor, &IMotor::statusChanged, this, [this, i](MotorStatus s) {
             emit motorStatusUpdated(i, s);
+            if (m_manualMoveBusy && (s.fault || (s.feedbackValid && s.axisConfigured && !s.enabled)))
+                clearManualMoveBusy(s.fault ? QStringLiteral("电机故障") : QStringLiteral("掉使能"));
         });
         connect(motor, &IMotor::faultOccurred, this, [this](int code) {
             emit errorOccurred(QString("电机故障, statusword=0x%1").arg(code, 4, 16, QChar('0')));
+            clearManualMoveBusy(QStringLiteral("电机故障"));
+            m_coordinator->resetMoveSession();
         });
         connect(motor, &IMotor::errorOccurred, this, [this](const QString& msg) {
             emit errorOccurred(msg);
@@ -355,6 +399,8 @@ void ExperimentRunner::wireDeviceSignals()
     });
     connect(m_coordinator, &MotorCoordinator::syncFault, this, [this]() {
         emit errorOccurred("电机同步故障");
+        clearManualMoveBusy(QStringLiteral("同步故障"));
+        m_coordinator->resetMoveSession();
     });
     if (m_loadCell) {
         connect(m_loadCell, &ILoadCell::forceRead, this, [this](double r1, double r2, double d1, double d2) {
@@ -368,23 +414,32 @@ void ExperimentRunner::wireDeviceSignals()
 void ExperimentRunner::requestEnable(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
-    if (!m || !m_busConnected) return;
-    for (auto* ax : m_ecatAxes) {
-        if (ax && (m & (1u << ax->index()))) ax->requestEnable();
-    }
+    if (!m || !m_busConnected || !m_cycle) return;
+    MotionCmd cmd;
+    cmd.type = CMD_ENABLE;
+    cmd.axis_mask = m;
+    m_cycle->submit(cmd);
 }
 void ExperimentRunner::requestDisable(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
-    if (!m || !m_busConnected) return;
-    for (auto* ax : m_ecatAxes) {
-        if (ax && (m & (1u << ax->index()))) ax->requestDisable();
-    }
+    if (!m || !m_busConnected || !m_cycle) return;
+    abortEstopHome(QStringLiteral("取消使能，回原点已中止"), false);
+    clearManualMoveBusy(QStringLiteral("取消使能"));
+    m_coordinator->resetMoveSession();
+    MotionCmd cmd;
+    cmd.type = CMD_DISABLE;
+    cmd.axis_mask = m;
+    m_cycle->submit(cmd);
 }
 void ExperimentRunner::requestQuickStop(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
     if (!m) return;
+    if (m_estopHome.phase != EstopHomePhase::Idle && m_estopHome.phase != EstopHomePhase::WaitStop)
+        abortEstopHome(QStringLiteral("回原点过程被急停打断，已保持快停锁存"), false);
+    clearManualMoveBusy(QStringLiteral("急停"));
+    m_coordinator->resetMoveSession();
     if (m_cycle) m_cycle->requestQuickStop(m);
     for (auto* ax : m_ecatAxes) {
         if (ax && (m & (1u << ax->index()))) ax->requestQuickStop();
@@ -393,10 +448,11 @@ void ExperimentRunner::requestQuickStop(int axisMask)
 void ExperimentRunner::clearQuickStop(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
-    if (!m || !m_busConnected) return;
-    for (auto* ax : m_ecatAxes) {
-        if (ax && (m & (1u << ax->index()))) ax->clearQuickStop();
-    }
+    if (!m || !m_busConnected || !m_cycle) return;
+    MotionCmd cmd;
+    cmd.type = CMD_CLEAR_QUICKSTOP;
+    cmd.axis_mask = m;
+    m_cycle->submit(cmd);
 }
 
 
@@ -439,8 +495,48 @@ void ExperimentRunner::emitAllOnlineState()
 
 void ExperimentRunner::setState(ExperimentState s)
 {
+    if (s != ExperimentState::ManualTest)
+        clearManualMoveBusy(QStringLiteral("离开手动模式"));
     m_state = s;
     emit stateChanged(s);
+}
+
+void ExperimentRunner::setManualMoveBusy(uint32_t seq)
+{
+    m_manualMoveSeq = seq;
+    if (m_manualMoveBusy) return;
+    m_manualMoveBusy = true;
+    emit manualMoveBusyChanged(true);
+}
+
+void ExperimentRunner::clearManualMoveBusy(const QString &why)
+{
+    if (!m_manualMoveBusy) return;
+    m_manualMoveBusy = false;
+    m_manualMoveSeq = 0;
+    if (!why.isEmpty())
+        session_log_line(LOG_INFO, "session", "-",
+                         qPrintable(QString("手动运动锁解除: %1").arg(why)));
+    emit manualMoveBusyChanged(false);
+}
+
+void ExperimentRunner::onCycleCommandResult(uint32_t seq, uint8_t type, uint8_t ack, uint8_t reason, uint8_t axis_mask)
+{
+    Q_UNUSED(type);
+    Q_UNUSED(axis_mask);
+    if (m_estopHome.phase != EstopHomePhase::Idle && m_estopHome.cmd_sent && seq == m_estopHome.cmd_seq) {
+        if (ack == ACK_REJECTED || ack == ACK_EXPIRED || ack == ACK_OLD_EPOCH || ack == ACK_TIMEOUT) {
+            abortEstopHome(QString("急停并回原点命令未接受 ack=%1 reason=%2").arg(int(ack)).arg(int(reason)), true);
+            return;
+        }
+    }
+    if (!m_manualMoveBusy || seq != m_manualMoveSeq) return;
+    if (ack == ACK_REJECTED || ack == ACK_EXPIRED || ack == ACK_OLD_EPOCH || ack == ACK_TIMEOUT) {
+        m_coordinator->resetMoveSession();
+        const QString why = QString("命令未接受 ack=%1 reason=%2").arg(int(ack)).arg(int(reason));
+        emit errorOccurred(QString("同步运动未执行（%1）").arg(why));
+        clearManualMoveBusy(why);
+    }
 }
 
 // ==================== 模式切换 ====================
@@ -480,8 +576,36 @@ void ExperimentRunner::moveMotor(int motorIndex, double target_mm, quint16 speed
     m_motorPtrs[motorIndex]->moveToPosition(target_mm, speed);
 }
 
-void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
+void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed, bool allowWhenBusy)
 {
+    Q_UNUSED(speed);
+    if (m_state == ExperimentState::ManualTest && m_manualMoveBusy && !allowWhenBusy) {
+        emit errorOccurred("手动运动尚未完成，忽略新的目标点");
+        return;
+    }
+    if (m_cycle && !m_ecatAxes.isEmpty()) {
+        bool ok = false;
+        int32_t s = m_ecatAxes.first()->toRelativeCounts(target_mm, &ok);
+        if (!ok) {
+            emit errorOccurred("同步目标超出计数范围");
+            return;
+        }
+        m_coordinator->resetMoveSession();
+        MotionCmd cmd;
+        cmd.type = CMD_ABSOLUTE;
+        cmd.axis_mask = connectedAxisMask();
+        cmd.value[0] = s;
+        cmd.value[1] = s;
+        uint32_t seq = 0;
+        if (!m_cycle->submit(cmd, &seq)) {
+            emit errorOccurred("同步运动命令未能入队");
+            return;
+        }
+        m_coordinator->beginSyncMove();
+        if (m_state == ExperimentState::ManualTest)
+            setManualMoveBusy(seq);
+        return;
+    }
     m_coordinator->syncMoveToPosition(target_mm, speed);
 }
 
@@ -489,6 +613,25 @@ void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed)
 
 void ExperimentRunner::setMotorZero()
 {
+    if (m_cycle && !m_ecatAxes.isEmpty()) {
+        BusSnapshot cur{};
+        if (m_cycle->latest(cur)) {
+            m_zeroSeqAtRequest[0] = cur.zero_seq[0];
+            m_zeroSeqAtRequest[1] = cur.zero_seq[1];
+        } else {
+            m_zeroSeqAtRequest[0] = 0;
+            m_zeroSeqAtRequest[1] = 0;
+        }
+        MotionCmd cmd;
+        cmd.type = CMD_SET_ZERO;
+        cmd.axis_mask = connectedAxisMask();
+        if (!m_cycle->submit(cmd)) {
+            emit errorOccurred("归零命令未能入队");
+            return;
+        }
+        m_pendingZeroPersist = true;
+        return;
+    }
     m_coordinator->syncSetZero();
 }
 
@@ -506,6 +649,10 @@ void ExperimentRunner::zeroDisplacementSensors()
 
 void ExperimentRunner::startAutoExperiment()
 {
+    if (isEstopHomeRunning()) {
+        emit errorOccurred(QStringLiteral("正在急停并回原点，请等待完成后再开始自动实验"));
+        return;
+    }
     // 允许从 Ready 状态直接开始新实验（用户在 AUTO 标签页里重复点击是很常见的需求）
     if (m_state == ExperimentState::Ready) {
         if (!m_zeroSet) return;
@@ -522,8 +669,7 @@ void ExperimentRunner::startAutoExperiment()
     double firstPos = m_lastMotorPositions.isEmpty() ? 0.0 : m_lastMotorPositions.first();
     if (std::abs(firstPos) > ZERO_TOLERANCE_MM) {
         m_preStartReturnToZeroPending = true;
-        double speed = configuredSpeed(m_config);
-        m_coordinator->syncMoveToPosition(0.0, speed);
+        syncMoveToPosition(0.0, configuredSpeed(m_config), true);
         m_autoSubState = AutoSubState::MovingToTarget;
         return;
     }
@@ -541,18 +687,32 @@ void ExperimentRunner::resetAutoProgress()
     m_preStartReturnToZeroPending = false;
 
     const auto &cfg = m_config->autoTestConfig();
-    int totalSteps = static_cast<int>(cfg.endPosition_mm / cfg.stepInterval_mm);
+    const int totalSteps = (cfg.stepInterval_mm > 0)
+        ? static_cast<int>(std::floor(std::abs(cfg.endPosition_mm) / cfg.stepInterval_mm + 1e-12))
+        : 0;
     emit autoProgressUpdated(0, cfg.rounds, 0, totalSteps);
 }
 
 bool ExperimentRunner::isAutoExperimentRunning() const
 {
+    if (isEstopHomeRunning())
+        return true;
     if (m_state != ExperimentState::AutoTest)
         return false;
 
     // 运行中的状态：正在移动或停留等待（不允许切出页面）
     return m_autoSubState == AutoSubState::MovingToTarget ||
            m_autoSubState == AutoSubState::DwellWaiting;
+}
+
+bool ExperimentRunner::isEstopHomeRunning() const
+{
+    return m_estopHome.phase != EstopHomePhase::Idle;
+}
+
+QString ExperimentRunner::estopHomePhaseName() const
+{
+    return estopHomePhaseLabel(m_estopHome.phase);
 }
 
 bool ExperimentRunner::motorsAtZeroPosition(double toleranceMm) const
@@ -570,7 +730,10 @@ bool ExperimentRunner::motorsAtZeroPosition(double toleranceMm) const
 void ExperimentRunner::advanceAutoSequence()
 {
     const auto &cfg = m_config->autoTestConfig();
-    int totalSteps = static_cast<int>(cfg.endPosition_mm / cfg.stepInterval_mm);
+    const int totalSteps = (cfg.stepInterval_mm > 0)
+        ? static_cast<int>(std::floor(std::abs(cfg.endPosition_mm) / cfg.stepInterval_mm + 1e-12))
+        : 0;
+    const double dir = (cfg.endPosition_mm < 0.0) ? -1.0 : 1.0;
 
     if (m_loading) {
         m_autoStep++;
@@ -586,8 +749,7 @@ void ExperimentRunner::advanceAutoSequence()
             m_autoRound++;
             emit autoProgressUpdated(m_autoRound, cfg.rounds, 0, totalSteps);
             if (m_autoRound >= cfg.rounds) {
-                double speed = configuredSpeed(m_config);
-                m_coordinator->syncMoveToPosition(0.0, speed);
+                syncMoveToPosition(0.0, configuredSpeed(m_config), true);
                 resetAutoProgress();
                 setState(ExperimentState::Ready);
                 return;
@@ -597,15 +759,20 @@ void ExperimentRunner::advanceAutoSequence()
         }
     }
 
-    m_currentTarget_mm = m_autoStep * cfg.stepInterval_mm;
-    double speed = configuredSpeed(m_config);
-    m_coordinator->syncMoveToPosition(m_currentTarget_mm, speed);
+    m_currentTarget_mm = m_autoStep * cfg.stepInterval_mm * dir;
+    syncMoveToPosition(m_currentTarget_mm, configuredSpeed(m_config), true);
     m_autoSubState = AutoSubState::MovingToTarget;
     emit autoProgressUpdated(m_autoRound + 1, cfg.rounds, m_autoStep, totalSteps);
 }
 
 void ExperimentRunner::onMotorTargetReached()
 {
+    if (m_state == ExperimentState::ManualTest)
+        clearManualMoveBusy(QStringLiteral("到位"));
+    if (m_estopHome.phase == EstopHomePhase::WaitHome) {
+        finishEstopHome(true, QStringLiteral("已回到原点"));
+        return;
+    }
     if (m_state != ExperimentState::AutoTest) return;
 
     // 特殊处理：启动前的安全回零已完成
@@ -760,9 +927,232 @@ void ExperimentRunner::stopAllMotors()
 
 void ExperimentRunner::stopAutoAndReturn()
 {
+    estopAndReturnToOrigin();
+}
+
+QString ExperimentRunner::estopHomePhaseLabel(EstopHomePhase p)
+{
+    switch (p) {
+    case EstopHomePhase::Idle: return QStringLiteral("idle");
+    case EstopHomePhase::WaitStop: return QStringLiteral("wait-stop");
+    case EstopHomePhase::WaitClear: return QStringLiteral("wait-clear");
+    case EstopHomePhase::WaitEnable: return QStringLiteral("wait-enable");
+    case EstopHomePhase::WaitHome: return QStringLiteral("wait-home");
+    }
+    return QStringLiteral("idle");
+}
+
+bool ExperimentRunner::allEnabledAxesAllowMotion() const
+{
+    bool any = false;
+    for (const auto& ax : m_config->appJson().axes) {
+        if (!ax.enabled) continue;
+        any = true;
+        if (!ax.allow_motion) return false;
+    }
+    return any;
+}
+
+void ExperimentRunner::beginEstopHomePhase(EstopHomePhase phase, qint64 timeout_ms)
+{
+    m_estopHome.phase = phase;
+    m_estopHome.cmd_sent = false;
+    m_estopHome.cmd_seq = 0;
+    m_estopHome.stable_ticks = 0;
+    m_estopHome.have_last[0] = m_estopHome.have_last[1] = false;
+    m_estopHome.timeout_ms = timeout_ms;
+    m_estopHome.timer.restart();
+    session_log_line(LOG_INFO, "session", "-",
+                     qPrintable(QString("急停并回原点阶段 %1 timeout=%2ms")
+                                .arg(estopHomePhaseLabel(phase)).arg(timeout_ms)));
+    emit estopHomePhaseChanged(estopHomePhaseLabel(phase));
+}
+
+void ExperimentRunner::finishEstopHome(bool ok, const QString &msg)
+{
+    if (m_estopHome.phase == EstopHomePhase::Idle) return;
+    m_estopHome = EstopHomeState{};
+    emit estopHomePhaseChanged(QStringLiteral("idle"));
+    if (m_state == ExperimentState::AutoTest)
+        setState(ExperimentState::Ready);
+    if (ok)
+        session_log_line(LOG_INFO, "session", "-", qPrintable(msg));
+    else
+        session_log_line(LOG_WARN, "session", "-", qPrintable(msg));
+    emit estopHomeFinished(ok, msg);
+    if (!ok)
+        emit errorOccurred(msg);
+}
+
+void ExperimentRunner::abortEstopHome(const QString &why, bool keep_quickstop)
+{
+    if (m_estopHome.phase == EstopHomePhase::Idle) return;
+    const bool need_qs = keep_quickstop;
+    m_estopHome = EstopHomeState{};
+    emit estopHomePhaseChanged(QStringLiteral("idle"));
+    if (need_qs && m_cycle) {
+        const uint8_t m = connectedAxisMask();
+        if (m) {
+            m_cycle->requestQuickStop(m);
+            for (auto* ax : m_ecatAxes) {
+                if (ax && (m & (1u << ax->index()))) ax->requestQuickStop();
+            }
+        }
+    }
+    session_log_line(LOG_WARN, "session", "-", qPrintable(why));
+    if (m_state == ExperimentState::AutoTest)
+        setState(ExperimentState::Ready);
+    emit estopHomeFinished(false, why);
+    emit errorOccurred(why);
+}
+
+void ExperimentRunner::estopAndReturnToOrigin()
+{
+    if (isEstopHomeRunning())
+        return;
+    m_dwellTimer.stop();
     resetAutoProgress();
     m_coordinator->resetMoveSession();
-    emergencyStop();
+    if (!m_busConnected || !m_cycle) {
+        emit errorOccurred(QStringLiteral("设备未连接，无法急停并回原点"));
+        return;
+    }
+    beginEstopHomePhase(EstopHomePhase::WaitStop, 5000);
+    requestQuickStop(-1);
+}
+
+void ExperimentRunner::pollEstopHome()
+{
+    if (m_estopHome.phase == EstopHomePhase::Idle) return;
+    if (!m_busConnected || !m_cycle) {
+        abortEstopHome(QStringLiteral("连接已断开，回原点已中止"), false);
+        return;
+    }
+    if (m_estopHome.timer.isValid() && m_estopHome.timeout_ms > 0
+        && m_estopHome.timer.elapsed() > m_estopHome.timeout_ms) {
+        abortEstopHome(QStringLiteral("急停并回原点等待超时，已保持快停"), true);
+        return;
+    }
+    BusSnapshot s;
+    if (!m_cycle->latest(s)) return;
+    const uint8_t mask = connectedAxisMask();
+    if (!mask) {
+        abortEstopHome(QStringLiteral("没有已启用的电机，已中止回原点"), true);
+        return;
+    }
+
+    auto each = [&](auto fn) {
+        for (int i = 0; i < 2; ++i) {
+            if (!(mask & (1u << i))) continue;
+            fn(i);
+        }
+    };
+
+    each([&](int i) {
+        if (s.fault[i] && m_estopHome.phase != EstopHomePhase::Idle) {
+            /* handled below */
+        }
+    });
+    bool faulted = false;
+    each([&](int i) { if (s.fault[i]) faulted = true; });
+    if (faulted) {
+        abortEstopHome(QStringLiteral("电机故障，回原点已中止并保持快停"), true);
+        return;
+    }
+
+    switch (m_estopHome.phase) {
+    case EstopHomePhase::WaitStop: {
+        bool ready = true;
+        each([&](int i) {
+            const Cia402State st = cia402_state_from_statusword(s.statusword[i]);
+            const bool stopped = s.qs_latched[i] || s.qs_active[i]
+                || st == CIA402_QUICK_STOP || st == CIA402_SWITCH_ON_DISABLED;
+            if (!stopped) ready = false;
+            if (!m_estopHome.have_last[i]) {
+                m_estopHome.last_actual[i] = s.actual[i];
+                m_estopHome.have_last[i] = true;
+                ready = false;
+            } else if (std::llabs((long long)s.actual[i] - m_estopHome.last_actual[i]) > 2) {
+                m_estopHome.last_actual[i] = s.actual[i];
+                m_estopHome.stable_ticks = 0;
+                ready = false;
+            }
+        });
+        if (!ready) {
+            m_estopHome.stable_ticks = 0;
+            break;
+        }
+        ++m_estopHome.stable_ticks;
+        if (m_estopHome.stable_ticks < 3) break;
+        if (!allEnabledAxesAllowMotion()) {
+            abortEstopHome(QStringLiteral("当前配置不允许运动（allowMotion=false），已急停但无法回原点"), true);
+            return;
+        }
+        beginEstopHomePhase(EstopHomePhase::WaitClear, 3000);
+        MotionCmd cmd;
+        cmd.type = CMD_CLEAR_QUICKSTOP;
+        cmd.axis_mask = mask;
+        m_estopHome.cmd_sent = m_cycle->submit(cmd, &m_estopHome.cmd_seq);
+        if (!m_estopHome.cmd_sent) {
+            abortEstopHome(QStringLiteral("清除快停命令未能入队"), true);
+            return;
+        }
+        break;
+    }
+    case EstopHomePhase::WaitClear: {
+        bool cleared = true;
+        each([&](int i) { if (s.qs_latched[i]) cleared = false; });
+        if (!cleared) break;
+        beginEstopHomePhase(EstopHomePhase::WaitEnable, 5000);
+        MotionCmd cmd;
+        cmd.type = CMD_ENABLE;
+        cmd.axis_mask = mask;
+        m_estopHome.cmd_sent = m_cycle->submit(cmd, &m_estopHome.cmd_seq);
+        if (!m_estopHome.cmd_sent) {
+            abortEstopHome(QStringLiteral("重新使能命令未能入队"), true);
+            return;
+        }
+        break;
+    }
+    case EstopHomePhase::WaitEnable: {
+        bool en = true;
+        each([&](int i) { if (!s.operation_enabled[i]) en = false; });
+        if (!en) break;
+        double vmax = 0;
+        int32_t max_abs = 0;
+        for (const auto& ax : m_config->appJson().axes) {
+            if (ax.enabled && ax.max_speed) vmax = std::max(vmax, *ax.max_speed);
+        }
+        each([&](int i) {
+            const int32_t rel = s.actual[i] - s.zero[i];
+            max_abs = std::max(max_abs, (int32_t)std::llabs((long long)rel));
+        });
+        qint64 to = 30000;
+        if (vmax > 0)
+            to = (qint64)((double)max_abs / vmax * 2000.0) + 3000;
+        if (to < 3000) to = 3000;
+        if (to > 120000) to = 120000;
+        beginEstopHomePhase(EstopHomePhase::WaitHome, to);
+        /* 使用轴配置的 maxSpeed（虚拟主轴轨迹限幅），不是更低的实验速度。 */
+        syncMoveToPosition(0.0, configuredSpeed(m_config), true);
+        break;
+    }
+    case EstopHomePhase::WaitHome: {
+        bool at = true;
+        bool any = false;
+        each([&](int i) {
+            any = true;
+            const int32_t rel = s.actual[i] - s.zero[i];
+            if (!(s.at_target[i] || std::llabs((long long)rel) <= 2))
+                at = false;
+        });
+        if (any && at)
+            finishEstopHome(true, QStringLiteral("已回到原点"));
+        break;
+    }
+    case EstopHomePhase::Idle:
+        break;
+    }
 }
 
 void ExperimentRunner::emergencyStopOnly()
@@ -773,7 +1163,7 @@ void ExperimentRunner::emergencyStopOnly()
 
 void ExperimentRunner::goHome()
 {
-    m_coordinator->syncMoveToPosition(0.0, configuredSpeed(m_config));
+    syncMoveToPosition(0.0, configuredSpeed(m_config), true);
 }
 
 void ExperimentRunner::emergencyStop()

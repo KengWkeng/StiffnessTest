@@ -1,4 +1,5 @@
 #include "cycle_core.h"
+#include "axis_units.h"
 
 #include <cmath>
 #include <cstdint>
@@ -47,6 +48,77 @@ bool axis_fault(const AxisRuntime& a)
     return st == CIA402_FAULT || st == CIA402_FAULT_REACTION;
 }
 
+int mask_bits(uint8_t m)
+{
+    return ((m & 1u) ? 1 : 0) + ((m & 2u) ? 1 : 0);
+}
+
+uint8_t enabled_present_mask(const AxisRuntime axis[2])
+{
+    uint8_t m = 0;
+    for (int a = 0; a < 2; ++a)
+        if (axis[a].enabled && axis[a].present) m = (uint8_t)(m | (1u << a));
+    return m;
+}
+
+/* 命令覆盖全部当前启用轴，或掩码含多于 1 轴：走虚拟主轴。单轴微调走本轴轨迹。 */
+bool use_virtual_master(uint8_t cmd_mask, uint8_t enabled_mask)
+{
+    uint8_t m = (uint8_t)(cmd_mask & enabled_mask & 0x3u);
+    if (m == 0) return false;
+    if (mask_bits(m) > 1) return true;
+    return m == (uint8_t)(enabled_mask & 0x3u);
+}
+
+int first_bit(uint8_t m)
+{
+    if (m & 1u) return 0;
+    if (m & 2u) return 1;
+    return 0;
+}
+
+bool map_s(const AxisRuntime& a, int32_t s, int32_t& out)
+{
+    bool ok = false;
+    out = map_s_to_target(a.zero, a.direction, s, ok);
+    return ok;
+}
+
+int32_t rel_s(const AxisRuntime& a, int32_t counts, bool& ok)
+{
+    return rel_s_from_actual(counts, a.zero, a.direction, ok);
+}
+
+void latch_pending(AxisRuntime& a, const MotionCmd& c, uint64_t now_ns)
+{
+    a.pending_seq = c.seq;
+    a.pending_type = c.type;
+    a.pending_since_ns = now_ns;
+}
+
+void ensure_master_limits(VirtualMaster& vm, const AxisRuntime axis[2])
+{
+    if (vm.limits.max_speed > 0 && vm.limits.max_accel > 0) return;
+    for (int a = 0; a < 2; ++a) {
+        if (!axis[a].enabled) continue;
+        if (!(vm.limits.max_speed > 0)) vm.limits.max_speed = axis[a].limits.max_speed;
+        if (!(vm.limits.max_accel > 0)) vm.limits.max_accel = axis[a].limits.max_accel;
+        if (!(vm.limits.max_jerk > 0)) vm.limits.max_jerk = axis[a].limits.max_jerk;
+        if (vm.limits.mode == TRAJ_NONE) vm.limits.mode = axis[a].limits.mode;
+        break;
+    }
+}
+
+void align_master_to_rel(VirtualMaster& vm, double s0)
+{
+    track_align(vm.track, s0);
+    int32_t q = 0;
+    if (overflow_i32(s0, q)) vm.s_cmd = q;
+    else vm.s_cmd = 0;
+    if (!vm.move_outstanding) vm.s_goal = vm.s_cmd;
+    vm.aligned = true;
+}
+
 } // namespace
 
 const char* cmd_type_name(uint8_t type)
@@ -59,6 +131,7 @@ const char* cmd_type_name(uint8_t type)
     case CMD_SWITCH_LAW: return "LAW";
     case CMD_QUICKSTOP: return "QUICKSTOP";
     case CMD_CLEAR_QUICKSTOP: return "CLEAR_QS";
+    case CMD_SET_ZERO: return "SET_ZERO";
     default: return "UNK";
     }
 }
@@ -118,7 +191,8 @@ bool axis_in_target_window(const AxisRuntime& a, int32_t tol_counts)
 }
 
 void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
-                      uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out)
+                      uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out,
+                      VirtualMaster* master)
 {
     int order[8];
     int norder = 0;
@@ -140,15 +214,34 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
             push_ack(out, c, ACK_REJECTED, REJ_MASK);
             continue;
         }
-        uint8_t eff_mask = (uint8_t)(c.axis_mask & 0x3u);
-        for (int a = 0; a < 2; ++a) {
-            if ((eff_mask & (1u << a)) && (!axis[a].enabled || !axis[a].present))
-                eff_mask = (uint8_t)(eff_mask & ~(1u << a));
+
+        const bool strict_mask = (c.type == CMD_ABSOLUTE || c.type == CMD_DELTA
+                                  || c.type == CMD_ENABLE || c.type == CMD_SET_ZERO);
+        uint8_t orig = (uint8_t)(c.axis_mask & 0x3u);
+        uint8_t eff_mask = orig;
+        uint8_t reason_pre = REJ_NONE;
+        bool pre_ok = true;
+        if (strict_mask) {
+            for (int a = 0; a < 2; ++a) {
+                if ((orig & (1u << a)) == 0) continue;
+                if (!axis[a].enabled) { pre_ok = false; reason_pre = REJ_AXIS_DISABLED; }
+                else if (!axis[a].present) { pre_ok = false; if (reason_pre == REJ_NONE) reason_pre = REJ_NOT_PRESENT; }
+            }
+            if (!pre_ok) {
+                push_ack(out, c, ACK_REJECTED, reason_pre);
+                continue;
+            }
+        } else {
+            for (int a = 0; a < 2; ++a) {
+                if ((eff_mask & (1u << a)) && (!axis[a].enabled || !axis[a].present))
+                    eff_mask = (uint8_t)(eff_mask & ~(1u << a));
+            }
+            if (eff_mask == 0) {
+                push_ack(out, c, ACK_REJECTED, REJ_MASK);
+                continue;
+            }
         }
-        if (eff_mask == 0) {
-            push_ack(out, c, ACK_REJECTED, REJ_MASK);
-            continue;
-        }
+
         MotionCmd cmd = c;
         cmd.axis_mask = eff_mask;
 
@@ -156,7 +249,7 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
             bool ok = true;
             uint8_t reason = REJ_NONE;
             for (int a = 0; a < 2; ++a) {
-                if ((c.axis_mask & (1u << a)) == 0) continue;
+                if ((cmd.axis_mask & (1u << a)) == 0) continue;
                 if (!axis[a].enabled) { ok = false; reason = REJ_AXIS_DISABLED; continue; }
                 if (axis[a].qs_latched) { ok = false; reason = REJ_QS_LATCHED; continue; }
                 if (axis_operation(axis[a])) { ok = false; reason = REJ_NOT_ENABLED; continue; }
@@ -170,6 +263,7 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
             continue;
         }
 
+        /* 先对全部目标轴做检查，通过后再统一写入，避免一轴成功一轴拒绝。 */
         bool ok = true;
         uint8_t reason = REJ_NONE;
         int touched = 0;
@@ -178,46 +272,102 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
             ++touched;
             if (!axis[a].enabled) { ok = false; reason = REJ_AXIS_DISABLED; continue; }
             if (!axis[a].present) { ok = false; reason = REJ_NOT_PRESENT; continue; }
-
             if (c.type == CMD_ENABLE) {
-                if (axis[a].qs_latched) { ok = false; reason = REJ_QS_LATCHED; continue; }
-                if (axis_fault(axis[a])) { ok = false; reason = REJ_FAULT; continue; }
-                if (!axis[a].mode_confirmed) { ok = false; reason = REJ_MODE; continue; }
-                if (!axis[a].dc_ready) { ok = false; reason = REJ_DC; continue; }
-                if (!axis[a].allow_motion) { ok = false; reason = REJ_ALLOW_MOTION; continue; }
+                if (axis[a].qs_latched) { ok = false; reason = REJ_QS_LATCHED; }
+                else if (axis_fault(axis[a])) { ok = false; reason = REJ_FAULT; }
+                else if (!axis[a].mode_confirmed) { ok = false; reason = REJ_MODE; }
+                else if (!axis[a].dc_ready) { ok = false; reason = REJ_DC; }
+                else if (!axis[a].allow_motion) { ok = false; reason = REJ_ALLOW_MOTION; }
+            } else if (c.type == CMD_ABSOLUTE || c.type == CMD_DELTA) {
+                if (axis[a].qs_latched) { ok = false; reason = REJ_QS_LATCHED; }
+                else if (!axis[a].operation_requested) { ok = false; reason = REJ_NOT_ENABLED; }
+            } else if (c.type == CMD_SET_ZERO) {
+                /* 允许未使能时锁存当前编码器作为零点。 */
+            } else if (c.type == CMD_DISABLE || c.type == CMD_QUICKSTOP || c.type == CMD_CLEAR_QUICKSTOP) {
+            } else {
+                ok = false;
+                reason = REJ_BAD_TYPE;
+            }
+        }
+        if (touched == 0) { ok = false; if (reason == REJ_NONE) reason = REJ_MASK; }
+
+        /* 运动目标：先算出相对 s 并检查映射溢出，失败则整条命令不落地。 */
+        bool master_move = false;
+        int32_t s_target = 0;
+        int32_t abs_goal[2] = {0, 0};
+        if (ok && (c.type == CMD_ABSOLUTE || c.type == CMD_DELTA)) {
+            uint8_t en_mask = enabled_present_mask(axis);
+            master_move = (master != nullptr) && use_virtual_master(cmd.axis_mask, en_mask);
+            int fb = first_bit(cmd.axis_mask);
+            if (master_move) {
+                if (c.type == CMD_ABSOLUTE) {
+                    s_target = (cmd.axis_mask & 1u) ? c.value[0] : c.value[fb];
+                    if (c.value[fb] != 0 && c.value[0] == 0 && fb != 0) s_target = c.value[fb];
+                } else {
+                    int64_t sum = (int64_t)master->s_cmd + (int64_t)c.value[fb];
+                    if (c.value[0] != 0 && fb != 0) sum = (int64_t)master->s_cmd + (int64_t)c.value[0];
+                    if (sum > 2147483647LL || sum < -2147483648LL) { ok = false; reason = REJ_OVERFLOW; }
+                    else s_target = (int32_t)sum;
+                }
+                if (ok) {
+                    for (int a = 0; a < 2; ++a) {
+                        if ((cmd.axis_mask & (1u << a)) == 0) continue;
+                        if (!map_s(axis[a], s_target, abs_goal[a])) { ok = false; reason = REJ_OVERFLOW; break; }
+                    }
+                }
+            } else {
+                for (int a = 0; a < 2; ++a) {
+                    if ((cmd.axis_mask & (1u << a)) == 0) continue;
+                    int32_t s = c.value[a];
+                    if (c.type == CMD_DELTA) {
+                        bool rok = true;
+                        int32_t cur = rel_s(axis[a], axis[a].desired_goal, rok);
+                        if (!rok) { ok = false; reason = REJ_OVERFLOW; break; }
+                        int64_t sum = (int64_t)cur + (int64_t)s;
+                        if (sum > 2147483647LL || sum < -2147483648LL) { ok = false; reason = REJ_OVERFLOW; break; }
+                        s = (int32_t)sum;
+                    }
+                    if (!map_s(axis[a], s, abs_goal[a])) { ok = false; reason = REJ_OVERFLOW; break; }
+                    /* 暂存在 value 风格：用 abs_goal */
+                }
+            }
+        }
+
+        if (!ok) {
+            push_ack(out, c, ACK_REJECTED, reason);
+            continue;
+        }
+
+        for (int a = 0; a < 2; ++a) {
+            if ((cmd.axis_mask & (1u << a)) == 0) continue;
+            if (c.type == CMD_ENABLE) {
                 axis[a].fsm.goal = CIA402_GOAL_OPERATION;
                 if (!axis[a].operation_requested) {
                     axis[a].operation_requested = true;
                     track_align(axis[a].track, axis[a].actual);
                     axis[a].desired_goal = axis[a].actual;
                     axis[a].previous_emitted = axis[a].actual;
+                    axis[a].follow_master = false;
                 }
-                axis[a].pending_seq = c.seq;
-                axis[a].pending_type = CMD_ENABLE;
-                axis[a].pending_since_ns = now_ns;
+                latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_DISABLE) {
-                /* 取消使能不受 allowMotion / 模式确认 / 快停锁存以外的运动门限制。 */
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
-                if (axis[a].qs_latched) {
-                    /* 锁存仍在时先保持快停，直到显式解除。 */
+                axis[a].follow_master = false;
+                if (axis[a].qs_latched)
                     axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
-                } else {
+                else
                     axis[a].fsm.goal = CIA402_GOAL_DISABLE;
-                }
-                axis[a].pending_seq = c.seq;
-                axis[a].pending_type = CMD_DISABLE;
-                axis[a].pending_since_ns = now_ns;
+                latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_QUICKSTOP) {
                 axis[a].qs_latched = true;
                 axis[a].qs_sdo_want = true;
                 axis[a].qs_hold_cw = 0x0002;
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
+                axis[a].follow_master = false;
                 axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
-                axis[a].pending_seq = c.seq;
-                axis[a].pending_type = CMD_QUICKSTOP;
-                axis[a].pending_since_ns = now_ns;
+                latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_CLEAR_QUICKSTOP) {
                 axis[a].qs_latched = false;
                 axis[a].qs_sdo_want = false;
@@ -227,44 +377,129 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                 axis[a].qs_complete_seen = false;
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
+                axis[a].follow_master = false;
                 axis[a].fsm.goal = CIA402_GOAL_DISABLE;
                 track_align(axis[a].track, axis[a].actual);
                 axis[a].desired_goal = axis[a].actual;
                 axis[a].previous_emitted = axis[a].actual;
-                axis[a].pending_seq = c.seq;
-                axis[a].pending_type = CMD_CLEAR_QUICKSTOP;
-                axis[a].pending_since_ns = now_ns;
+                latch_pending(axis[a], cmd, now_ns);
+            } else if (c.type == CMD_SET_ZERO) {
+                axis[a].zero = axis[a].actual;
+                axis[a].have_zero = true;
+                axis[a].zero_seq++;
+                axis[a].desired_goal = axis[a].actual;
+                axis[a].previous_emitted = axis[a].actual;
+                axis[a].move_outstanding = false;
+                axis[a].follow_master = false;
+                axis[a].at_target_streak = 0;
+                track_align(axis[a].track, axis[a].actual);
+                latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_ABSOLUTE || c.type == CMD_DELTA) {
-                if (axis[a].qs_latched) { ok = false; reason = REJ_QS_LATCHED; continue; }
-                /* 运动必须先显式使能，不得凭旧状态字暗含使能。 */
-                if (!axis[a].operation_requested) {
-                    ok = false; reason = REJ_NOT_ENABLED; continue;
-                }
-                int32_t g = c.value[a];
-                if (c.type == CMD_DELTA) {
-                    int64_t sum = (int64_t)axis[a].desired_goal + (int64_t)c.value[a];
-                    if (sum > 2147483647LL || sum < -2147483648LL) { ok = false; reason = REJ_OVERFLOW; continue; }
-                    g = (int32_t)sum;
-                }
-                axis[a].desired_goal = g;
-                track_set_goal(axis[a].track, (double)g);
+                axis[a].desired_goal = abs_goal[a];
                 axis[a].move_outstanding = true;
                 axis[a].at_target_streak = 0;
-                axis[a].pending_seq = c.seq;
-                axis[a].pending_type = c.type;
-                axis[a].pending_since_ns = now_ns;
-            } else {
-                ok = false;
-                reason = REJ_BAD_TYPE;
+                axis[a].move_seq++;
+                if (master_move) {
+                    axis[a].follow_master = true;
+                } else {
+                    axis[a].follow_master = false;
+                    track_align(axis[a].track, (double)axis[a].previous_emitted);
+                    track_set_goal(axis[a].track, (double)abs_goal[a]);
+                }
+                latch_pending(axis[a], cmd, now_ns);
             }
         }
-        if (touched == 0) { ok = false; if (reason == REJ_NONE) reason = REJ_MASK; }
-        push_ack(out, c, ok ? ACK_APPLIED : ACK_REJECTED, reason);
+
+        if (c.type == CMD_SET_ZERO && master
+            && cmd.axis_mask == enabled_present_mask(axis)) {
+            align_master_to_rel(*master, 0);
+            master->s_cmd = 0;
+            master->s_goal = 0;
+            master->move_outstanding = false;
+            master->move_mask = 0;
+        }
+        if ((c.type == CMD_ABSOLUTE || c.type == CMD_DELTA) && master_move && master) {
+            ensure_master_limits(*master, axis);
+            if (!master->aligned) {
+                /* 尚未在使能边沿对齐时，从当前理想指令（默认 0）起步，不改用实际位置以免引入跟随误差。 */
+                align_master_to_rel(*master, (double)master->s_cmd);
+            }
+            master->s_goal = s_target;
+            master->move_outstanding = true;
+            master->move_mask = cmd.axis_mask;
+            track_set_goal(master->track, (double)s_target);
+        }
+        if (c.type == CMD_QUICKSTOP && master) {
+            master->move_outstanding = false;
+            master->aligned = false;
+        }
+        if (c.type == CMD_DISABLE && master) {
+            bool any_req = false;
+            for (int a = 0; a < 2; ++a)
+                if (axis[a].enabled && axis[a].operation_requested) any_req = true;
+            if (!any_req) {
+                master->move_outstanding = false;
+                master->aligned = false;
+            }
+        }
+        push_ack(out, c, ACK_APPLIED, REJ_NONE);
     }
 }
 
-void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out)
+void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out,
+                VirtualMaster* master)
 {
+    /* 双轴联动：任一轴故障，或使能过程中意外掉出 Operation Enabled，同周期快停全部已启用轴。 */
+    if (mask_bits(enabled_present_mask(axis)) >= 2) {
+        bool trip = false;
+        for (int a = 0; a < 2; ++a) {
+            if (!axis[a].enabled || !axis[a].present) continue;
+            if (axis_fault(axis[a])) trip = true;
+            if (axis[a].was_op && !axis_operation(axis[a]) && axis[a].operation_requested && !axis[a].qs_latched)
+                trip = true;
+        }
+        if (trip) {
+            for (int a = 0; a < 2; ++a) {
+                if (!axis[a].enabled || !axis[a].present) continue;
+                axis[a].qs_latched = true;
+                axis[a].qs_sdo_want = true;
+                axis[a].qs_hold_cw = 0x0002;
+                axis[a].operation_requested = false;
+                axis[a].move_outstanding = false;
+                axis[a].follow_master = false;
+                axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
+            }
+            if (master) {
+                master->move_outstanding = false;
+                master->aligned = false;
+            }
+        }
+    }
+
+    if (master) {
+        /* 刚进入使能：把主轨迹起点对齐到当前相对位置，避免首次切入阶跃。已使能的连续运动不对齐实际位置。 */
+        int n = 0;
+        double sum = 0;
+        bool any_new = false;
+        bool any_op = false;
+        for (int a = 0; a < 2; ++a) {
+            if (!axis[a].enabled || !axis[a].present) continue;
+            bool op = axis_operation(axis[a]);
+            if (op) {
+                any_op = true;
+                bool ok = true;
+                int32_t r = rel_s(axis[a], axis[a].actual, ok);
+                if (ok) { sum += (double)r; ++n; }
+                if (!axis[a].was_op && axis[a].operation_requested) any_new = true;
+            }
+        }
+        if (!any_op) {
+            master->aligned = false;
+        } else if (any_new && n > 0 && !master->move_outstanding) {
+            align_master_to_rel(*master, sum / (double)n);
+        }
+    }
+
     double custom_goal[2] = {0, 0};
     bool use_custom = false;
     if (custom.step && (axis[0].custom_law || axis[1].custom_law)) {
@@ -274,6 +509,8 @@ void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw
         custom.step(custom.ctx, act, custom_goal);
         use_custom = true;
     }
+
+    bool step_master = false;
     for (int a = 0; a < 2; ++a) {
         PdoWrite& w = out.axis[a];
         w.live = false;
@@ -301,6 +538,11 @@ void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw
         }
         if (use_custom && axis[a].custom_law && !axis[a].qs_latched) {
             if (std::isfinite(custom_goal[a])) track_set_goal(axis[a].track, custom_goal[a]);
+            axis[a].follow_master = false;
+        }
+        if (axis[a].follow_master && master && !axis[a].qs_latched && !axis[a].custom_law) {
+            step_master = true;
+            continue;
         }
         double cont = track_step(axis[a].track, axis[a].limits, dt_s);
         int32_t q = 0;
@@ -313,6 +555,33 @@ void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw
             w.goal_ok = true;
         }
     }
+
+    if (step_master && master) {
+        ensure_master_limits(*master, axis);
+        if (!master->aligned)
+            align_master_to_rel(*master, (double)master->s_cmd);
+        double s = track_step(master->track, master->limits, dt_s);
+        int32_t s_i = master->s_cmd;
+        bool sok = overflow_i32(s, s_i);
+        if (sok) master->s_cmd = s_i;
+        for (int a = 0; a < 2; ++a) {
+            if (!axis[a].follow_master || !axis[a].enabled || !axis[a].present) continue;
+            if (cia402_state_from_statusword(axis[a].statusword) != CIA402_OPERATION_ENABLED) continue;
+            PdoWrite& w = out.axis[a];
+            int32_t t = 0;
+            if (!sok || !map_s(axis[a], master->s_cmd, t)) {
+                w.target = axis[a].previous_emitted;
+                w.goal_ok = false;
+            } else {
+                w.target = t;
+                axis[a].previous_emitted = t;
+                w.goal_ok = true;
+            }
+        }
+    }
+
+    for (int a = 0; a < 2; ++a)
+        axis[a].was_op = axis_operation(axis[a]);
 }
 
 void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out)

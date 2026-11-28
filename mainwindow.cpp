@@ -4,6 +4,8 @@
 #include "experiment/DataRecorder.h"  // 包含 DataPoint 定义，用于 onDataPointRecorded 实现
 #include "hal/ModbusRtuAdapter.h"
 #include "devices/IMotor.h"
+#include "ethercat/app_config.h"
+#include "ethercat/axis_units.h"
 #include <QMessageBox>
 #include <QCloseEvent>
 #include <QFileDialog>
@@ -12,6 +14,7 @@
 #include <QHeaderView>
 #include <QFileInfo>
 #include <limits>
+#include <cmath>
 #include <QLabel>
 #include <QPushButton>
 #include <QList>
@@ -22,6 +25,8 @@
 #include <QSizePolicy>
 #include <QFontMetrics>
 #include <QGroupBox>
+#include <QDoubleSpinBox>
+#include <QSpinBox>
 #include <QSettings>
 #include <QApplication>
 #include <QCoreApplication>
@@ -39,7 +44,28 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
 {
     ui->setupUi(this);
     setWindowTitle("刚度测试控制系统");
+    if (ui->serialStatusLabel) {
+        ui->serialStatusLabel->clear();
+        ui->serialStatusLabel->setVisible(false);
+        ui->serialStatusLabel->hide();
+    }
     insertCommandButtons();
+    setupAutoParamPanel();
+    auto addEnc = [](QGroupBox *box, const char *name) -> QLabel* {
+        if (!box || !box->layout()) return nullptr;
+        auto *lab = new QLabel(QString::fromUtf8("原始编码器: --"), box);
+        lab->setObjectName(QString::fromUtf8(name));
+        lab->setAlignment(Qt::AlignCenter);
+        lab->setStyleSheet("QLabel { color: #888888; font-weight: normal; }");
+        QFont f = lab->font();
+        if (f.pointSize() > 0) f.setPointSize(qMax(8, f.pointSize() - 2));
+        else f.setPointSize(8);
+        lab->setFont(f);
+        box->layout()->addWidget(lab);
+        return lab;
+    };
+    m_encoderLabels[0] = addEnc(ui->dataM1MotorFrame, "motor1EncoderLabel");
+    m_encoderLabels[1] = addEnc(ui->dataM2MotorFrame, "motor2EncoderLabel");
 
     // 将 logo 放在 topAreaLayout 左侧，高度自动匹配，宽度按比例自适应
     if (auto *topAreaLayout = ui->centralwidget->findChild<QVBoxLayout*>("topAreaLayout")) {
@@ -141,6 +167,7 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     setupUiConnections();
     applyModeGuard();
     updateAutoTestLabels();
+    setupUniformButtonSizes();
     setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
     loadTableHeader();          // 加载表头配置
 
@@ -187,10 +214,13 @@ void MainWindow::setupUiConnections()
     });
 
     // --- 急停 / 回零 ---
+    applyEmergencyButtonLook(ui->emergencyButton);
+    applyEmergencyButtonLook(ui->prepEmergencyBtn);
     connect(ui->emergencyButton, &QPushButton::clicked, m_runner, &ExperimentRunner::emergencyStopOnly);
-    ui->emergencyButton->setText("急停");
-    ui->emergencyButton->setToolTip("CiA402 快停（PDO 锁存 + 邮箱 SDO），不是 STO，也不是取消使能");
     connect(ui->goHomeButton, &QPushButton::clicked, m_runner, &ExperimentRunner::goHome);
+    connect(m_runner, &ExperimentRunner::manualMoveBusyChanged, this, [this](bool) {
+        applyManualMoveLock();
+    });
 
     // --- 加载配置 / 连接设备 ---
     connect(ui->loadConfigButton, &QPushButton::clicked, this, &MainWindow::onLoadConfig);
@@ -246,7 +276,7 @@ void MainWindow::setupUiConnections()
         QMessageBox::information(this, "提示", "表头已保存到 tableHeader.ini");
     });
     connect(ui->returnToZeroBtn, &QPushButton::clicked, this, [this]() {
-        m_runner->syncMoveToPosition(0.0, m_config->axisCommandSpeed(0));
+        m_runner->syncMoveToPosition(0.0, m_config->axisCommandSpeed(0), true);
     });
 
     // --- MANUAL 模式: 停止所有电机 ---
@@ -278,7 +308,15 @@ void MainWindow::setupUiConnections()
         }
         m_runner->startAutoExperiment();
     });
-    connect(ui->stopAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::stopAutoAndReturn);
+    connect(ui->stopAutoBtn, &QPushButton::clicked, m_runner, &ExperimentRunner::estopAndReturnToOrigin);
+    if (m_autoConfirmBtn)
+        connect(m_autoConfirmBtn, &QPushButton::clicked, this, &MainWindow::onConfirmAutoTestParams);
+    connect(m_runner, &ExperimentRunner::estopHomePhaseChanged, this, [this](const QString &) {
+        refreshAutoParamEditability();
+    });
+    connect(m_runner, &ExperimentRunner::estopHomeFinished, this, [this](bool, const QString &) {
+        refreshAutoParamEditability();
+    });
 
     // --- AUTO 模式: 新建实验 ---
     connect(ui->autoNewExperimentBtn, &QPushButton::clicked, this, [this]() {
@@ -346,6 +384,7 @@ void MainWindow::setupUiConnections()
     // --- 监控信号 ---
     connect(m_runner, &ExperimentRunner::motorStatusUpdated, this, &MainWindow::onMotorStatusUpdated);
     connect(m_runner, &ExperimentRunner::motorPositionUpdated, this, &MainWindow::onMotorPositionUpdated);
+    connect(m_runner, &ExperimentRunner::motorRawEncoderUpdated, this, &MainWindow::onMotorRawEncoderUpdated);
     connect(m_runner, &ExperimentRunner::loadCellUpdated, this, &MainWindow::onLoadCellUpdated);
     connect(m_runner, &ExperimentRunner::displacementUpdated, this, &MainWindow::onDisplacementUpdated);
     connect(m_runner, &ExperimentRunner::overloadAlarm, this, &MainWindow::onOverloadAlarm);
@@ -393,15 +432,57 @@ void MainWindow::onStateChanged(ExperimentState state)
 
 void MainWindow::applyModeGuard()
 {
-    /* 总线进入 Prep 后即可进入手动/自动；软件设零不再作为页签锁。 */
-    bool can = m_runner->busConnected() && m_runner->state() != ExperimentState::Idle
+    /* 总线进入 Prep 后即可进入手动页；软件设零不再作为页签锁。 */
+    const bool motion = m_runner->busConnected() && m_runner->state() != ExperimentState::Idle
         && m_runner->state() != ExperimentState::Init
         && m_runner->state() != ExperimentState::Error;
-    ui->tabWidget->setTabEnabled(1, can);
-    ui->tabWidget->setTabEnabled(2, can);
+    ui->tabWidget->setTabEnabled(1, motion);
+    /* 已加载配置即可打开自动页，以便离线编辑并确认实验参数；运动按钮仍仅在已连接时可用。 */
+    const bool configLoaded = m_config && !m_config->loadedPath().isEmpty();
+    ui->tabWidget->setTabEnabled(2, motion || configLoaded);
+    if (ui->startAutoBtn)
+        ui->startAutoBtn->setEnabled(motion);
+    if (ui->stopAutoBtn)
+        ui->stopAutoBtn->setEnabled(motion);
     /* 连接按钮始终可点：由 refreshBusControls 改文案（连接/取消/断开），这里不得 setEnabled(false)。 */
     if (ui->connectButton)
         ui->connectButton->setEnabled(true);
+    applyManualMoveLock();
+    refreshAutoParamEditability();
+}
+
+void MainWindow::applyEmergencyButtonLook(QPushButton *btn)
+{
+    if (!btn) return;
+    btn->setText(QStringLiteral("急停"));
+    btn->setToolTip(QStringLiteral("CiA402 快停（PDO 锁存 + 邮箱 SDO），不是 STO，也不是取消使能"));
+    btn->setFont(QFont(QStringLiteral("Microsoft YaHei"), 11, QFont::Bold));
+    btn->setMinimumSize(130, 0);
+    btn->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    btn->setStyleSheet(QStringLiteral(
+        "QPushButton{background-color:#dc3545;color:white;border:2px solid #a71d2a;"
+        "border-radius:6px;padding:8px 16px;font-weight:bold;font-size:11pt}"
+        "QPushButton:hover{background-color:#c82333}"
+        "QPushButton:pressed{background-color:#bd2130}"));
+}
+
+void MainWindow::applyManualMoveLock()
+{
+    const bool lock = m_runner && m_runner->isManualMoveBusy()
+        && m_runner->state() == ExperimentState::ManualTest;
+    if (ui->syncTargetSpinBox)
+        ui->syncTargetSpinBox->setEnabled(!lock);
+    if (ui->syncMoveBtn)
+        ui->syncMoveBtn->setEnabled(!lock);
+    /* 回零与急停在锁定期间必须保持可点。 */
+    if (ui->returnToZeroBtn)
+        ui->returnToZeroBtn->setEnabled(true);
+    if (ui->manualStopAllBtn)
+        ui->manualStopAllBtn->setEnabled(true);
+    if (ui->emergencyButton)
+        ui->emergencyButton->setEnabled(true);
+    if (ui->prepEmergencyBtn)
+        ui->prepEmergencyBtn->setEnabled(true);
 }
 
 void MainWindow::updateManualZeroWarning()
@@ -426,18 +507,26 @@ void MainWindow::updateManualZeroWarning()
 void MainWindow::updateInputLimits()
 {
     double maxMm = 60.0, minMm = -60.0;
-    if (!m_runner->motors().isEmpty()) {
-        if (m_runner->isZeroSet()) {
-            maxMm = m_runner->motors().first()->softLimitForwardMm();
-            minMm = m_runner->motors().first()->softLimitReverseMm();
-        } else {
-            maxMm = m_runner->motors().first()->debugInputLimitMm();
-            minMm = -maxMm;
+    if (m_config && m_config->isEthercatProfile()) {
+        for (const auto& ax : m_config->appJson().axes) {
+            if (!ax.enabled) continue;
+            maxMm = axis_soft_limit_forward(ax);
+            minMm = axis_soft_limit_reverse(ax);
+            break;
         }
+    } else if (!m_runner->motors().isEmpty()) {
+        maxMm = m_runner->motors().first()->softLimitForwardMm();
+        minMm = m_runner->motors().first()->softLimitReverseMm();
     }
     ui->m1TargetSpinBox->setRange(minMm, maxMm);
     ui->m2TargetSpinBox->setRange(minMm, maxMm);
     ui->syncTargetSpinBox->setRange(minMm, maxMm);
+    if (m_autoEndPosSpin)
+        m_autoEndPosSpin->setRange(minMm, maxMm);
+    if (m_autoStepSpin) {
+        const double span = std::max(std::abs(maxMm), std::abs(minMm));
+        m_autoStepSpin->setRange(m_posDecimals <= 0 ? 1.0 : std::pow(10.0, -m_posDecimals), span);
+    }
 }
 
 // ==================== 监控更新 ====================
@@ -492,11 +581,19 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     setSystemStatusLed(1, anyFault, "#f44336");
 }
 
+void MainWindow::onMotorRawEncoderUpdated(int motorIndex, int32_t counts, bool valid)
+{
+    if (motorIndex < 0 || motorIndex > 1 || !m_encoderLabels[motorIndex]) return;
+    if (!valid)
+        m_encoderLabels[motorIndex]->setText(QString::fromUtf8("原始编码器: --"));
+    else
+        m_encoderLabels[motorIndex]->setText(QString::fromUtf8("原始编码器: %1 counts").arg(counts));
+}
+
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
-    int dec = (m_posUnitSuffix.contains("counts")) ? 0 : 4;
-    posLabel->setText(QString("%1%2").arg(pos_mm, 0, 'f', dec).arg(m_posUnitSuffix));
+    posLabel->setText(QString("%1%2").arg(pos_mm, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
 
     // 手动模式下位置变化时，实时更新保护提示和 tab 锁定
     if (m_runner->state() == ExperimentState::ManualTest) {
@@ -513,18 +610,18 @@ void MainWindow::updateMotorLabel(int motorIndex)
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
-    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1, 0, 'f', 0));
-    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2, 0, 'f', 0));
-    ui->lcDisp1Label->setText(QString("%1").arg(disp1, 0, 'f', 3));
-    ui->lcDisp2Label->setText(QString("%1").arg(disp2, 0, 'f', 3));
+    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1, 0, 'f', force_raw_display_decimals()));
+    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2, 0, 'f', force_raw_display_decimals()));
+    ui->lcDisp1Label->setText(QString("%1").arg(disp1, 0, 'f', force_calib_display_decimals()));
+    ui->lcDisp2Label->setText(QString("%1").arg(disp2, 0, 'f', force_calib_display_decimals()));
 }
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 {
     if (sensorIndex == 0)
-        ui->disp1ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
+        ui->disp1ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', displacement_display_decimals()));
     else if (sensorIndex == 1)
-        ui->disp2ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', 3));
+        ui->disp2ValueLabel->setText(QString("%1 mm").arg(value_mm, 0, 'f', displacement_display_decimals()));
 }
 
 void MainWindow::onOverloadAlarm(int channel, double rawValue)
@@ -544,14 +641,220 @@ void MainWindow::onAutoProgressUpdated(int round, int total, int step, int total
     }
 }
 
+void MainWindow::unifyButtonGroup(const QList<QPushButton*> &buttons, int minHeight, bool equalMinWidth)
+{
+    QList<QPushButton*> live;
+    int maxW = 0;
+    for (auto *b : buttons) {
+        if (!b) continue;
+        live.append(b);
+        const QFontMetrics fm(b->font());
+        maxW = qMax(maxW, fm.horizontalAdvance(b->text()) + 28);
+    }
+    for (auto *b : live) {
+        b->setMinimumHeight(minHeight);
+        if (equalMinWidth)
+            b->setMinimumWidth(maxW);
+    }
+}
+
+void MainWindow::setupUniformButtonSizes()
+{
+    const int h = 36;
+    unifyButtonGroup({ui->loadConfigButton, ui->connectButton, ui->goHomeButton, ui->emergencyButton}, h, true);
+    unifyButtonGroup({ui->moveM1Btn, ui->prepEmergencyBtn, ui->moveM2Btn}, h, true);
+    unifyButtonGroup({ui->syncMoveBtn, ui->returnToZeroBtn, ui->manualStopAllBtn, ui->captureBtn}, h, true);
+    unifyButtonGroup({ui->startAutoBtn, ui->stopAutoBtn, m_autoConfirmBtn}, h, true);
+
+    QList<QPushButton*> hw;
+    for (auto *box : {ui->prepZeroGroup, ui->manualCalibGroup}) {
+        if (!box) continue;
+        hw = box->findChildren<QPushButton*>(Qt::FindDirectChildrenOnly);
+        unifyButtonGroup(hw, h, false);
+        int cell = 0;
+        for (auto *b : hw) {
+            if (!b) continue;
+            cell = qMax(cell, QFontMetrics(b->font()).horizontalAdvance(b->text()) + 20);
+            b->setMinimumHeight(h);
+        }
+        if (cell > 0) {
+            if (auto *grid = qobject_cast<QGridLayout*>(box->layout())) {
+                const int margins = grid->contentsMargins().left() + grid->contentsMargins().right();
+                box->setMinimumWidth(cell * 3 + grid->horizontalSpacing() * 2 + margins);
+            }
+        }
+    }
+}
+
+void MainWindow::setupAutoParamPanel()
+{
+    auto *group = ui->autoParamGroup;
+    if (!group) return;
+    group->setTitle(QStringLiteral("自动实验参数"));
+
+    QLabel *endL = ui->autoEndPosLabel;
+    QLabel *endV = ui->autoEndPosValueLabel;
+    QLabel *stepL = ui->autoStepLabel;
+    QLabel *stepV = ui->autoStepValueLabel;
+    QLabel *rndL = ui->autoRoundsLabel;
+    QLabel *rndV = ui->autoRoundsValueLabel;
+    QLabel *dwL = ui->autoDwellLabel;
+    QLabel *dwV = ui->autoDwellValueLabel;
+
+    if (QLayout *old = group->layout()) {
+        while (old->count() > 0) {
+            QLayoutItem *it = old->takeAt(0);
+            delete it;
+        }
+        delete old;
+    }
+
+    auto *outer = new QVBoxLayout(group);
+    outer->setContentsMargins(8, 8, 8, 8);
+    outer->setSpacing(8);
+
+    m_autoParamInputGroup = new QGroupBox(QStringLiteral("参数输入"), group);
+    m_autoParamInputGroup->setObjectName(QStringLiteral("autoParamInputGroup"));
+    auto *inGrid = new QGridLayout(m_autoParamInputGroup);
+    inGrid->setContentsMargins(8, 8, 8, 8);
+    inGrid->setHorizontalSpacing(12);
+    inGrid->setVerticalSpacing(8);
+    inGrid->setColumnStretch(1, 1);
+    inGrid->setColumnStretch(3, 1);
+
+    auto mkLabel = [&](const QString &text) {
+        auto *l = new QLabel(text, m_autoParamInputGroup);
+        l->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        return l;
+    };
+    auto mkPos = [&](const char *name) {
+        auto *s = new QDoubleSpinBox(m_autoParamInputGroup);
+        s->setObjectName(QString::fromUtf8(name));
+        s->setDecimals(m_posDecimals);
+        s->setSuffix(m_posUnitSuffix);
+        s->setAlignment(Qt::AlignRight);
+        s->setMinimumWidth(120);
+        s->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        return s;
+    };
+    m_autoEndPosSpin = mkPos("autoEndPosSpinBox");
+    m_autoStepSpin = mkPos("autoStepSpinBox");
+    m_autoRoundsSpin = new QSpinBox(m_autoParamInputGroup);
+    m_autoRoundsSpin->setObjectName(QStringLiteral("autoRoundsSpinBox"));
+    m_autoRoundsSpin->setRange(1, 1000000);
+    m_autoRoundsSpin->setAlignment(Qt::AlignRight);
+    m_autoRoundsSpin->setMinimumWidth(120);
+    m_autoRoundsSpin->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    m_autoDwellSpin = new QSpinBox(m_autoParamInputGroup);
+    m_autoDwellSpin->setObjectName(QStringLiteral("autoDwellSpinBox"));
+    m_autoDwellSpin->setRange(0, 86400000);
+    m_autoDwellSpin->setSuffix(QStringLiteral(" ms"));
+    m_autoDwellSpin->setAlignment(Qt::AlignRight);
+    m_autoDwellSpin->setMinimumWidth(120);
+    m_autoDwellSpin->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+
+    inGrid->addWidget(mkLabel(endL ? endL->text() : QStringLiteral("终点位置:")), 0, 0);
+    inGrid->addWidget(m_autoEndPosSpin, 0, 1);
+    inGrid->addWidget(mkLabel(stepL ? stepL->text() : QStringLiteral("分度值:")), 0, 2);
+    inGrid->addWidget(m_autoStepSpin, 0, 3);
+    inGrid->addWidget(mkLabel(rndL ? rndL->text() : QStringLiteral("测试轮数:")), 1, 0);
+    inGrid->addWidget(m_autoRoundsSpin, 1, 1);
+    inGrid->addWidget(mkLabel(dwL ? dwL->text() : QStringLiteral("停留时间:")), 1, 2);
+    inGrid->addWidget(m_autoDwellSpin, 1, 3);
+
+    m_autoConfirmBtn = new QPushButton(QStringLiteral("确认"), m_autoParamInputGroup);
+    m_autoConfirmBtn->setObjectName(QStringLiteral("autoConfirmBtn"));
+    m_autoConfirmBtn->setCursor(Qt::PointingHandCursor);
+    m_autoConfirmBtn->setToolTip(QStringLiteral("校验四个参数并写回当前加载的配置文件；未点确认不会改变已生效的实验参数"));
+    m_autoConfirmBtn->setStyleSheet(QStringLiteral(
+        "QPushButton{color:white;background-color:#1976d2;border:none;border-radius:4px;"
+        "font-weight:bold;font-size:10pt;padding:6px 16px}"
+        "QPushButton:hover{background:#1565c0}"
+        "QPushButton:pressed{background:#0d47a1}"
+        "QPushButton:disabled{background:#90caf9}"));
+    auto *btnRow = new QHBoxLayout();
+    btnRow->addStretch(1);
+    btnRow->addWidget(m_autoConfirmBtn);
+    inGrid->addLayout(btnRow, 2, 0, 1, 4);
+
+    m_autoParamActiveGroup = new QGroupBox(QStringLiteral("当前生效参数"), group);
+    m_autoParamActiveGroup->setObjectName(QStringLiteral("autoParamActiveGroup"));
+    auto *actGrid = new QGridLayout(m_autoParamActiveGroup);
+    actGrid->setContentsMargins(8, 8, 8, 8);
+    actGrid->setHorizontalSpacing(12);
+    actGrid->setVerticalSpacing(8);
+    actGrid->setColumnStretch(1, 1);
+    actGrid->setColumnStretch(3, 1);
+    if (endL) { endL->setParent(m_autoParamActiveGroup); actGrid->addWidget(endL, 0, 0); }
+    if (endV) { endV->setParent(m_autoParamActiveGroup); actGrid->addWidget(endV, 0, 1); }
+    if (stepL) { stepL->setParent(m_autoParamActiveGroup); actGrid->addWidget(stepL, 0, 2); }
+    if (stepV) { stepV->setParent(m_autoParamActiveGroup); actGrid->addWidget(stepV, 0, 3); }
+    if (rndL) { rndL->setParent(m_autoParamActiveGroup); actGrid->addWidget(rndL, 1, 0); }
+    if (rndV) { rndV->setParent(m_autoParamActiveGroup); actGrid->addWidget(rndV, 1, 1); }
+    if (dwL) { dwL->setParent(m_autoParamActiveGroup); actGrid->addWidget(dwL, 1, 2); }
+    if (dwV) { dwV->setParent(m_autoParamActiveGroup); actGrid->addWidget(dwV, 1, 3); }
+
+    outer->addWidget(m_autoParamInputGroup);
+    outer->addWidget(m_autoParamActiveGroup);
+
+    if (ui->stopAutoBtn) {
+        ui->stopAutoBtn->setText(QStringLiteral("急停并回原点"));
+        ui->stopAutoBtn->setToolTip(QStringLiteral(
+            "先中止自动实验并对全部已启用电机急停，确认刹停后再清除快停、重新使能，"
+            "以配置允许的最大速度同步回到原点。过程中可再点右上角或准备页「急停」中止回零。"));
+    }
+}
+
+void MainWindow::refreshAutoParamEditability()
+{
+    const bool lock = m_runner && (m_runner->isAutoExperimentRunning() || m_runner->isEstopHomeRunning());
+    const bool on = !lock;
+    if (m_autoEndPosSpin) m_autoEndPosSpin->setEnabled(on);
+    if (m_autoStepSpin) m_autoStepSpin->setEnabled(on);
+    if (m_autoRoundsSpin) m_autoRoundsSpin->setEnabled(on);
+    if (m_autoDwellSpin) m_autoDwellSpin->setEnabled(on);
+    if (m_autoConfirmBtn) m_autoConfirmBtn->setEnabled(on);
+}
+
+void MainWindow::onConfirmAutoTestParams()
+{
+    if (!m_config || !m_autoEndPosSpin || !m_autoStepSpin || !m_autoRoundsSpin || !m_autoDwellSpin)
+        return;
+    if (m_runner && (m_runner->isAutoExperimentRunning() || m_runner->isEstopHomeRunning())) {
+        QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("自动实验或回原点进行中，不能修改参数"));
+        return;
+    }
+    ExperimentConfig cfg;
+    cfg.endPosition_mm = m_autoEndPosSpin->value();
+    cfg.stepInterval_mm = m_autoStepSpin->value();
+    cfg.rounds = m_autoRoundsSpin->value();
+    cfg.dwellTimeMs = m_autoDwellSpin->value();
+    QString err;
+    if (!m_config->applyAndPersistAutoTest(cfg, &err)) {
+        QMessageBox::warning(this, QStringLiteral("参数无效"), err);
+        return;
+    }
+    updateAutoTestLabels();
+}
+
 void MainWindow::updateAutoTestLabels()
 {
     const auto &cfg = m_config->autoTestConfig();
-    ui->autoEndPosValueLabel->setText(QString("%1 mm").arg(cfg.endPosition_mm, 0, 'f', 4));
-    ui->autoStepValueLabel->setText(QString("%1 mm").arg(cfg.stepInterval_mm, 0, 'f', 4));
-    ui->autoRoundsValueLabel->setText(QString::number(cfg.rounds));
-    ui->autoDwellValueLabel->setText(QString("%1 ms").arg(cfg.dwellTimeMs));
-    ui->lcAlarmLabel->setText(QString("报警限: 未配置（接口预留）"));
+    const int dec = m_posDecimals;
+    if (ui->autoEndPosValueLabel)
+        ui->autoEndPosValueLabel->setText(QString("%1%2").arg(cfg.endPosition_mm, 0, 'f', dec).arg(m_posUnitSuffix));
+    if (ui->autoStepValueLabel)
+        ui->autoStepValueLabel->setText(QString("%1%2").arg(cfg.stepInterval_mm, 0, 'f', dec).arg(m_posUnitSuffix));
+    if (ui->autoRoundsValueLabel)
+        ui->autoRoundsValueLabel->setText(QString::number(cfg.rounds));
+    if (ui->autoDwellValueLabel)
+        ui->autoDwellValueLabel->setText(QString("%1 ms").arg(cfg.dwellTimeMs));
+    if (m_autoEndPosSpin) m_autoEndPosSpin->setValue(cfg.endPosition_mm);
+    if (m_autoStepSpin) m_autoStepSpin->setValue(cfg.stepInterval_mm);
+    if (m_autoRoundsSpin) m_autoRoundsSpin->setValue(cfg.rounds);
+    if (m_autoDwellSpin) m_autoDwellSpin->setValue(cfg.dwellTimeMs);
+    if (ui->lcAlarmLabel)
+        ui->lcAlarmLabel->setText(QString("报警限: 未配置（接口预留）"));
 }
 
 void MainWindow::clearCharts()
@@ -792,38 +1095,63 @@ void MainWindow::onLoadConfig()
         showInlineError("config", "配置加载失败：" + m_config->lastError());
         return;
     }
-    ui->serialStatusLabel->setText(
-        m_config->serialPortConfig().portName);
-    ui->serialStatusLabel->setStyleSheet("color: #28a745;");
-    // ui->messageLabel->setText("配置已加载: " + filePath);  // 状态栏已隐藏
+    if (ui->serialStatusLabel) {
+        ui->serialStatusLabel->clear();
+        ui->serialStatusLabel->hide();
+    }
     qDebug() << "Config loaded:" << filePath;
     applyEthercatUnits();
     updateAutoTestLabels();
     resetStatusLights();
     refreshBusControls();
+    applyModeGuard();
 }
 
 void MainWindow::applyEthercatUnits()
 {
     m_posUnitSuffix = " mm";
-    int decimals = 4;
-    if (m_config->isEthercatProfile()) {
-        bool counts = true;
+    m_posDecimals = 4;
+    if (m_config && m_config->isEthercatProfile()) {
+        bool any = false;
         for (const auto& ax : m_config->appJson().axes) {
-            if (ax.enabled && ax.counts_per_unit && *ax.counts_per_unit != 0)
-                counts = false;
+            if (!ax.enabled) continue;
+            m_posUnitSuffix = axis_unit_suffix(ax);
+            m_posDecimals = axis_display_decimals(ax);
+            any = true;
+            break;
         }
-        if (counts) {
-            m_posUnitSuffix = " counts";
-            decimals = 0;
+        if (!any && !m_config->appJson().axes.isEmpty()) {
+            const auto& ax = m_config->appJson().axes.first();
+            m_posUnitSuffix = axis_unit_suffix(ax);
+            m_posDecimals = axis_display_decimals(ax);
         }
     }
     ui->m1TargetSpinBox->setSuffix(m_posUnitSuffix);
     ui->m2TargetSpinBox->setSuffix(m_posUnitSuffix);
     ui->syncTargetSpinBox->setSuffix(m_posUnitSuffix);
-    ui->m1TargetSpinBox->setDecimals(decimals);
-    ui->m2TargetSpinBox->setDecimals(decimals);
-    ui->syncTargetSpinBox->setDecimals(decimals);
+    ui->m1TargetSpinBox->setDecimals(m_posDecimals);
+    ui->m2TargetSpinBox->setDecimals(m_posDecimals);
+    ui->syncTargetSpinBox->setDecimals(m_posDecimals);
+    const double step = (m_posDecimals <= 0) ? 1.0 : std::pow(10.0, -m_posDecimals);
+    ui->m1TargetSpinBox->setSingleStep(step);
+    ui->m2TargetSpinBox->setSingleStep(step);
+    ui->syncTargetSpinBox->setSingleStep(step);
+    if (m_autoEndPosSpin) {
+        m_autoEndPosSpin->setSuffix(m_posUnitSuffix);
+        m_autoEndPosSpin->setDecimals(m_posDecimals);
+        m_autoEndPosSpin->setSingleStep(step);
+    }
+    if (m_autoStepSpin) {
+        m_autoStepSpin->setSuffix(m_posUnitSuffix);
+        m_autoStepSpin->setDecimals(m_posDecimals);
+        m_autoStepSpin->setSingleStep(step);
+    }
+    updateInputLimits();
+    updateAutoTestLabels();
+    if (ui->motor1PosLabel)
+        ui->motor1PosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
+    if (ui->motor2PosLabel)
+        ui->motor2PosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
 }
 
 void MainWindow::addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName)
@@ -1049,6 +1377,8 @@ void MainWindow::onBusReady()
     updateInputLimits();
     applyModeGuard();
     clearInlineError("connect");
+    if (m_runner && m_runner->isZeroSet())
+        ui->zeroStatusLabel->setText("零点: 已设置");
 }
 
 void MainWindow::onBusFailed(const QString &msg)

@@ -13,7 +13,8 @@ enum MotionCmdType {
     CMD_DISABLE = 4,
     CMD_SWITCH_LAW = 5,
     CMD_QUICKSTOP = 6,
-    CMD_CLEAR_QUICKSTOP = 7
+    CMD_CLEAR_QUICKSTOP = 7,
+    CMD_SET_ZERO = 8
 };
 
 struct MotionCmd {
@@ -85,6 +86,24 @@ struct AxisRuntime {
     uint64_t pending_since_ns = 0;
     int at_target_streak = 0;
     bool move_outstanding = false;
+    int direction = 1;
+    int32_t zero = 0;
+    bool have_zero = false;
+    bool follow_master = false;
+    bool was_op = false;
+    uint32_t move_seq = 0;
+    uint32_t zero_seq = 0;
+};
+
+/* 单一虚拟主轴：相对零点的理想指令位置 s(t)，同周期映射到已启用轴。 */
+struct VirtualMaster {
+    AxisTrack track{};
+    TrackLimits limits{};
+    int32_t s_cmd = 0;
+    int32_t s_goal = 0;
+    bool aligned = false;
+    bool move_outstanding = false;
+    uint8_t move_mask = 0;
 };
 
 struct CustomLaw {
@@ -115,10 +134,12 @@ const char* cia402_state_name(Cia402State state);
 
 /* 从队列取出的命令已经由调用方过滤掉满队列。这里处理过期、旧 epoch 和一次消费。 */
 void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
-                      uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out);
+                      uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out,
+                      VirtualMaster* master = nullptr);
 
-/* 一个周期：CiA402、轨迹或自定义律、量化。不写 PDO 指针。 */
-void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out);
+/* 一个周期：CiA402、单一虚拟主轴或单轴轨迹、量化。不写 PDO 指针。 */
+void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out,
+                VirtualMaster* master = nullptr);
 
 void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out);
 

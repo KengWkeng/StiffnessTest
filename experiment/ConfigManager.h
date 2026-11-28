@@ -65,6 +65,12 @@ public:
     DevicePresence devicePresence() const { return m_presence; }
     bool isEthercatProfile() const { return m_app.version == 1 && m_app.ethercat; }
     const AppJson& appJson() const { return m_app; }
+    /* 将 zeroCounts 写回当前加载的配置，并更新内存中的 AppJson。 */
+    bool persistZeroCounts(const int32_t zero[2], QString* error = nullptr);
+    /* 校验并生效自动实验四参数，原子写回当前加载的配置文件。 */
+    bool applyAndPersistAutoTest(const ExperimentConfig& cfg, QString* error = nullptr);
+    static ExperimentConfig experimentFromAutoTest(const AutoTestJson& t);
+    static AutoTestJson autoTestFromExperiment(const ExperimentConfig& cfg);
 
     // 校验：停留时间 ≥ 2×轮询周期
     int effectiveDwellTimeMs() const;

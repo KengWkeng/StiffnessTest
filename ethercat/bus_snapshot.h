@@ -6,6 +6,11 @@
 struct BusSnapshot {
     int32_t actual[2] = {0, 0};
     int32_t target[2] = {0, 0};
+    int32_t zero[2] = {0, 0};
+    bool have_zero[2] = {false, false};
+    uint32_t move_seq[2] = {0, 0};
+    uint32_t zero_seq[2] = {0, 0};
+    int32_t master_s = 0;
     uint16_t statusword[2] = {0, 0};
     uint16_t controlword[2] = {0, 0};
     uint8_t cia_state[2] = {0, 0};

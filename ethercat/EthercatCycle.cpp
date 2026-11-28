@@ -43,6 +43,7 @@ EthercatCycle::EthercatCycle(QObject* parent) : QObject(parent)
             m_last_emitted_phase = ph;
             emit phaseChanged(ph);
         }
+        drainCmdResults();
         emit snapshotTick();
     });
 }
@@ -77,6 +78,8 @@ bool EthercatCycle::start(const AppJson& cfg)
     m_cfg = cfg;
     MotionCmd dump{};
     while (m_cmds.pop(dump)) {}
+    CmdResult rdump{};
+    while (m_results.pop(rdump)) {}
     m_qs_mask.store(0);
     m_run.store(true);
     m_sim.store(false);
@@ -134,11 +137,12 @@ int EthercatCycle::waitForPhase(int timeout_ms)
     return m_phase.load();
 }
 
-bool EthercatCycle::submit(const MotionCmd& cmd)
+bool EthercatCycle::submit(const MotionCmd& cmd, uint32_t* seq_out)
 {
     MotionCmd c = cmd;
     c.epoch = m_epoch.load();
     c.seq = m_seq.fetch_add(1u);
+    if (seq_out) *seq_out = c.seq;
     if (c.deadline_ns == 0 && c.type != CMD_QUICKSTOP && c.type != CMD_DISABLE && c.type != CMD_CLEAR_QUICKSTOP) {
         timespec ts{};
         clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -147,6 +151,20 @@ bool EthercatCycle::submit(const MotionCmd& cmd)
         c.deadline_ns = 0;
     }
     return m_cmds.push(c);
+}
+
+void EthercatCycle::pushCmdResults(const CmdResult* r, int n)
+{
+    if (!r) return;
+    for (int i = 0; i < n; ++i)
+        m_results.push(r[i]);
+}
+
+void EthercatCycle::drainCmdResults()
+{
+    CmdResult r{};
+    while (m_results.pop(r))
+        emit commandResult(r.seq, r.type, (uint8_t)r.ack, r.reason, r.axis_mask);
 }
 
 bool EthercatCycle::requestQuickStop(uint8_t axis_mask)
@@ -184,6 +202,10 @@ void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim
     for (int i = 0; i < 2; ++i) {
         snap.actual[i] = runtime[i].actual;
         snap.target[i] = runtime[i].desired_goal;
+        snap.zero[i] = runtime[i].zero;
+        snap.have_zero[i] = runtime[i].have_zero;
+        snap.move_seq[i] = runtime[i].move_seq;
+        snap.zero_seq[i] = runtime[i].zero_seq;
         snap.statusword[i] = runtime[i].statusword;
         snap.cia_state[i] = (uint8_t)cia402_state_from_statusword(runtime[i].statusword);
         snap.axis_enabled[i] = runtime[i].enabled;
@@ -208,7 +230,7 @@ void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim
 
 void EthercatCycle::threadMain()
 {
-    IghHooks hooks;
+    IghHooks hooks{};
     hooks.log = [](void* ctx, const char* text) {
         static_cast<EthercatCycle*>(ctx)->pushNote(text);
     };
@@ -223,6 +245,9 @@ void EthercatCycle::threadMain()
     hooks.qs_mask = &m_qs_mask;
     hooks.publish = [](void* ctx, const BusSnapshot& snap) {
         static_cast<EthercatCycle*>(ctx)->publish(snap);
+    };
+    hooks.push_results = [](void* ctx, const CmdResult* r, int n) {
+        static_cast<EthercatCycle*>(ctx)->pushCmdResults(r, n);
     };
     int rc = igh_session_main(m_cfg, hooks);
     if (rc != -2) {
@@ -263,12 +288,24 @@ void EthercatCycle::threadMain()
         runtime[i].limits.max_accel = ax.max_accel.value_or(0);
         runtime[i].limits.max_jerk = ax.max_jerk.value_or(0);
         runtime[i].limits.mode = ax.trajectory;
+        runtime[i].direction = ax.direction;
+        if (ax.zero_counts) {
+            runtime[i].zero = *ax.zero_counts;
+            runtime[i].have_zero = true;
+        }
+    }
+    VirtualMaster master;
+    for (int i = 0; i < 2; ++i) {
+        if (!runtime[i].enabled) continue;
+        master.limits = runtime[i].limits;
+        break;
     }
     BusSnapshot hello{};
     hello.sim = true;
     hello.exchange_ok = true;
     std::snprintf(hello.note, sizeof hello.note, "模拟域：未链接 IgH，不是现场硬件");
     fillSnap(hello, runtime, true);
+    hello.master_s = master.s_cmd;
     publish(hello);
 
     uint32_t period = m_cfg.cycle_ns == 0 ? 1000000u : m_cfg.cycle_ns;
@@ -299,8 +336,8 @@ void EthercatCycle::threadMain()
         }
         while (n < 8 && m_cmds.pop(batch[n])) ++n;
         CycleStepResult step{};
-        cycle_apply_cmds(runtime, batch, n, m_epoch.load(), now_ns, m_custom, step);
-        cycle_emit(runtime, period / 1e9, 1, m_custom, step);
+        cycle_apply_cmds(runtime, batch, n, m_epoch.load(), now_ns, m_custom, step, &master);
+        cycle_emit(runtime, period / 1e9, 1, m_custom, step, &master);
         for (int i = 0; i < 2; ++i) {
             if (!runtime[i].present) continue;
             /* 模拟域按控制字推进简化状态字，便于离线验收。 */
@@ -318,10 +355,12 @@ void EthercatCycle::threadMain()
         }
         cycle_observe_status(runtime, now_ns, 2000000000ull, step);
         cycle_update_target_flags(runtime, 2, 5);
+        pushCmdResults(step.results, step.nresults);
         BusSnapshot snap{};
         snap.exchange_ok = true;
         snap.cycle = cycle;
         fillSnap(snap, runtime, true);
+        snap.master_s = master.s_cmd;
         publish(snap);
     }
     {

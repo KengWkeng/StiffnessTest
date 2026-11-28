@@ -8,6 +8,12 @@
 #include <QApplication>
 #include <QPushButton>
 #include <QLabel>
+#include <QList>
+#include <QDoubleSpinBox>
+#include <QSpinBox>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -89,6 +95,25 @@ static bool group_buttons_fit(QGroupBox *box)
     return true;
 }
 
+
+static bool same_min_size(const QList<QPushButton*> &btns, bool widthToo)
+{
+    QList<QPushButton*> live;
+    for (auto *b : btns) if (b) live.append(b);
+    if (live.size() < 2) return false;
+    const int h = live[0]->minimumHeight();
+    const int w = live[0]->minimumWidth();
+    if (h <= 0) return false;
+    for (auto *b : live) {
+        if (b->minimumHeight() != h) return false;
+        if (widthToo && b->minimumWidth() != w) return false;
+        const QFontMetrics fm(b->font());
+        if (b->minimumWidth() < fm.horizontalAdvance(b->text()) && widthToo)
+            return false;
+    }
+    return true;
+}
+
 static QString shot_dir()
 {
     QDir().mkpath("/home/liumj/projects/StiffnessTest-ethercat-first/logs");
@@ -162,6 +187,51 @@ int main(int argc, char **argv)
     CHECK(qobject_cast<QGridLayout*>(prepBox->layout())->columnCount() >= 3);
     CHECK(qobject_cast<QGridLayout*>(manBox->layout())->rowCount() >= 2);
 
+    auto *estopTop = btn(&win, "emergencyButton");
+    auto *estopPrep = btn(&win, "prepEmergencyBtn");
+    CHECK(estopTop && estopPrep);
+    CHECK(estopTop->text() == QString::fromUtf8("急停"));
+    CHECK(estopPrep->text() == estopTop->text());
+    CHECK(estopPrep->styleSheet() == estopTop->styleSheet());
+    CHECK(estopPrep->toolTip() == estopTop->toolTip());
+    CHECK(!estopTop->toolTip().isEmpty());
+    CHECK(estopTop->isEnabled() && estopPrep->isEnabled());
+
+    auto *serialLab = win.findChild<QLabel*>("serialStatusLabel");
+    auto *connLab = win.findChild<QLabel*>("connectionStatusLabel");
+    CHECK(connLab);
+    CHECK(connLab->text() == QString::fromUtf8("未连接"));
+    CHECK(!connLab->text().contains("COM", Qt::CaseInsensitive));
+    CHECK(!connLab->text().contains("/dev"));
+    if (serialLab) {
+        CHECK(!serialLab->isVisible());
+        CHECK(serialLab->text().isEmpty() || (!serialLab->text().contains("COM", Qt::CaseInsensitive)
+                                              && !serialLab->text().contains("/dev")
+                                              && !serialLab->text().contains("tty", Qt::CaseInsensitive)
+                                              && !serialLab->text().contains("serial")));
+    }
+
+    auto *stopAuto = btn(&win, "stopAutoBtn");
+    auto *startAuto = btn(&win, "startAutoBtn");
+    auto *confirmAuto = btn(&win, "autoConfirmBtn");
+    auto *inBox = win.findChild<QGroupBox*>("autoParamInputGroup");
+    auto *actBox = win.findChild<QGroupBox*>("autoParamActiveGroup");
+    auto *endSpin = win.findChild<QDoubleSpinBox*>("autoEndPosSpinBox");
+    auto *stepSpin = win.findChild<QDoubleSpinBox*>("autoStepSpinBox");
+    auto *rndSpin = win.findChild<QSpinBox*>("autoRoundsSpinBox");
+    auto *dwSpin = win.findChild<QSpinBox*>("autoDwellSpinBox");
+    CHECK(stopAuto && startAuto && confirmAuto);
+    CHECK(stopAuto->text() == QString::fromUtf8("急停并回原点"));
+    CHECK(inBox && actBox);
+    CHECK(inBox->title() == QString::fromUtf8("参数输入"));
+    CHECK(actBox->title() == QString::fromUtf8("当前生效参数"));
+    CHECK(endSpin && stepSpin && rndSpin && dwSpin);
+    CHECK(same_min_size({btn(&win, "loadConfigButton"), connectBtn, btn(&win, "goHomeButton"), estopTop}, true));
+    CHECK(same_min_size({btn(&win, "moveM1Btn"), estopPrep, btn(&win, "moveM2Btn")}, true));
+    CHECK(same_min_size({btn(&win, "syncMoveBtn"), btn(&win, "returnToZeroBtn"),
+                         btn(&win, "manualStopAllBtn"), btn(&win, "captureBtn")}, true));
+    CHECK(same_min_size({startAuto, stopAuto, confirmAuto}, true));
+
     auto apply_scale_and_shots = [&](int pointSize, const QString &tag, int narrowW, int wideW) {
         QFont f = win.font();
         f.setPointSize(pointSize);
@@ -211,6 +281,18 @@ int main(int argc, char **argv)
     apply_scale_and_shots(15, "150", 1100, 1700);
     /* 恢复默认字号，继续后续连接测试 */
     apply_scale_and_shots(10, "restore", 1000, 1400);
+    tabs->setCurrentWidget(win.findChild<QWidget*>("tabAuto"));
+    win.resize(1000, 1000);
+    pump(app, 40);
+    CHECK(inBox->isVisible() && actBox->isVisible());
+    CHECK(!inBox->geometry().intersects(actBox->geometry()) || inBox->geometry().bottom() <= actBox->geometry().top() + 2
+          || actBox->geometry().bottom() <= inBox->geometry().top() + 2);
+    CHECK(win.grab().save(shot_dir() + QString("/gui-layout-win-auto-narrow-100.png"), "PNG"));
+    win.resize(1600, 1000);
+    pump(app, 40);
+    CHECK(inBox->isVisible() && actBox->isVisible());
+    CHECK(win.grab().save(shot_dir() + QString("/gui-layout-win-auto-wide-100.png"), "PNG"));
+    CHECK(win.grab().save(shot_dir() + QString("/gui-auto-tab-preview.png"), "PNG"));
 
     const char *cfgpath = "/home/liumj/projects/StiffnessTest-ethercat-first/config/config.ethercat.hardware-enabled.json";
     CHECK(config.loadFromFile(cfgpath));
@@ -243,10 +325,99 @@ int main(int argc, char **argv)
     CHECK(!loadBtn->isEnabled());
     CHECK(en->isEnabled());
     CHECK(dis->isEnabled());
+    CHECK(connLab);
+    CHECK(connLab->text() == QString::fromUtf8("已连接"));
+    CHECK(!connLab->text().contains("COM", Qt::CaseInsensitive));
+    CHECK(!connLab->text().contains("/dev"));
+    CHECK(!connLab->text().contains("tty", Qt::CaseInsensitive));
+    CHECK(!connLab->text().contains("serial", Qt::CaseInsensitive));
+    if (serialLab) {
+        CHECK(!serialLab->isVisible());
+        CHECK(!serialLab->text().contains("COM", Qt::CaseInsensitive));
+        CHECK(!serialLab->text().contains("/dev"));
+    }
+
+    auto *syncSp = win.findChild<QDoubleSpinBox*>("syncTargetSpinBox");
+    auto *syncMv = btn(&win, "syncMoveBtn");
+    auto *retZ = btn(&win, "returnToZeroBtn");
+    auto *manStop = btn(&win, "manualStopAllBtn");
+    CHECK(syncSp && syncMv && retZ && manStop);
+    CHECK(estopTop && estopPrep);
+    CHECK(estopPrep->text() == QString::fromUtf8("急停"));
+    CHECK(estopPrep->styleSheet() == estopTop->styleSheet());
+
+    /* (b) 未使能提交应被拒绝并解锁，避免界面永久锁死 */
+    runner.enterManualTest();
+    pump(app, 20);
+    CHECK(runner.state() == ExperimentState::ManualTest);
+    syncSp->setValue(qMin(1000.0, syncSp->maximum()));
+    syncMv->click();
+    CHECK(runner.isManualMoveBusy());
+    CHECK(!syncSp->isEnabled());
+    CHECK(!syncMv->isEnabled());
+    CHECK(retZ->isEnabled());
+    CHECK(manStop->isEnabled());
+    CHECK(estopTop->isEnabled() && estopPrep->isEnabled());
+    runner.syncMoveToPosition(syncSp->value(), 0, false);
+    CHECK(runner.isManualMoveBusy());
+    bool unlocked_reject = false;
+    for (int i = 0; i < 40 && !unlocked_reject; ++i) {
+        pump(app, 50);
+        unlocked_reject = !runner.isManualMoveBusy();
+    }
+    CHECK(unlocked_reject);
+    CHECK(syncSp->isEnabled());
+    CHECK(syncMv->isEnabled());
 
     /* 使能全部：模拟域可请求，不得因掩码 0x3 被整单拒绝到连不上。 */
     en->click();
     pump(app, 80);
+
+    /* 急停并回原点：先离开零点，再走完整快停-清除-使能-maxSpeed 回零。 */
+    runner.enterManualTest();
+    syncSp->setValue(qMin(2000.0, syncSp->maximum()));
+    syncMv->click();
+    pump(app, 80);
+    QSignalSpy homeDone(&runner, &ExperimentRunner::estopHomeFinished);
+    stopAuto->click();
+    for (int i = 0; i < 80 && homeDone.isEmpty(); ++i)
+        pump(app, 50);
+    CHECK(!homeDone.isEmpty());
+    CHECK(homeDone.last().at(0).toBool());
+    CHECK(!runner.isEstopHomeRunning());
+    clr->click();
+    pump(app, 50);
+    en->click();
+    pump(app, 80);
+
+    /* 使能后发起长行程，锁定输入；准备页急停应与右上角同样解锁 */
+    runner.enterManualTest();
+    syncSp->setValue(syncSp->maximum());
+    syncMv->click();
+    CHECK(runner.isManualMoveBusy());
+    CHECK(!syncSp->isEnabled());
+    CHECK(!syncMv->isEnabled());
+    CHECK(retZ->isEnabled());
+    CHECK(estopPrep->isEnabled());
+    tabs->setCurrentWidget(win.findChild<QWidget*>("tabManual"));
+    pump(app, 30);
+    CHECK(runner.isManualMoveBusy());
+    CHECK(win.grab().save(shot_dir() + QString("/gui-manual-move-locked.png"), "PNG"));
+    estopPrep->click();
+    pump(app, 100);
+    CHECK(!runner.isManualMoveBusy());
+    CHECK(syncSp->isEnabled());
+    CHECK(syncMv->isEnabled());
+
+    clr->click();
+    pump(app, 50);
+    en->click();
+    pump(app, 80);
+    runner.enterManualTest();
+    syncSp->setValue(syncSp->maximum());
+    syncMv->click();
+    CHECK(runner.isManualMoveBusy());
+    CHECK(!syncMv->isEnabled());
 
     /* 已连接再点连接按钮 = 断开，连点幂等。 */
     connectBtn->click();
@@ -261,6 +432,10 @@ int main(int argc, char **argv)
     }
     CHECK(got_disc);
     CHECK(!runner.busConnected());
+    CHECK(!runner.isManualMoveBusy());
+    /* 断开后手动页签会被禁用，isEnabled() 会随祖先变 false；检查控件自身已解锁。 */
+    CHECK(syncSp->isEnabledTo(syncSp->parentWidget()));
+    CHECK(syncMv->isEnabledTo(syncMv->parentWidget()));
     CHECK(connectBtn->isEnabled());
     CHECK(connectBtn->text() == QString("连接设备"));
     CHECK(loadBtn->isEnabled()); /* 彻底 Idle 后可再加载配置 */
@@ -321,9 +496,82 @@ int main(int argc, char **argv)
     CHECK(title2);
     CHECK(title2->text().contains("未启用"));
 
+    QLabel *enc1 = win.findChild<QLabel*>("motor1EncoderLabel");
+    QLabel *enc2 = win.findChild<QLabel*>("motor2EncoderLabel");
+    CHECK(enc1 && enc2);
+    CHECK(enc1->text().contains(QString::fromUtf8("原始编码器")));
+    CHECK(enc2->text().contains(QString::fromUtf8("原始编码器")));
+    CHECK(enc1->styleSheet().contains("#888888"));
+    auto *sp1 = win.findChild<QDoubleSpinBox*>("m1TargetSpinBox");
+    auto *spS = win.findChild<QDoubleSpinBox*>("syncTargetSpinBox");
+    CHECK(sp1 && spS);
+    CHECK(sp1->suffix().contains("counts"));
+    CHECK(sp1->decimals() == 0);
+    CHECK(sp1->minimum() == -100000);
+    CHECK(sp1->maximum() == 100000);
+    CHECK(spS->suffix() == sp1->suffix());
+    /* 无效反馈时原始编码器显示 -- */
+    QMetaObject::invokeMethod(&win, "onMotorRawEncoderUpdated", Qt::DirectConnection,
+                              Q_ARG(int, 0), Q_ARG(int32_t, 1175492), Q_ARG(bool, true));
+    pump(app, 20);
+    CHECK(enc1->text().contains("1175492"));
+    QMetaObject::invokeMethod(&win, "onMotorRawEncoderUpdated", Qt::DirectConnection,
+                              Q_ARG(int, 0), Q_ARG(int32_t, 0), Q_ARG(bool, false));
+    pump(app, 20);
+    CHECK(enc1->text().contains("--"));
+
+    /* 确认按钮写回临时配置，不改用户现场 JSON。 */
+    const QString srcCfg = QString::fromUtf8("/home/liumj/projects/StiffnessTest-ethercat-first/config/config.ethercat.hardware-enabled.json");
+    const QString tmpCfg = shot_dir() + QString("/tmp-autotest-confirm.json");
+    QFile::remove(tmpCfg);
+    CHECK(QFile::copy(srcCfg, tmpCfg));
+    CHECK(config.loadFromFile(tmpCfg));
+    pump(app, 20);
+    CHECK(endSpin && stepSpin && rndSpin && dwSpin && confirmAuto);
+    /* 已加载配置后自动页应保持可进，以便未连接或断开后仍能确认参数。 */
+    if (auto *tabs = win.findChild<QTabWidget*>("tabWidget")) {
+        CHECK(tabs->isTabEnabled(2));
+        tabs->setCurrentIndex(2);
+    }
+    pump(app, 10);
+    CHECK(confirmAuto->isEnabled());
+    CHECK(endSpin->isEnabled());
+    endSpin->setValue(8);
+    stepSpin->setValue(2);
+    rndSpin->setValue(4);
+    dwSpin->setValue(1500);
+    confirmAuto->click();
+    pump(app, 50);
+    CHECK(config.autoTestConfig().endPosition_mm == 8.0);
+    CHECK(config.autoTestConfig().stepInterval_mm == 2.0);
+    CHECK(config.autoTestConfig().rounds == 4);
+    CHECK(config.autoTestConfig().dwellTimeMs == 1500);
+    auto *endVal = win.findChild<QLabel*>("autoEndPosValueLabel");
+    CHECK(endVal && endVal->text().contains("8"));
+    {
+        QFile f(tmpCfg);
+        CHECK(f.open(QIODevice::ReadOnly));
+        const auto doc = QJsonDocument::fromJson(f.readAll());
+        const auto at = doc.object().value("autoTest").toObject();
+        CHECK(at.value("endPosition").toDouble() == 8.0);
+        CHECK(at.value("stepInterval").toDouble() == 2.0);
+        CHECK(at.value("rounds").toInt() == 4);
+        CHECK(at.value("dwellTimeMs").toInt() == 1500);
+        CHECK(doc.object().contains("displacement"));
+    }
+    CHECK(config.loadFromFile(tmpCfg));
+    CHECK(config.autoTestConfig().endPosition_mm == 8.0);
+    CHECK(config.autoTestConfig().rounds == 4);
+    QFile::remove(tmpCfg);
+
+    tabs->setCurrentWidget(win.findChild<QWidget*>("tabAuto"));
+    pump(app, 40);
     QString shot = QDir("/home/liumj/projects/StiffnessTest-ethercat-first/logs").filePath("gui-offline-buttons.png");
     QDir().mkpath("/home/liumj/projects/StiffnessTest-ethercat-first/logs");
     CHECK(win.grab().save(shot, "PNG"));
+    QString syncShot = QDir("/home/liumj/projects/StiffnessTest-ethercat-first/logs").filePath("gui-sync-preview.png");
+    CHECK(win.grab().save(syncShot, "PNG"));
+    CHECK(win.grab().save(shot_dir() + QString("/gui-auto-tab-preview.png"), "PNG"));
     std::fprintf(stderr, "screenshot %s\n", qPrintable(shot));
 
     if (!failed.isEmpty())

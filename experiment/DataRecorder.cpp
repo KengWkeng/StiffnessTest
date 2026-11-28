@@ -1,4 +1,5 @@
 #include "DataRecorder.h"
+#include "ethercat/axis_units.h"
 #include <QCoreApplication>
 #include <QDir>
 
@@ -78,25 +79,25 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
         if (col == "时间") {
             row.append(point.time.toString("HH:mm:ss"));
         } else if (col == "F1(N)") {
-            row.append(QString::number(point.force1, 'f', 3));
+            row.append(QString::number(point.force1, 'f', force_calib_display_decimals()));
         } else if (col == "D1(mm)") {
-            row.append(QString::number(point.disp1, 'f', 3));
+            row.append(QString::number(point.disp1, 'f', displacement_display_decimals()));
         } else if (col == "F2(N)") {
-            row.append(QString::number(point.force2, 'f', 3));
+            row.append(QString::number(point.force2, 'f', force_calib_display_decimals()));
         } else if (col == "D2(mm)") {
-            row.append(QString::number(point.disp2, 'f', 3));
+            row.append(QString::number(point.disp2, 'f', displacement_display_decimals()));
         } else if (col == "F1_raw") {
-            row.append(QString::number(point.f1_raw, 'f', 0));
+            row.append(QString::number(point.f1_raw, 'f', force_raw_display_decimals()));
         } else if (col == "F1_x") {
-            row.append(QString::number(point.f1_x, 'f', 3));
+            row.append(QString::number(point.f1_x, 'f', force_calib_display_decimals()));
         } else if (col == "F1_y") {
-            row.append(QString::number(point.f1_y, 'f', 3));
+            row.append(QString::number(point.f1_y, 'f', force_calib_display_decimals()));
         } else if (col == "F2_raw") {
-            row.append(QString::number(point.f2_raw, 'f', 0));
+            row.append(QString::number(point.f2_raw, 'f', force_raw_display_decimals()));
         } else if (col == "F2_x") {
-            row.append(QString::number(point.f2_x, 'f', 3));
+            row.append(QString::number(point.f2_x, 'f', force_calib_display_decimals()));
         } else if (col == "F2_y") {
-            row.append(QString::number(point.f2_y, 'f', 3));
+            row.append(QString::number(point.f2_y, 'f', force_calib_display_decimals()));
         } else {
             // 附加字段：在 extraFields 中查找
             bool found = false;

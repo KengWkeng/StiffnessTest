@@ -43,6 +43,7 @@ bool ConfigManager::loadFromFile(const QString &filePath)
             if (!b.enabled) continue;
             for (const auto& s : b.sensors) if (s.enabled) m_presence.dispCount++;
         }
+        m_experiment = experimentFromAutoTest(m_app.auto_test);
         m_loadedPath = filePath;
         return true;
     }
@@ -63,4 +64,71 @@ double ConfigManager::axisCommandSpeed(int index) const
     const auto& ax = m_app.axes[index];
     if (!ax.enabled || !ax.max_speed) return 0;
     return *ax.max_speed;
+}
+
+
+bool ConfigManager::persistZeroCounts(const int32_t zero[2], QString* error)
+{
+    QString err;
+    if (m_loadedPath.isEmpty()) {
+        err = "尚未加载配置，无法写回 zeroCounts";
+        if (error) *error = err;
+        m_lastError = err;
+        return false;
+    }
+    if (!save_axis_zero_counts(m_loadedPath, zero, err)) {
+        if (error) *error = err;
+        m_lastError = err;
+        return false;
+    }
+    for (int i = 0; i < m_app.axes.size() && i < 2; ++i)
+        m_app.axes[i].zero_counts = zero[i];
+    return true;
+}
+
+
+ExperimentConfig ConfigManager::experimentFromAutoTest(const AutoTestJson& at)
+{
+    ExperimentConfig c;
+    c.endPosition_mm = at.end_position;
+    c.stepInterval_mm = at.step_interval;
+    c.rounds = at.rounds;
+    c.dwellTimeMs = at.dwell_time_ms;
+    return c;
+}
+
+AutoTestJson ConfigManager::autoTestFromExperiment(const ExperimentConfig& cfg)
+{
+    AutoTestJson t;
+    t.end_position = cfg.endPosition_mm;
+    t.step_interval = cfg.stepInterval_mm;
+    t.rounds = cfg.rounds;
+    t.dwell_time_ms = cfg.dwellTimeMs;
+    return t;
+}
+
+bool ConfigManager::applyAndPersistAutoTest(const ExperimentConfig& cfg, QString* error)
+{
+    AutoTestJson t = autoTestFromExperiment(cfg);
+    QString verr = validate_auto_test(t, m_app);
+    if (!verr.isEmpty()) {
+        m_lastError = verr;
+        if (error) *error = verr;
+        return false;
+    }
+    if (m_loadedPath.isEmpty()) {
+        const QString err = QStringLiteral("尚未加载配置文件，无法写回自动实验参数");
+        m_lastError = err;
+        if (error) *error = err;
+        return false;
+    }
+    QString err;
+    if (!save_auto_test_config(m_loadedPath, t, err)) {
+        m_lastError = err;
+        if (error) *error = err;
+        return false;
+    }
+    m_app.auto_test = t;
+    m_experiment = experimentFromAutoTest(t);
+    return true;
 }

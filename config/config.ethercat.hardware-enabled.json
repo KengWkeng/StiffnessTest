@@ -28,6 +28,11 @@
       },
       "unit": "counts",
       "countsPerUnit": null,
+      "inputScaleOp": "multiply",
+      "inputScaleFactor": 1.0,
+      "softLimitForward": 100000,
+      "softLimitReverse": -100000,
+      "zeroCounts": null,
       "direction": 1,
       "trajectoryMode": "none",
       "maxSpeed": 50000,
@@ -51,6 +56,11 @@
       },
       "unit": "counts",
       "countsPerUnit": null,
+      "inputScaleOp": "multiply",
+      "inputScaleFactor": 1.0,
+      "softLimitForward": 100000,
+      "softLimitReverse": -100000,
+      "zeroCounts": null,
       "direction": 1,
       "trajectoryMode": "none",
       "maxSpeed": null,
@@ -79,8 +89,8 @@
   "displacement": {
     "buses": [
       {
-        "enabled": false,
-        "port": "",
+        "enabled": true,
+        "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0049UNK-if00-port0",
         "baudRate": 38400,
         "dataBits": 8,
         "parity": "none",
@@ -89,10 +99,16 @@
         "responseTimeoutMs": 200,
         "retries": 1,
         "sensors": [
-          { "enabled": false, "station": null, "name": "DisplacementSensor_1" },
-          { "enabled": false, "station": null, "name": "DisplacementSensor_2" }
+          { "enabled": true, "station": 1, "name": "DisplacementSensor_1" },
+          { "enabled": true, "station": 2, "name": "DisplacementSensor_2" }
         ]
       }
     ]
+  },
+  "autoTest": {
+    "endPosition": 5.0,
+    "stepInterval": 1.0,
+    "rounds": 3,
+    "dwellTimeMs": 2000
   }
 }

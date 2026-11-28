@@ -27,6 +27,7 @@ struct IghHooks {
     int fail_reason_n;
     SpscQueue<MotionCmd, 32>* cmds;
     void (*publish)(void* ctx, const BusSnapshot& snap);
+    void (*push_results)(void* ctx, const CmdResult* r, int n) = nullptr;
     CustomLaw custom{};
     uint32_t epoch = 1;
     std::atomic<uint8_t>* qs_mask = nullptr;

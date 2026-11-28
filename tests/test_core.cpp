@@ -412,6 +412,29 @@ static void test_hardware_file_parses()
     CHECK(*a.io.alias == 0);
     CHECK(*a.io.position == 1);
     CHECK(!a.axes[1].enabled);
+    CHECK(a.buses.size() == 1);
+    CHECK(a.buses[0].enabled);
+    CHECK(a.buses[0].port == "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0049UNK-if00-port0");
+    CHECK(a.buses[0].baud == 38400);
+    CHECK(a.buses[0].data_bits == 8);
+    CHECK(a.buses[0].parity == "none");
+    CHECK(a.buses[0].stop_bits == 1);
+    CHECK(a.buses[0].frame_gap_ms == 30);
+    CHECK(a.buses[0].response_timeout_ms == 200);
+    CHECK(a.buses[0].retries == 1);
+    CHECK(a.buses[0].sensors.size() == 2);
+    CHECK(a.buses[0].sensors[0].enabled && a.buses[0].sensors[0].station && *a.buses[0].sensors[0].station == 1);
+    CHECK(a.buses[0].sensors[1].enabled && a.buses[0].sensors[1].station && *a.buses[0].sensors[1].station == 2);
+    CHECK(a.axes[0].input_scale_op == InputScaleOp::Multiply);
+    CHECK(a.axes[0].input_scale_factor && *a.axes[0].input_scale_factor == 1.0);
+    CHECK(a.axes[0].soft_limit_forward && *a.axes[0].soft_limit_forward == 100000);
+    CHECK(a.axes[0].soft_limit_reverse && *a.axes[0].soft_limit_reverse == -100000);
+    CHECK(!a.axes[0].zero_counts);
+    CHECK(a.auto_test.end_position == 5.0);
+    CHECK(a.auto_test.step_interval == 1.0);
+    CHECK(a.auto_test.rounds == 3);
+    CHECK(a.auto_test.dwell_time_ms == 2000);
+    CHECK(validate_auto_test(a.auto_test, a).isEmpty());
 }
 
 static void test_session_log_write()
@@ -599,6 +622,11 @@ static void test_readonly_and_enabled_files()
     AppJson a = load_app_json(f.readAll());
     CHECK(a.error.isEmpty());
     CHECK(!a.axes[0].allow_motion);
+    CHECK(a.buses.size() == 1);
+    CHECK(a.buses[0].enabled);
+    CHECK(a.buses[0].port == "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0049UNK-if00-port0");
+    CHECK(a.buses[0].sensors[0].enabled && *a.buses[0].sensors[0].station == 1);
+    CHECK(a.buses[0].sensors[1].enabled && *a.buses[0].sensors[1].station == 2);
 }
 
 
@@ -650,6 +678,324 @@ static void test_cia402_statusword_decode()
     CHECK(!v.operation_enabled);
 }
 
+
+static void emit_until(AxisRuntime ax[2], VirtualMaster& vm, CycleStepResult& step, int max_cycles = 400)
+{
+    for (int i = 0; i < max_cycles; ++i) {
+        step = {};
+        cycle_emit(ax, 0.001, 1, {}, step, &vm);
+        bool done = true;
+        for (int a = 0; a < 2; ++a) {
+            if (!ax[a].enabled) continue;
+            if (ax[a].follow_master || ax[a].move_outstanding) {
+                if (step.axis[a].target != ax[a].desired_goal) done = false;
+            }
+        }
+        if (done) return;
+    }
+}
+
+static AxisRuntime ready_axis(int32_t actual, int dir = 1, int32_t zero = 0)
+{
+    AxisRuntime a;
+    a.enabled = true;
+    a.present = true;
+    a.mode_confirmed = true;
+    a.dc_ready = true;
+    a.allow_motion = true;
+    a.operation_requested = true;
+    a.statusword = 0x0027;
+    a.actual = actual;
+    a.desired_goal = actual;
+    a.previous_emitted = actual;
+    a.direction = dir;
+    a.zero = zero;
+    a.have_zero = true;
+    a.limits.max_speed = 100000;
+    a.limits.max_accel = 1000000;
+    a.limits.mode = TRAJ_NONE;
+    a.was_op = true;
+    return a;
+}
+
+static void test_axis_units()
+{
+    int32_t s = 0;
+    CHECK(user_to_rel_counts(InputScaleOp::Multiply, 10000, 12.3456, s));
+    CHECK(s == 123456);
+    CHECK(std::abs(rel_counts_to_user(InputScaleOp::Multiply, 10000, s) - 12.3456) < 1e-12);
+    CHECK(user_to_rel_counts(InputScaleOp::Divide, 0.0001, 12.3456, s));
+    CHECK(s == 123456);
+    CHECK(user_unit_decimals(InputScaleOp::Multiply, 10000, false) == 4);
+    CHECK(user_unit_decimals(InputScaleOp::Divide, 0.0001, false) == 4);
+    CHECK(user_unit_decimals(InputScaleOp::Multiply, 1, true) == 0);
+    CHECK(displacement_display_decimals() == 4);
+    bool ok = false;
+    int32_t t = map_s_to_target(100, -1, 5, ok);
+    CHECK(ok && t == 95);
+    int32_t r = rel_s_from_actual(95, 100, -1, ok);
+    CHECK(ok && r == 5);
+}
+
+static void test_virtual_master_sync_and_direction()
+{
+    AxisRuntime ax[2];
+    ax[0] = ready_axis(1000, 1, 1000);
+    ax[1] = ready_axis(2000, -1, 2000);
+    VirtualMaster vm;
+    vm.limits.max_speed = 1e9;
+    vm.limits.max_accel = 1e9;
+    vm.limits.mode = TRAJ_TRAPEZOID;
+    /* 先使能对齐：已在 OP，手动对齐 s_cmd=0 */
+    vm.aligned = true;
+    vm.s_cmd = 0;
+    track_align(vm.track, 0);
+
+    MotionCmd cmd{};
+    cmd.epoch = 1;
+    cmd.seq = 1;
+    cmd.deadline_ns = 1000;
+    cmd.type = CMD_ABSOLUTE;
+    cmd.axis_mask = 0x3;
+    cmd.value[0] = 100;
+    cmd.value[1] = 100;
+    CycleStepResult step{};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 10, {}, step, &vm);
+    CHECK(step.nresults >= 1);
+    CHECK(step.results[0].ack == ACK_APPLIED);
+    CHECK(ax[0].desired_goal == 1100);
+    CHECK(ax[1].desired_goal == 1900);
+    CHECK(ax[0].follow_master && ax[1].follow_master);
+
+    step = {};
+    cycle_emit(ax, 0.001, 1, {}, step, &vm);
+    CHECK(step.axis[0].live && step.axis[1].live);
+    CHECK(step.axis[0].target == 1100);
+    CHECK(step.axis[1].target == 1900);
+    CHECK(vm.s_cmd == 100);
+}
+
+static void test_continuous_ideal_command()
+{
+    AxisRuntime ax[2];
+    ax[0] = ready_axis(0, 1, 0);
+    ax[1] = ready_axis(0, 1, 0);
+    VirtualMaster vm;
+    vm.limits.max_speed = 1e9;
+    vm.limits.max_accel = 1e9;
+    vm.limits.mode = TRAJ_TRAPEZOID;
+    vm.aligned = true;
+    track_align(vm.track, 0);
+
+    MotionCmd cmd{};
+    cmd.epoch = 1;
+    cmd.seq = 1;
+    cmd.deadline_ns = 1000;
+    cmd.type = CMD_ABSOLUTE;
+    cmd.axis_mask = 0x3;
+    cmd.value[0] = 10000;
+    cmd.value[1] = 10000;
+    CycleStepResult step{};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 10, {}, step, &vm);
+    CHECK(step.nresults >= 1 && step.results[0].ack == ACK_APPLIED);
+    CHECK(ax[0].desired_goal == 10000 && ax[0].follow_master);
+    emit_until(ax, vm, step);
+    CHECK(vm.s_cmd == 10000);
+    CHECK(step.axis[0].target == 10000);
+    CHECK(step.axis[1].target == 10000);
+
+    /* 模拟稳态跟随误差，不把误差带入下一段 */
+    ax[0].actual = 10002;
+    ax[1].actual = 9997;
+    cmd.seq = 2;
+    cmd.value[0] = 20000;
+    cmd.value[1] = 20000;
+    step = {};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 20, {}, step, &vm);
+    CHECK(step.results[0].ack == ACK_APPLIED);
+    emit_until(ax, vm, step);
+    CHECK(vm.s_cmd == 20000);
+    CHECK(step.axis[0].target == 20000);
+    CHECK(step.axis[1].target == 20000);
+}
+
+static void test_atomic_zero_and_config_persist()
+{
+    AxisRuntime ax[2];
+    ax[0] = ready_axis(111, 1, 0);
+    ax[1] = ready_axis(222, 1, 0);
+    ax[0].have_zero = false;
+    ax[1].have_zero = false;
+    VirtualMaster vm;
+    vm.aligned = true;
+    vm.s_cmd = 50;
+    track_align(vm.track, 50);
+    MotionCmd cmd{};
+    cmd.epoch = 1;
+    cmd.seq = 9;
+    cmd.deadline_ns = 1000;
+    cmd.type = CMD_SET_ZERO;
+    cmd.axis_mask = 0x3;
+    CycleStepResult step{};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 10, {}, step, &vm);
+    CHECK(step.results[0].ack == ACK_APPLIED);
+    CHECK(ax[0].zero == 111 && ax[0].have_zero);
+    CHECK(ax[1].zero == 222 && ax[1].have_zero);
+    CHECK(ax[0].zero_seq == 1 && ax[1].zero_seq == 1);
+    CHECK(vm.s_cmd == 0);
+
+    const char* js = R"({
+      "version":1,"backend":"ethercat",
+      "axes":[
+        {"enabled":false,"alias":1,"identity":{"vendorId":1,"productCode":2,"revision":3},
+         "unit":"mm","inputScaleOp":"divide","inputScaleFactor":0.0001,
+         "softLimitForward":10,"softLimitReverse":-10,"zeroCounts":null,"direction":1},
+        {"enabled":false,"alias":2,"identity":{"vendorId":1,"productCode":2,"revision":3},
+         "unit":"mm","direction":-1}
+      ]
+    })";
+    AppJson cfg = load_app_json(QByteArray(js));
+    CHECK(cfg.error.isEmpty());
+    CHECK(cfg.axes[0].input_scale_op == InputScaleOp::Divide);
+    CHECK(cfg.axes[0].input_scale_factor && std::abs(*cfg.axes[0].input_scale_factor - 0.0001) < 1e-18);
+    CHECK(cfg.axes[0].soft_limit_forward && *cfg.axes[0].soft_limit_forward == 10);
+    CHECK(axis_display_decimals(cfg.axes[0]) == 4);
+    int32_t rel = 0;
+    CHECK(axis_user_to_rel_counts(cfg.axes[0], 1.2345, rel));
+    CHECK(rel == 12345);
+    CHECK(std::abs(axis_rel_counts_to_user(cfg.axes[0], rel) - 1.2345) < 1e-12);
+
+    QString path = QDir::temp().filePath("stiffness-zero-persist.json");
+    QFile::remove(path);
+    {
+        QFile f(path);
+        CHECK(f.open(QIODevice::WriteOnly));
+        f.write(js);
+        f.close();
+    }
+    int32_t zeros[2] = {111, 222};
+    QString err;
+    CHECK(save_axis_zero_counts(path, zeros, err));
+    CHECK(err.isEmpty());
+    QFile f(path);
+    CHECK(f.open(QIODevice::ReadOnly));
+    AppJson loaded = load_app_json(f.readAll());
+    CHECK(loaded.error.isEmpty());
+    CHECK(loaded.axes[0].zero_counts && *loaded.axes[0].zero_counts == 111);
+    CHECK(loaded.axes[1].zero_counts && *loaded.axes[1].zero_counts == 222);
+    CHECK(loaded.axes[0].input_scale_op == InputScaleOp::Divide);
+    CHECK(loaded.axes[0].soft_limit_reverse && *loaded.axes[0].soft_limit_reverse == -10);
+    f.close();
+    QFile::remove(path);
+}
+
+static void test_single_axis_jog_leaves_peer()
+{
+    AxisRuntime ax[2];
+    ax[0] = ready_axis(0, 1, 0);
+    ax[1] = ready_axis(0, 1, 0);
+    VirtualMaster vm;
+    vm.aligned = true;
+    vm.s_cmd = 0;
+    track_align(vm.track, 0);
+    ax[0].previous_emitted = 0;
+    ax[1].previous_emitted = 0;
+    MotionCmd cmd{};
+    cmd.epoch = 1;
+    cmd.seq = 1;
+    cmd.deadline_ns = 1000;
+    cmd.type = CMD_ABSOLUTE;
+    cmd.axis_mask = 0x1;
+    cmd.value[0] = 40;
+    CycleStepResult step{};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 10, {}, step, &vm);
+    CHECK(step.results[0].ack == ACK_APPLIED);
+    CHECK(ax[0].desired_goal == 40);
+    CHECK(ax[1].desired_goal == 0);
+    CHECK(!ax[0].follow_master);
+    emit_until(ax, vm, step);
+    CHECK(step.axis[0].target == 40);
+    CHECK(step.axis[1].target == 0);
+    CHECK(!ax[1].follow_master);
+}
+
+static void test_linked_fault_quickstops_both()
+{
+    AxisRuntime ax[2];
+    ax[0] = ready_axis(0, 1, 0);
+    ax[1] = ready_axis(0, 1, 0);
+    ax[0].was_op = true;
+    ax[1].was_op = true;
+    ax[0].statusword = 0x0008; /* fault */
+    CycleStepResult step{};
+    cycle_emit(ax, 0.001, 1, {}, step, nullptr);
+    CHECK(ax[0].qs_latched && ax[1].qs_latched);
+}
+
+static void test_auto_test_config_persist()
+{
+    const char* js = R"({
+      "version":1,"backend":"ethercat",
+      "axes":[
+        {"enabled":true,"alias":1,"identity":{"vendorId":1,"productCode":2,"revision":3},
+         "unit":"mm","inputScaleOp":"multiply","inputScaleFactor":10000,
+         "softLimitForward":20,"softLimitReverse":-20,"allowMotion":true,
+         "dc":{"assignActivate":"0x0300","sync0CycleNs":1000000,"sync0ShiftNs":0}}
+      ],
+      "autoTest":{"endPosition":5.0,"stepInterval":1.0,"rounds":3,"dwellTimeMs":2000}
+    })";
+    AppJson cfg = load_app_json(QByteArray(js));
+    CHECK(cfg.error.isEmpty());
+    CHECK(cfg.auto_test.end_position == 5.0);
+    CHECK(cfg.auto_test.step_interval == 1.0);
+    CHECK(validate_auto_test(cfg.auto_test, cfg).isEmpty());
+
+    AutoTestJson bad = cfg.auto_test;
+    bad.end_position = 50;
+    CHECK(!validate_auto_test(bad, cfg).isEmpty());
+    bad = cfg.auto_test;
+    bad.step_interval = 0;
+    CHECK(!validate_auto_test(bad, cfg).isEmpty());
+    bad = cfg.auto_test;
+    bad.step_interval = 6;
+    CHECK(!validate_auto_test(bad, cfg).isEmpty());
+    bad = cfg.auto_test;
+    bad.rounds = 0;
+    CHECK(!validate_auto_test(bad, cfg).isEmpty());
+
+    AutoTestJson ok = cfg.auto_test;
+    ok.end_position = 8.0;
+    ok.step_interval = 2.0;
+    ok.rounds = 4;
+    ok.dwell_time_ms = 1500;
+    CHECK(validate_auto_test(ok, cfg).isEmpty());
+
+    QString path = QDir::temp().filePath("stiffness-autotest-persist.json");
+    QFile::remove(path);
+    {
+        QFile f(path);
+        CHECK(f.open(QIODevice::WriteOnly));
+        f.write(js);
+        f.close();
+    }
+    QString err;
+    CHECK(save_auto_test_config(path, ok, err));
+    CHECK(err.isEmpty());
+    QFile f(path);
+    CHECK(f.open(QIODevice::ReadOnly));
+    AppJson loaded = load_app_json(f.readAll());
+    CHECK(loaded.error.isEmpty());
+    CHECK(loaded.auto_test.end_position == 8.0);
+    CHECK(loaded.auto_test.step_interval == 2.0);
+    CHECK(loaded.auto_test.rounds == 4);
+    CHECK(loaded.auto_test.dwell_time_ms == 1500);
+    CHECK(loaded.axes[0].input_scale_factor && *loaded.axes[0].input_scale_factor == 10000);
+    CHECK(loaded.axes[0].unit == "mm");
+    f.close();
+    QFile::remove(path);
+}
+
+
 int main()
 {
     test_pdo_sizes();
@@ -672,6 +1018,14 @@ int main()
     test_session_log_write();
     test_custom_law();
     test_mailbox_race();
+    test_axis_units();
+    test_virtual_master_sync_and_direction();
+    test_continuous_ideal_command();
+
+    test_atomic_zero_and_config_persist();
+    test_auto_test_config_persist();
+    test_single_axis_jog_leaves_peer();
+    test_linked_fault_quickstops_both();
     if (g_fail) {
         std::fprintf(stderr, "%d checks failed\n", g_fail);
         return 1;
