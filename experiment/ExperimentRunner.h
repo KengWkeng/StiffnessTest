@@ -177,6 +177,17 @@ private:
     bool m_pendingZeroPersist = false;
     uint32_t m_zeroSeqAtRequest[2] = {0, 0};
 
+    /* 连接后 0x6061 可能尚未确认，使能先排队，就绪后再下发，避免按钮看起来点了没反应。 */
+    struct PendingEnable {
+        uint8_t mask = 0;
+        bool submitted = false;
+        uint32_t seq = 0;
+        QElapsedTimer timer;
+    } m_pendingEnable;
+    void trySubmitPendingEnable();
+    void clearPendingEnable();
+    static constexpr qint64 kEnableReadyTimeoutMs = 8000;
+
     bool m_manualMoveBusy = false;
     uint32_t m_manualMoveSeq = 0;
     void setManualMoveBusy(uint32_t seq);

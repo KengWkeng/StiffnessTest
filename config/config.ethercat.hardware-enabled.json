@@ -1,114 +1,138 @@
 {
-  "version": 1,
-  "backend": "ethercat",
-  "ethercat": {
-    "masterIndex": 0,
-    "cycleNs": 1000000,
-    "logDir": "logs/sessions",
-    "realtime": {
-      "fifoPriority": 80,
-      "cpuAffinity": null,
-      "mlock": true,
-      "ifPermissionDenied": "diagnostic-exchange-only"
+    "autoTest": {
+        "dwellTimeMs": 200,
+        "endPosition": 2,
+        "rounds": 3,
+        "stepInterval": 0.5
     },
-    "commandQueue": {
-      "capacity": 32,
-      "defaultDeadlineNs": 200000000
-    }
-  },
-  "axes": [
-    {
-      "enabled": true,
-      "alias": 1,
-      "position": 0,
-      "identity": {
-        "vendorId": "0x766",
-        "productCode": "0x402",
-        "revision": "0x204"
-      },
-      "unit": "counts",
-      "countsPerUnit": null,
-      "inputScaleOp": "multiply",
-      "inputScaleFactor": 1.0,
-      "softLimitForward": 100000,
-      "softLimitReverse": -100000,
-      "zeroCounts": null,
-      "direction": 1,
-      "trajectoryMode": "none",
-      "maxSpeed": 50000,
-      "maxAccel": 200000,
-      "maxJerk": null,
-      "allowMotion": true,
-      "dc": {
-        "assignActivate": "0x0300",
-        "sync0CycleNs": 1000000,
-        "sync0ShiftNs": 0
-      }
-    },
-    {
-      "enabled": false,
-      "alias": null,
-      "position": null,
-      "identity": {
-        "vendorId": null,
-        "productCode": null,
-        "revision": null
-      },
-      "unit": "counts",
-      "countsPerUnit": null,
-      "inputScaleOp": "multiply",
-      "inputScaleFactor": 1.0,
-      "softLimitForward": 100000,
-      "softLimitReverse": -100000,
-      "zeroCounts": null,
-      "direction": 1,
-      "trajectoryMode": "none",
-      "maxSpeed": null,
-      "maxAccel": null,
-      "maxJerk": null,
-      "allowMotion": false,
-      "dc": null
-    }
-  ],
-  "io": {
-    "enabled": true,
-    "alias": 0,
-    "position": 1,
-    "slot": 0,
-    "identity": {
-      "vendorId": "0xB95",
-      "productCode": "0x0",
-      "revision": "0x01010116",
-      "moduleIdent": "0x04110830"
-    },
-    "channels": [
-      { "scale": 1, "a": 0, "b": 0, "c": 1, "d": 0 },
-      { "scale": 1, "a": 0, "b": 0, "c": 1, "d": 0 }
-    ]
-  },
-  "displacement": {
-    "buses": [
-      {
-        "enabled": true,
-        "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0049UNK-if00-port0",
-        "baudRate": 38400,
-        "dataBits": 8,
-        "parity": "none",
-        "stopBits": 1,
-        "frameGapMs": 30,
-        "responseTimeoutMs": 200,
-        "retries": 1,
-        "sensors": [
-          { "enabled": true, "station": 1, "name": "DisplacementSensor_1" },
-          { "enabled": true, "station": 2, "name": "DisplacementSensor_2" }
+    "axes": [
+        {
+            "alias": 1,
+            "allowMotion": true,
+            "countsPerUnit": 671088640,
+            "dc": {
+                "assignActivate": "0x0300",
+                "sync0CycleNs": 1000000,
+                "sync0ShiftNs": 0
+            },
+            "direction": 1,
+            "enabled": true,
+            "identity": {
+                "productCode": "0x000c010d",
+                "revision": "0x00010000",
+                "vendorId": "0x00100000"
+            },
+            "inputScaleFactor": 671088640,
+            "inputScaleOp": "multiply",
+            "maxAccel": 419430400,
+            "maxJerk": null,
+            "maxSpeed": 167772160,
+            "position": 0,
+            "softLimitForward": 3,
+            "softLimitReverse": -3,
+            "trajectoryMode": "none",
+            "unit": "mm",
+            "zeroCounts": 134292569
+        },
+        {
+            "alias": 2,
+            "allowMotion": true,
+            "countsPerUnit": 671088640,
+            "dc": {
+                "assignActivate": "0x0300",
+                "sync0CycleNs": 1000000,
+                "sync0ShiftNs": 0
+            },
+            "direction": 1,
+            "enabled": true,
+            "identity": {
+                "productCode": "0x000c010d",
+                "revision": "0x00010000",
+                "vendorId": "0x00100000"
+            },
+            "inputScaleFactor": 671088640,
+            "inputScaleOp": "multiply",
+            "maxAccel": 419430400,
+            "maxJerk": null,
+            "maxSpeed": 167772160,
+            "position": 0,
+            "softLimitForward": 3,
+            "softLimitReverse": -3,
+            "trajectoryMode": "none",
+            "unit": "mm",
+            "zeroCounts": 93954293
+        }
+    ],
+    "backend": "ethercat",
+    "displacement": {
+        "buses": [
+            {
+                "baudRate": 38400,
+                "dataBits": 8,
+                "enabled": true,
+                "frameGapMs": 30,
+                "parity": "none",
+                "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+                "responseTimeoutMs": 200,
+                "retries": 1,
+                "sensors": [
+                    {
+                        "enabled": true,
+                        "name": "DisplacementSensor_1",
+                        "station": 1
+                    },
+                    {
+                        "enabled": true,
+                        "name": "DisplacementSensor_2",
+                        "station": 2
+                    }
+                ],
+                "stopBits": 1
+            }
         ]
-      }
-    ]
-  },
-  "autoTest": {
-    "endPosition": 5.0,
-    "stepInterval": 1.0,
-    "rounds": 3,
-    "dwellTimeMs": 2000
-  }
+    },
+    "ethercat": {
+        "commandQueue": {
+            "capacity": 32,
+            "defaultDeadlineNs": 200000000
+        },
+        "cycleNs": 1000000,
+        "logDir": "logs/sessions",
+        "masterIndex": 0,
+        "realtime": {
+            "cpuAffinity": null,
+            "fifoPriority": 80,
+            "ifPermissionDenied": "diagnostic-exchange-only",
+            "mlock": true
+        }
+    },
+    "io": {
+        "alias": 0,
+        "channels": [
+            {
+                "a": 0,
+                "b": 0,
+                "c": 1,
+                "d": 0,
+                "scale": 1
+            },
+            {
+                "a": 0,
+                "b": 0,
+                "c": 1,
+                "d": 0,
+                "scale": 1
+            }
+        ],
+        "enabled": true,
+        "identity": {
+            "moduleIdent": "0x04110830",
+            "productCode": "0x0",
+            "revision": "0x01010116",
+            "vendorId": "0xB95"
+        },
+        "position": 2,
+        "slot": 0
+    },
+    "version": 1
 }

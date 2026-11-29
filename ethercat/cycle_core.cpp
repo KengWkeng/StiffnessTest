@@ -7,6 +7,13 @@
 
 namespace {
 
+int32_t iabs32(int32_t v)
+{
+    if (v >= 0) return v;
+    if (v == static_cast<int32_t>(0x80000000u)) return 0x7fffffff;
+    return -v;
+}
+
 bool overflow_i32(double v, int32_t& out)
 {
     if (!std::isfinite(v)) return false;
@@ -348,12 +355,21 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                     axis[a].desired_goal = axis[a].actual;
                     axis[a].previous_emitted = axis[a].actual;
                     axis[a].follow_master = false;
+                    axis[a].frozen_target = axis[a].actual;
+                    axis[a].target_frozen = true;
+                    axis[a].enable_dwell_ms = 0;
+                    axis[a].enable_dwell_ready = false;
+                    axis[a].enable_of_ms = 0;
+                    axis[a].enable_persist_ms = 0;
+                    axis[a].enable_dwell_min = axis[a].actual;
+                    axis[a].enable_dwell_max = axis[a].actual;
                 }
                 latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_DISABLE) {
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
                 axis[a].follow_master = false;
+                axis[a].target_frozen = false;
                 if (axis[a].qs_latched)
                     axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
                 else
@@ -366,6 +382,7 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
                 axis[a].follow_master = false;
+                axis[a].target_frozen = false;
                 axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
                 latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_CLEAR_QUICKSTOP) {
@@ -378,6 +395,7 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                 axis[a].operation_requested = false;
                 axis[a].move_outstanding = false;
                 axis[a].follow_master = false;
+                axis[a].target_frozen = false;
                 axis[a].fsm.goal = CIA402_GOAL_DISABLE;
                 track_align(axis[a].track, axis[a].actual);
                 axis[a].desired_goal = axis[a].actual;
@@ -395,6 +413,7 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                 track_align(axis[a].track, axis[a].actual);
                 latch_pending(axis[a], cmd, now_ns);
             } else if (c.type == CMD_ABSOLUTE || c.type == CMD_DELTA) {
+                axis[a].target_frozen = false;
                 axis[a].desired_goal = abs_goal[a];
                 axis[a].move_outstanding = true;
                 axis[a].at_target_streak = 0;
@@ -526,16 +545,81 @@ void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw
                 axis[a].fsm.goal = CIA402_GOAL_QUICK_STOP;
         } else if (!axis[a].operation_requested) {
             axis[a].fsm.goal = CIA402_GOAL_DISABLE;
+            axis[a].target_frozen = false;
+            axis[a].enable_dwell_ready = false;
+            axis[a].enable_dwell_ms = 0;
+            axis[a].enable_of_ms = 0;
+            axis[a].enable_persist_ms = 0;
         }
         w.controlword = cia402_controlword(&axis[a].fsm, st, elapsed_ms);
         if (axis[a].qs_latched && st == CIA402_OPERATION_ENABLED)
             w.controlword = 0x0002;
+
+        const uint32_t dt_ms = elapsed_ms ? elapsed_ms : 1u;
+        if (axis[a].operation_requested && !axis[a].qs_latched && axis[a].target_frozen
+            && st == CIA402_SWITCHED_ON && !axis[a].enable_dwell_ready) {
+            if (axis[a].enable_dwell_ms == 0) {
+                axis[a].enable_dwell_min = axis[a].actual;
+                axis[a].enable_dwell_max = axis[a].actual;
+            }
+            if (axis[a].actual < axis[a].enable_dwell_min) axis[a].enable_dwell_min = axis[a].actual;
+            if (axis[a].actual > axis[a].enable_dwell_max) axis[a].enable_dwell_max = axis[a].actual;
+            axis[a].enable_dwell_ms += dt_ms;
+            const int32_t dev = iabs32(axis[a].actual - axis[a].frozen_target);
+            const int32_t pp = axis[a].enable_dwell_max - axis[a].enable_dwell_min;
+            if (dev > 50000) {
+                axis[a].operation_requested = false;
+                axis[a].fsm.goal = CIA402_GOAL_DISABLE;
+                axis[a].target_frozen = false;
+                w.controlword = cia402_controlword(&axis[a].fsm, st, elapsed_ms);
+            } else if (axis[a].enable_dwell_ms >= 800u
+                       || (axis[a].enable_dwell_ms >= 100u && dev <= 80 && pp <= 80)) {
+                axis[a].enable_dwell_ready = true;
+            } else {
+                w.controlword = 0x0007;
+            }
+        }
+
+        const bool motion_cmd = axis[a].follow_master
+            || axis[a].move_outstanding
+            || (use_custom && axis[a].custom_law);
+        if (motion_cmd && axis[a].target_frozen)
+            axis[a].target_frozen = false;
+        const bool hold_frozen = axis[a].target_frozen && !axis[a].qs_latched && !motion_cmd;
+
         if (st != CIA402_OPERATION_ENABLED) {
-            w.target = axis[a].actual;
-            axis[a].previous_emitted = axis[a].actual;
+            w.target = hold_frozen ? axis[a].frozen_target : axis[a].actual;
+            axis[a].previous_emitted = w.target;
             w.goal_ok = true;
             continue;
         }
+
+        /* 无运动命令时保持 607A 冻结。合环约 300 计数的短时扰动会自己拉回，不因单周期偏差掉使能。 */
+        if (hold_frozen) {
+            w.target = axis[a].frozen_target;
+            axis[a].previous_emitted = axis[a].frozen_target;
+            w.goal_ok = true;
+            axis[a].enable_of_ms += dt_ms;
+            const int32_t dev = iabs32(axis[a].actual - axis[a].frozen_target);
+            if (dev > 50000) {
+                axis[a].operation_requested = false;
+                axis[a].fsm.goal = CIA402_GOAL_DISABLE;
+                axis[a].target_frozen = false;
+                w.controlword = cia402_controlword(&axis[a].fsm, st, elapsed_ms);
+            } else if (axis[a].enable_of_ms > 500u && dev > 2000) {
+                axis[a].enable_persist_ms += dt_ms;
+                if (axis[a].enable_persist_ms >= 500u) {
+                    axis[a].operation_requested = false;
+                    axis[a].fsm.goal = CIA402_GOAL_DISABLE;
+                    axis[a].target_frozen = false;
+                    w.controlword = cia402_controlword(&axis[a].fsm, st, elapsed_ms);
+                }
+            } else {
+                axis[a].enable_persist_ms = 0;
+            }
+            continue;
+        }
+
         if (use_custom && axis[a].custom_law && !axis[a].qs_latched) {
             if (std::isfinite(custom_goal[a])) track_set_goal(axis[a].track, custom_goal[a]);
             axis[a].follow_master = false;
@@ -641,10 +725,16 @@ void cycle_update_target_flags(AxisRuntime axis[2], int32_t tol_counts, int need
             axis[a].at_target_streak = 0;
             continue;
         }
-        if (cia402_state_from_statusword(axis[a].statusword)==CIA402_OPERATION_ENABLED && axis_in_target_window(axis[a], tol_counts))
-            axis[a].at_target_streak++;
-        else
+        const bool enabled = cia402_state_from_statusword(axis[a].statusword) == CIA402_OPERATION_ENABLED;
+        const bool in_win = enabled && axis_in_target_window(axis[a], tol_counts);
+        if (in_win) {
+            if (axis[a].at_target_streak < need_streak)
+                axis[a].at_target_streak++;
+        } else if (axis[a].at_target_streak >= need_streak && enabled) {
+            /* 已确认到位后忽略位置抖动，掉使能仍取消到位。 */
+        } else {
             axis[a].at_target_streak = 0;
+        }
     }
 }
 

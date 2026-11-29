@@ -121,11 +121,19 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     m_chart1->addSeries(m_f1d1Series);
     m_chart1->createDefaultAxes();
     m_chart1->setTitle("F1-D1 力-位移");
+    if (auto *axisX = qobject_cast<QValueAxis*>(m_chart1->axisX()))
+        axisX->setTitleText(QStringLiteral("位移 (mm)"));
+    if (auto *axisY = qobject_cast<QValueAxis*>(m_chart1->axisY()))
+        axisY->setTitleText(QStringLiteral("力 (N)"));
 
     m_chart2 = new QChart();
     m_chart2->addSeries(m_f2d2Series);
     m_chart2->createDefaultAxes();
     m_chart2->setTitle("F2-D2 力-位移");
+    if (auto *axisX = qobject_cast<QValueAxis*>(m_chart2->axisX()))
+        axisX->setTitleText(QStringLiteral("位移 (mm)"));
+    if (auto *axisY = qobject_cast<QValueAxis*>(m_chart2->axisY()))
+        axisY->setTitleText(QStringLiteral("力 (N)"));
 
     ui->chart1View->setChart(m_chart1);
     ui->chart1View->setRenderHint(QPainter::Antialiasing);
@@ -610,10 +618,10 @@ void MainWindow::updateMotorLabel(int motorIndex)
 
 void MainWindow::onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2)
 {
-    ui->lcRaw1Label->setText(QString("原始: %1").arg(raw1, 0, 'f', force_raw_display_decimals()));
-    ui->lcRaw2Label->setText(QString("原始: %1").arg(raw2, 0, 'f', force_raw_display_decimals()));
-    ui->lcDisp1Label->setText(QString("%1").arg(disp1, 0, 'f', force_calib_display_decimals()));
-    ui->lcDisp2Label->setText(QString("%1").arg(disp2, 0, 'f', force_calib_display_decimals()));
+    ui->lcRaw1Label->setText(QString("原始: %1 mA").arg(raw1, 0, 'f', force_raw_display_decimals()));
+    ui->lcRaw2Label->setText(QString("原始: %1 mA").arg(raw2, 0, 'f', force_raw_display_decimals()));
+    ui->lcDisp1Label->setText(QString("%1 N").arg(disp1, 0, 'f', force_calib_display_decimals()));
+    ui->lcDisp2Label->setText(QString("%1 N").arg(disp2, 0, 'f', force_calib_display_decimals()));
 }
 
 void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
@@ -627,7 +635,7 @@ void MainWindow::onDisplacementUpdated(int sensorIndex, double value_mm)
 void MainWindow::onOverloadAlarm(int channel, double rawValue)
 {
     showInlineError("overload", QString("⚠ 力传感器通道%1过载！%2 N")
-        .arg(channel).arg(rawValue, 0, 'f', 3));
+        .arg(channel).arg(rawValue, 0, 'f', force_calib_display_decimals()));
 }
 
 void MainWindow::onAutoProgressUpdated(int round, int total, int step, int totalSteps)

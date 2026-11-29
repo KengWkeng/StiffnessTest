@@ -12,6 +12,7 @@
 #include "ethercat/cycle_core.h"
 #include "ethercat/cia402.h"
 #include "ethercat/axis_units.h"
+#include "ethercat/app_config.h"
 #include "devices/EthercatLoadCell.h"
 #include "ethercat/session_log.h"
 #include "ethercat/igh_session.h"
@@ -224,6 +225,7 @@ void ExperimentRunner::onCycleSnapshotTick()
     if (!m_cycle) return;
     BusSnapshot s;
     if (!m_cycle->latest(s)) return;
+    trySubmitPendingEnable();
     for (auto* ax : m_ecatAxes) ax->applySnap(s);
     if (m_ecatLoad) m_ecatLoad->applySnap(s);
     if (m_pendingZeroPersist && !m_ecatAxes.isEmpty()) {
@@ -346,6 +348,7 @@ void ExperimentRunner::disconnectBus()
 
 void ExperimentRunner::teardownBusObjects()
 {
+    clearPendingEnable();
     if (m_coordinator) m_coordinator->setMotors({});
     /* 不 delete m_cycle：由 runner 持有，stopJoin 后可再次 start */
     for (auto* ax : m_ecatAxes) {
@@ -411,19 +414,79 @@ void ExperimentRunner::wireDeviceSignals()
     }
 }
 
+void ExperimentRunner::clearPendingEnable()
+{
+    m_pendingEnable.mask = 0;
+    m_pendingEnable.submitted = false;
+    m_pendingEnable.seq = 0;
+}
+
+void ExperimentRunner::trySubmitPendingEnable()
+{
+    if (!m_pendingEnable.mask || !m_cycle || !m_busConnected) return;
+    if (m_pendingEnable.submitted) return;
+
+    const bool expired = m_pendingEnable.timer.isValid()
+        && m_pendingEnable.timer.hasExpired(kEnableReadyTimeoutMs);
+
+    BusSnapshot s{};
+    const bool have = m_cycle->latest(s);
+    bool mode_ok = have;
+    if (have) {
+        for (int i = 0; i < 2; ++i) {
+            if ((m_pendingEnable.mask & (1u << i)) == 0) continue;
+            if (!s.mode_ok[i]) mode_ok = false;
+        }
+    }
+
+    if (!mode_ok) {
+        if (expired) {
+            session_log_line(LOG_WARN, "session", "-", "使能等待 CSP 确认超时");
+            clearPendingEnable();
+            emit errorOccurred(QStringLiteral("使能未执行：等待 CSP 模式确认超时（0x6061）"));
+        }
+        return;
+    }
+
+    MotionCmd cmd;
+    cmd.type = CMD_ENABLE;
+    cmd.axis_mask = m_pendingEnable.mask;
+    uint32_t seq = 0;
+    if (!m_cycle->submit(cmd, &seq)) {
+        if (expired) {
+            clearPendingEnable();
+            emit errorOccurred(QStringLiteral("使能命令未能进入队列"));
+        }
+        return;
+    }
+    m_pendingEnable.submitted = true;
+    m_pendingEnable.seq = seq;
+    session_log_line(LOG_INFO, "session", "-", "已下发使能命令");
+}
+
 void ExperimentRunner::requestEnable(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
-    if (!m || !m_busConnected || !m_cycle) return;
-    MotionCmd cmd;
-    cmd.type = CMD_ENABLE;
-    cmd.axis_mask = m;
-    m_cycle->submit(cmd);
+    if (!m_busConnected || !m_cycle) {
+        emit errorOccurred(QStringLiteral("总线未连接，无法使能"));
+        return;
+    }
+    if (!m) {
+        emit errorOccurred(QStringLiteral("没有已配置的电机，无法使能"));
+        return;
+    }
+    m_pendingEnable.mask = m;
+    m_pendingEnable.submitted = false;
+    m_pendingEnable.seq = 0;
+    m_pendingEnable.timer.restart();
+    session_log_line(LOG_INFO, "session", "-", "收到使能请求，确认 CSP 后下发");
+    trySubmitPendingEnable();
 }
 void ExperimentRunner::requestDisable(int axisMask)
 {
     const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
     if (!m || !m_busConnected || !m_cycle) return;
+    clearPendingEnable();
     abortEstopHome(QStringLiteral("取消使能，回原点已中止"), false);
     clearManualMoveBusy(QStringLiteral("取消使能"));
     m_coordinator->resetMoveSession();
@@ -522,8 +585,27 @@ void ExperimentRunner::clearManualMoveBusy(const QString &why)
 
 void ExperimentRunner::onCycleCommandResult(uint32_t seq, uint8_t type, uint8_t ack, uint8_t reason, uint8_t axis_mask)
 {
-    Q_UNUSED(type);
     Q_UNUSED(axis_mask);
+    if (m_pendingEnable.mask && m_pendingEnable.submitted && seq == m_pendingEnable.seq && type == CMD_ENABLE) {
+        if (ack == ACK_APPLIED || ack == ACK_CONFIRMED) {
+            clearPendingEnable();
+        } else if (ack == ACK_REJECTED
+                   && (reason == REJ_MODE || reason == REJ_DC || reason == REJ_ALLOW_MOTION)) {
+            m_pendingEnable.submitted = false;
+            m_pendingEnable.seq = 0;
+            if (m_pendingEnable.timer.isValid() && m_pendingEnable.timer.hasExpired(kEnableReadyTimeoutMs)) {
+                const QString why = QString::fromUtf8(cmd_reject_name(reason));
+                clearPendingEnable();
+                emit errorOccurred(QStringLiteral("使能未接受：%1").arg(why));
+            }
+        } else if (ack == ACK_REJECTED || ack == ACK_EXPIRED || ack == ACK_OLD_EPOCH || ack == ACK_TIMEOUT) {
+            const QString why = QStringLiteral("%1（%2）")
+                .arg(QString::fromUtf8(cmd_ack_name((CmdAck)ack)),
+                     QString::fromUtf8(cmd_reject_name(reason)));
+            clearPendingEnable();
+            emit errorOccurred(QStringLiteral("使能未接受：%1").arg(why));
+        }
+    }
     if (m_estopHome.phase != EstopHomePhase::Idle && m_estopHome.cmd_sent && seq == m_estopHome.cmd_seq) {
         if (ack == ACK_REJECTED || ack == ACK_EXPIRED || ack == ACK_OLD_EPOCH || ack == ACK_TIMEOUT) {
             abortEstopHome(QString("急停并回原点命令未接受 ack=%1 reason=%2").arg(int(ack)).arg(int(reason)), true);
@@ -1140,10 +1222,11 @@ void ExperimentRunner::pollEstopHome()
     case EstopHomePhase::WaitHome: {
         bool at = true;
         bool any = false;
+        const int32_t arrival_tol = app_arrival_tol_counts(m_config->appJson());
         each([&](int i) {
             any = true;
             const int32_t rel = s.actual[i] - s.zero[i];
-            if (!(s.at_target[i] || std::llabs((long long)rel) <= 2))
+            if (!(s.at_target[i] || std::llabs((long long)rel) <= arrival_tol))
                 at = false;
         });
         if (any && at)

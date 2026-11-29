@@ -20,6 +20,8 @@ int igh_session_main(const AppJson&, IghHooks)
 #include <ecrt.h>
 #include <sched.h>
 #include <sys/mman.h>
+#include <sys/ioctl.h>
+#include <fcntl.h>
 #include <time.h>
 #include <errno.h>
 #include <unistd.h>
@@ -42,13 +44,332 @@ bool hook_cancelled(const IghHooks& h)
     return !h.run || !h.run->load(std::memory_order_acquire);
 }
 
+uint64_t igh_mono_ns()
+{
+    timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+
+void send_application_time(ec_master_t* master)
+{
+    if (master)
+        ecrt_master_application_time(master, igh_mono_ns());
+}
+
+void log_both(IghHooks& h, LogSev sev, const char* dev, const char* text);
+
+/* IgH 1.6.13 的 ecrt.h 没有在周期运行中请求从站 AL 状态的公开接口：
+ * ecrt_slave_config_state() 只读，ecrt_master_deactivate() 会先停过程数据和
+ * SYNC0，再把 requested_state 设为 PREOP。与 `ethercat states PREOP` 相同，
+ * 使用 ioctl EC_IOCTL_SLAVE_STATE（内核 ec_slave_request_state）先改
+ * requested_state，主站状态机在周期交换仍进行时把从站从 OP 带到 PREOP。
+ * 寄存器写 AL Control 0x0120 仅作 ioctl 失败时的兜底。结构体大小须与
+ * master/ioctl.h 中 ec_ioctl_slave_state_t 一致（自然对齐 4 字节）。 */
+struct IghIoctlSlaveState {
+    uint16_t slave_position;
+    uint8_t al_state;
+};
+#define IGH_IOCTL_TYPE 0xa4
+#define IGH_IOCTL_SLAVE_STATE _IOW(IGH_IOCTL_TYPE, 0x0b, IghIoctlSlaveState)
+static_assert(sizeof(IghIoctlSlaveState) == 4,
+              "IghIoctlSlaveState must match IgH 1.6.13 ec_ioctl_slave_state_t");
+
+const char* al_state_name(unsigned al)
+{
+    switch (al & 0x0fu) {
+    case EC_AL_STATE_INIT: return "INIT";
+    case EC_AL_STATE_PREOP: return "PREOP";
+    case EC_AL_STATE_SAFEOP: return "SAFEOP";
+    case EC_AL_STATE_OP: return "OP";
+    default: return "OTHER";
+    }
+}
+
+struct ShutdownPdoView {
+    bool any_axis = false;
+    bool all_enable_dropped = true;
+    bool all_switch_on_disabled = true;
+};
+
+/* 使能已掉：离开 Operation Enabled / Switched On（0x0006 到达 Ready to switch on 即可）。 */
+bool cia402_enable_dropped(Cia402State st)
+{
+    return st != CIA402_OPERATION_ENABLED && st != CIA402_SWITCHED_ON;
+}
+
+bool cia402_at_switch_on_disabled(Cia402State st)
+{
+    return st == CIA402_SWITCH_ON_DISABLED || st == CIA402_NOT_READY;
+}
+
+ShutdownPdoView write_shutdown_pdos(uint8_t* pd, AxisRuntime runtime[2],
+                                    const int off_rx[2][3], const int off_tx[2][7], int io_rx)
+{
+    ShutdownPdoView v;
+    for (int a = 0; a < 2; ++a) {
+        if (!runtime[a].present) continue;
+        v.any_axis = true;
+        runtime[a].statusword = EC_READ_U16(pd + off_tx[a][1]);
+        runtime[a].actual = EC_READ_S32(pd + off_tx[a][2]);
+        const Cia402State st = cia402_state_from_statusword(runtime[a].statusword);
+        if (!cia402_enable_dropped(st)) v.all_enable_dropped = false;
+        if (!cia402_at_switch_on_disabled(st)) v.all_switch_on_disabled = false;
+        /* 仍在 Operation Enabled / Switched On 时只发 0x0006，到 Ready to switch on；
+         * 不要用 0x0006 去等 Switch-on disabled。已掉使能后再发 0x0000。 */
+        const uint16_t cw = (st == CIA402_OPERATION_ENABLED || st == CIA402_SWITCHED_ON) ? 0x0006 : 0x0000;
+        const int32_t tgt = runtime[a].target_frozen ? runtime[a].frozen_target : runtime[a].actual;
+        EC_WRITE_U16(pd + off_rx[a][0], cw);
+        EC_WRITE_S32(pd + off_rx[a][1], tgt);
+        EC_WRITE_U16(pd + off_rx[a][2], 0);
+    }
+    if (!v.any_axis) {
+        v.all_enable_dropped = true;
+        v.all_switch_on_disabled = true;
+    }
+    if (io_rx >= 0) EC_WRITE_U8(pd + io_rx, 0);
+    return v;
+}
+
+ShutdownPdoView cyclic_shutdown_tick(ec_master_t* master, ec_domain_t* domain, uint8_t* pd,
+                                     AxisRuntime runtime[2], const int off_rx[2][3], const int off_tx[2][7],
+                                     int io_rx, uint32_t period, bool any_dc, timespec* wakeup)
+{
+    wakeup->tv_nsec += (long)period;
+    while (wakeup->tv_nsec >= 1000000000L) {
+        wakeup->tv_nsec -= 1000000000L;
+        wakeup->tv_sec += 1;
+    }
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, wakeup, nullptr);
+    const uint64_t now_ns = (uint64_t)wakeup->tv_sec * 1000000000ull + (uint64_t)wakeup->tv_nsec;
+    ecrt_master_application_time(master, now_ns);
+    ecrt_master_receive(master);
+    ecrt_domain_process(domain);
+    ShutdownPdoView v = write_shutdown_pdos(pd, runtime, off_rx, off_tx, io_rx);
+    if (any_dc) {
+        ecrt_master_sync_reference_clock_to(master, now_ns);
+        ecrt_master_sync_slave_clocks(master);
+    }
+    ecrt_domain_queue(domain);
+    ecrt_master_send(master);
+    return v;
+}
+
+/* 释放前经周期 PDO 降使能：0x0006 到 Ready to switch on 即视为使能已掉；再发 0x0000 尝试到 Switch-on disabled。 */
+void cyclic_drop_enable(ec_master_t* master, ec_domain_t* domain, uint8_t* pd,
+                        AxisRuntime runtime[2], const int off_rx[2][3], const int off_tx[2][7],
+                        int io_rx, uint32_t period, bool any_dc, IghHooks& hooks)
+{
+    if (!master || !domain || !pd)
+        return;
+    log_both(hooks, LOG_INFO, "master",
+             "释放前先经周期 PDO 降使能（0x0006 到 Ready to switch on，再 0x0000 到 Switch-on disabled）");
+    if (period == 0) period = 1000000u;
+    const uint32_t max_drop = (2000000000u / period) ? (2000000000u / period) : 2000u;
+    const uint32_t max_sod = (1000000000u / period) ? (1000000000u / period) : 1000u;
+    timespec wakeup{};
+    clock_gettime(CLOCK_MONOTONIC, &wakeup);
+    bool dropped = false;
+    bool sod = false;
+    uint32_t used_drop = 0;
+    uint32_t used_sod = 0;
+    for (uint32_t i = 0; i < max_drop; ++i) {
+        ShutdownPdoView v = cyclic_shutdown_tick(master, domain, pd, runtime, off_rx, off_tx,
+                                                 io_rx, period, any_dc, &wakeup);
+        ++used_drop;
+        if (!v.any_axis || v.all_enable_dropped) {
+            dropped = true;
+            sod = !v.any_axis || v.all_switch_on_disabled;
+            break;
+        }
+    }
+    if (dropped && !sod) {
+        for (uint32_t i = 0; i < max_sod; ++i) {
+            ShutdownPdoView v = cyclic_shutdown_tick(master, domain, pd, runtime, off_rx, off_tx,
+                                                     io_rx, period, any_dc, &wakeup);
+            ++used_sod;
+            if (v.all_switch_on_disabled) {
+                sod = true;
+                break;
+            }
+        }
+    }
+    char buf[240];
+    const double drop_s = (double)used_drop * (double)period / 1e9;
+    const double sod_s = (double)used_sod * (double)period / 1e9;
+    if (sod) {
+        std::snprintf(buf, sizeof buf,
+                      "降使能完成（Ready to switch on 用时 %.3f 秒，Switch-on disabled 用时 %.3f 秒）",
+                      drop_s, sod_s);
+        log_both(hooks, LOG_INFO, "master", buf);
+    } else if (dropped) {
+        std::snprintf(buf, sizeof buf,
+                      "使能已掉（Ready to switch on 用时 %.3f 秒），未等到 Switch-on disabled（又 %.3f 秒），继续降 AL",
+                      drop_s, sod_s);
+        log_both(hooks, LOG_INFO, "master", buf);
+    } else {
+        std::snprintf(buf, sizeof buf,
+                      "降使能等待超时（已 %.3f 秒），仍继续请求从站离开 OP", drop_s);
+        log_both(hooks, LOG_WARN, "master", buf);
+    }
+}
+
+bool ioctl_request_preop(int master_index, uint16_t ring, char* err, size_t errn)
+{
+    if (err && errn) err[0] = 0;
+    char path[64];
+    std::snprintf(path, sizeof path, "/dev/EtherCAT%d", master_index < 0 ? 0 : master_index);
+    const int fd = ::open(path, O_RDWR | O_CLOEXEC);
+    if (fd < 0) {
+        if (err && errn)
+            std::snprintf(err, errn, "打开 %s 失败 errno=%d", path, errno);
+        return false;
+    }
+    IghIoctlSlaveState data{};
+    data.slave_position = ring;
+    data.al_state = (uint8_t)EC_AL_STATE_PREOP;
+    const int rc = ioctl(fd, IGH_IOCTL_SLAVE_STATE, &data);
+    const int saved = errno;
+    ::close(fd);
+    if (rc != 0) {
+        if (err && errn)
+            std::snprintf(err, errn, "ioctl EC_IOCTL_SLAVE_STATE pos=%u PREOP 失败 errno=%d", ring, saved);
+        return false;
+    }
+    return true;
+}
+
+void schedule_al_control_preop(ec_reg_request_t* req)
+{
+    if (!req) return;
+    if (ecrt_reg_request_state(req) == EC_REQUEST_BUSY) return;
+    uint8_t* d = ecrt_reg_request_data(req);
+    if (!d) return;
+    d[0] = (uint8_t)EC_AL_STATE_PREOP;
+    d[1] = 0;
+    ecrt_reg_request_write(req, 0x0120, 2);
+}
+
+unsigned slave_al_state(ec_slave_config_t* sc)
+{
+    if (!sc) return 0;
+    ec_slave_config_state_t st{};
+    if (ecrt_slave_config_state(sc, &st) != 0) return 0;
+    return st.al_state;
+}
+
+/* 在保持周期交换和 SYNC0/application_time 时请求 PREOP，等到配置的从站都离开 OP。
+ * 成功返回 true；超时仍返回 false，调用方必须打警告后再 deactivate。 */
+bool cyclic_leave_op(ec_master_t* master, ec_domain_t* domain, uint8_t* pd,
+                     AxisRuntime runtime[2], const int off_rx[2][3], const int off_tx[2][7],
+                     int io_rx, uint32_t period, bool any_dc,
+                     ec_slave_config_t* sc[2], ec_slave_config_t* io_sc,
+                     ec_reg_request_t* al_reg[2], ec_reg_request_t* io_al_reg,
+                     const uint16_t axis_ring[2], uint16_t io_ring,
+                     int master_index, IghHooks& hooks)
+{
+    if (!master || !domain || !pd)
+        return true;
+    if (period == 0) period = 1000000u;
+
+    struct LeaveTarget {
+        const char* name;
+        ec_slave_config_t* sc;
+        ec_reg_request_t* reg;
+        uint16_t ring;
+        bool ioctl_ok = false;
+        bool used_reg = false;
+    };
+    LeaveTarget targets[3] = {
+        {"axis0", sc ? sc[0] : nullptr, al_reg ? al_reg[0] : nullptr, axis_ring ? axis_ring[0] : (uint16_t)0, false, false},
+        {"axis1", sc ? sc[1] : nullptr, al_reg ? al_reg[1] : nullptr, axis_ring ? axis_ring[1] : (uint16_t)0, false, false},
+        {"io", io_sc, io_al_reg, io_ring, false, false},
+    };
+
+    int configured = 0;
+    char line[320];
+    int off = std::snprintf(line, sizeof line, "请求从站进入 PREOP（周期交换保持）");
+    for (int i = 0; i < 3; ++i) {
+        if (!targets[i].sc) continue;
+        ++configured;
+        char err[120] = {};
+        targets[i].ioctl_ok = ioctl_request_preop(master_index, targets[i].ring, err, sizeof err);
+        if (!targets[i].ioctl_ok) {
+            targets[i].used_reg = targets[i].reg != nullptr;
+            if (targets[i].used_reg) schedule_al_control_preop(targets[i].reg);
+        }
+        if (off < 0 || (size_t)off >= sizeof line) continue;
+        const int n = targets[i].ioctl_ok
+            ? std::snprintf(line + off, sizeof line - (size_t)off,
+                            "；%s pos=%u ioctl=ok", targets[i].name, targets[i].ring)
+            : std::snprintf(line + off, sizeof line - (size_t)off,
+                            "；%s pos=%u ioctl失败%s%s，%s",
+                            targets[i].name, targets[i].ring,
+                            err[0] ? "：" : "", err,
+                            targets[i].used_reg ? "改写 AL Control 0x0120" : "无寄存器请求可写");
+        if (n < 0) off = -1;
+        else off += n;
+    }
+    if (configured == 0) {
+        log_both(hooks, LOG_INFO, "master", "没有已配置从站需要离开 OP");
+        return true;
+    }
+    log_both(hooks, LOG_INFO, "master", line);
+
+    const uint32_t max_cycles = (2000000000u / period) ? (2000000000u / period) : 2000u;
+    timespec wakeup{};
+    clock_gettime(CLOCK_MONOTONIC, &wakeup);
+    bool all_left = false;
+    uint32_t used = 0;
+    unsigned last_al[3] = {0, 0, 0};
+    for (uint32_t i = 0; i < max_cycles; ++i) {
+        cyclic_shutdown_tick(master, domain, pd, runtime, off_rx, off_tx,
+                             io_rx, period, any_dc, &wakeup);
+        ++used;
+        all_left = true;
+        for (int t = 0; t < 3; ++t) {
+            if (!targets[t].sc) continue;
+            if (targets[t].used_reg && !targets[t].ioctl_ok)
+                schedule_al_control_preop(targets[t].reg);
+            last_al[t] = slave_al_state(targets[t].sc);
+            if (last_al[t] & EC_AL_STATE_OP) all_left = false;
+        }
+        if (all_left) break;
+    }
+
+    char result[320];
+    const double used_s = (double)used * (double)period / 1e9;
+    off = std::snprintf(result, sizeof result,
+                        all_left ? "离开 OP 完成（用时 %.3f 秒）" : "离开 OP 超时（已 %.3f 秒）",
+                        used_s);
+    for (int t = 0; t < 3; ++t) {
+        if (!targets[t].sc) continue;
+        last_al[t] = slave_al_state(targets[t].sc);
+        if (off < 0 || (size_t)off >= sizeof result) continue;
+        const int n = std::snprintf(result + off, sizeof result - (size_t)off,
+                                    "；%s pos=%u al=0x%02x %s",
+                                    targets[t].name, targets[t].ring, last_al[t], al_state_name(last_al[t]));
+        if (n < 0) off = -1;
+        else off += n;
+    }
+    if (!all_left && off >= 0 && (size_t)off < sizeof result) {
+        const int n = std::snprintf(result + off, sizeof result - (size_t)off,
+                                    "。仍有从站停留在 OP，即将 deactivate，SV660N 可能报 EE08.6");
+        if (n >= 0) off += n;
+        (void)off;
+    }
+    log_both(hooks, all_left ? LOG_INFO : LOG_WARN, "master", result);
+    return all_left;
+}
+
 void log_both(IghHooks& h, LogSev sev, const char* dev, const char* text)
 {
     session_log_line(sev, "igh", dev, text);
     if (h.log) h.log(h.ctx, text);
 }
 
-int release_master_logged(ec_master_t* master, bool activated, IghHooks& hooks, bool cancelled, const char* why)
+int release_master_logged(ec_master_t* master, bool activated, IghHooks& hooks, bool cancelled, const char* why,
+                          bool al_still_op = false)
 {
     if (!master) {
         if (cancelled) set_phase(hooks, IGH_PHASE_STOPPED);
@@ -58,6 +379,9 @@ int release_master_logged(ec_master_t* master, bool activated, IghHooks& hooks, 
     std::snprintf(buf, sizeof buf, "release begin%s%s", why && why[0] ? " " : "", why ? why : "");
     log_both(hooks, LOG_INFO, "master", buf);
     if (activated) {
+        if (al_still_op)
+            log_both(hooks, LOG_WARN, "master",
+                     "deactivate 时仍有从站停留在 OP，过程数据/SYNC0 将停止，SV660N 可能报 EE08.6");
         log_both(hooks, LOG_INFO, "master", "deactivate begin");
         ecrt_master_deactivate(master);
         log_both(hooks, LOG_INFO, "master", "deactivate end");
@@ -150,9 +474,18 @@ bool config_servo(ec_master_t* master, ec_domain_t* domain, const AxisJson& ax,
         std::snprintf(err, err_n, "轴 alias %u 无法配置（vendor/product 或主站拒绝）", *ax.alias);
         return false;
     }
+    /* 出厂上电分配仍是 0x1701/0x1B01。这里在 PREOP 把 SM2/SM3 改到
+     * 可变组 0x1600/0x1A00，并按 ESI/对象字典默认值写入这两张可写映射。
+     * 不要改写 0x1701/0x1B01。SM0–3 方向和 SM2 看门狗与原先一致。 */
     int nrx = 0, ntx = 0;
     const PdoEntry* rx = servo_rpdo(&nrx);
     const PdoEntry* tx = servo_tpdo(&ntx);
+    if (nrx <= 0 || nrx > 3 || ntx <= 0 || ntx > 7
+        || pdo_bytes(rx, nrx) != SERVO_RPDO_BYTES
+        || pdo_bytes(tx, ntx) != SERVO_TPDO_BYTES) {
+        std::snprintf(err, err_n, "轴 alias %u 可变 PDO 0x1600/0x1A00 表大小无效", *ax.alias);
+        return false;
+    }
     ec_pdo_entry_info_t rx_e[3], tx_e[7];
     for (int i = 0; i < nrx; ++i) {
         rx_e[i].index = rx[i].index;
@@ -176,7 +509,7 @@ bool config_servo(ec_master_t* master, ec_domain_t* domain, const AxisJson& ax,
         {0xff, EC_DIR_INVALID, 0, nullptr, EC_WD_DEFAULT},
     };
     if (ecrt_slave_config_pdos(*sc_out, EC_END, syncs)) {
-        std::snprintf(err, err_n, "轴 alias %u 截图 PDO 0x1600/0x1A00 重映射被拒绝", *ax.alias);
+        std::snprintf(err, err_n, "轴 alias %u PDO 配置失败（ESI 可变组 0x1600/0x1A00）", *ax.alias);
         return false;
     }
     if (ax.dc) {
@@ -199,7 +532,7 @@ bool config_servo(ec_master_t* master, ec_domain_t* domain, const AxisJson& ax,
         unsigned bit = 0;
         off_rx[i] = ecrt_slave_config_reg_pdo_entry(*sc_out, rx_idx[i], 0, domain, &bit);
         if (off_rx[i] < 0) {
-            std::snprintf(err, err_n, "轴 alias %u RPDO 0x%04x 登记失败 rc=%d", *ax.alias, rx_idx[i], off_rx[i]);
+            std::snprintf(err, err_n, "轴 alias %u RPDO 0x%04x 登记失败 rc=%d（可变组 0x1600 中未找到该条目）", *ax.alias, rx_idx[i], off_rx[i]);
             return false;
         }
     }
@@ -207,20 +540,29 @@ bool config_servo(ec_master_t* master, ec_domain_t* domain, const AxisJson& ax,
         unsigned bit = 0;
         off_tx[i] = ecrt_slave_config_reg_pdo_entry(*sc_out, tx_idx[i], 0, domain, &bit);
         if (off_tx[i] < 0) {
-            std::snprintf(err, err_n, "轴 alias %u TPDO 0x%04x 登记失败 rc=%d（0x60BC 按 32 位）",
+            std::snprintf(err, err_n, "轴 alias %u TPDO 0x%04x 登记失败 rc=%d（可变组 0x1A00 中未找到该条目）",
                           *ax.alias, tx_idx[i], off_tx[i]);
             return false;
         }
     }
-    if (off_rx[1] != off_rx[0] + 2 || off_rx[2] != off_rx[0] + 6) {
-        std::snprintf(err, err_n, "轴 alias %u RPDO 偏移不是 8 字节截图布局（6040=%d 607A=%d 60B8=%d）",
+    if (off_rx[1] != off_rx[0] + OFF_607A || off_rx[2] != off_rx[0] + OFF_60B8) {
+        std::snprintf(err, err_n, "轴 alias %u RPDO 偏移不是 0x1600 布局（6040=%d 607A=%d 60B8=%d）",
                       *ax.alias, off_rx[0], off_rx[1], off_rx[2]);
         return false;
     }
-    if (off_tx[3] != off_tx[0] + 8 || off_tx[6] != off_tx[0] + 18) {
+    /* off_tx[] 下标含义不变：[0]=603F [1]=6041 [2]=6064 [3]=60BC [4]=60B9 [5]=60BA [6]=60FD。
+     * 0x1A00 中 0x603F 在字节 16，不能再把 off_tx[0] 当作组起始。 */
+    const int tx_base = off_tx[0] - OFF_603F;
+    if (tx_base < 0
+        || off_tx[1] != tx_base + OFF_6041
+        || off_tx[2] != tx_base + OFF_6064
+        || off_tx[3] != tx_base + OFF_60BC
+        || off_tx[4] != tx_base + OFF_60B9
+        || off_tx[5] != tx_base + OFF_60BA
+        || off_tx[6] != tx_base + OFF_60FD) {
         std::snprintf(err, err_n,
-                      "轴 alias %u TPDO 偏移不是计划中的 22 字节布局（603F=%d 60BC=%d 60FD=%d），0x60BC 未按 32 位对齐",
-                      *ax.alias, off_tx[0], off_tx[3], off_tx[6]);
+                      "轴 alias %u TPDO 偏移不是 0x1A00 ESI/OD 布局（603F=%d 6041=%d 6064=%d 60BC=%d 60B9=%d 60BA=%d 60FD=%d）",
+                      *ax.alias, off_tx[0], off_tx[1], off_tx[2], off_tx[3], off_tx[4], off_tx[5], off_tx[6]);
         return false;
     }
     return true;
@@ -365,7 +707,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             log_both(hooks, LOG_WARN, "axis", "未配置 DC，连接可读数但不会开放运行使能");
         }
         std::snprintf(err, sizeof err,
-                      "轴[%d] PDO 偏移 RPDO 6040=%d 607A=%d 60B8=%d  TPDO 603F=%d 6041=%d 6064=%d 60BC=%d（32bit） 60B9=%d 60BA=%d 60FD=%d",
+                      "轴[%d] PDO 0x1600/0x1A00 偏移 RPDO 6040=%d 607A=%d 60B8=%d  TPDO 603F=%d 6041=%d 6064=%d 60BC=%d 60B9=%d 60BA=%d 60FD=%d",
                       i, off_rx[i][0], off_rx[i][1], off_rx[i][2],
                       off_tx[i][0], off_tx[i][1], off_tx[i][2], off_tx[i][3],
                       off_tx[i][4], off_tx[i][5], off_tx[i][6]);
@@ -431,7 +773,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             set_phase(hooks, IGH_PHASE_FAILED);
             return 1;
         }
-        std::snprintf(err, sizeof err, "IO PDO 登记 val0=%d vma0=%d rx=%d（通道0/1 raw 为 INT16）", io_val0, io_vma0, io_rx);
+        std::snprintf(err, sizeof err, "IO PDO 登记 val0=%d vma0=%d rx=%d（力传读 0x6000:09/0x0A VmACh REAL32，偏移 vma0+ch*4；10 mA=0 N，20 mA=4900 N）", io_val0, io_vma0, io_rx);
         log_both(hooks, LOG_INFO, "io", err);
         io_al_reg = ecrt_slave_config_create_reg_request(io_sc, 2);
     }
@@ -462,6 +804,15 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         return release_master_logged(master, false, hooks, true, "取消于 activate 之前");
     }
     bool activated = false;
+    /* DC / 进 OP 需要 application_time 在 activate 之时或之前就开始发送。 */
+    send_application_time(master);
+    for (int k = 0; k < 3; ++k) {
+        timespec sl{};
+        sl.tv_nsec = 1000000L;
+        nanosleep(&sl, nullptr);
+        send_application_time(master);
+    }
+    log_both(hooks, LOG_INFO, "master", "application_time 已在 activate 之前发送");
     log_both(hooks, LOG_INFO, "master", "activate begin");
     if (ecrt_master_activate(master)) {
         log_both(hooks, LOG_ERROR, "master", "主站激活失败");
@@ -542,7 +893,17 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
     timespec wakeup{};
     clock_gettime(CLOCK_MONOTONIC, &wakeup);
     const uint32_t period = cfg.cycle_ns == 0 ? 1000000u : cfg.cycle_ns;
+    const int32_t arrival_tol = app_arrival_tol_counts(cfg);
+    {
+        char buf[192];
+        std::snprintf(buf, sizeof buf,
+                      "到位窗口 %d counts（按显示小数位对应误差），连续 %d 周期后锁存",
+                      (int)arrival_tol, kPositionArrivalStreak);
+        log_both(hooks, LOG_INFO, "axis", buf);
+    }
+    /* 全体进 OP 等待仍为 8 秒（软件原值）。成功和超时都把实际用时与该设定写入会话日志。 */
     const uint32_t op_timeout_cycles = (8000000000ull / period) ? (uint32_t)(8000000000ull / period) : 8000u;
+    const double op_timeout_s = (double)op_timeout_cycles * (double)period / 1e9;
     uint32_t cycle = 0;
     uint32_t wkc_ok = 0, wkc_bad = 0, late = 0;
     int64_t worst_ns = 0;
@@ -551,6 +912,12 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
     bool op_timed_out = false;
     bool mode_req_sent[2] = {false, false};
     set_phase(hooks, IGH_PHASE_CYCLING);
+    {
+        char waitmsg[160];
+        std::snprintf(waitmsg, sizeof waitmsg,
+                      "开始等待登记的从站全部进入 OP，超时设定 %.3f 秒", op_timeout_s);
+        log_both(hooks, LOG_INFO, "master", waitmsg);
+    }
 
     auto push_note = [&](LogSev sev, const char* text) {
         RtEvent ev{};
@@ -750,10 +1117,19 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         if (all_op && !reached_op) {
             reached_op = true;
             set_phase(hooks, IGH_PHASE_OPERATIONAL);
-            push_note(LOG_INFO, "登记的从站均已进入 OP，周期交换有效");
+            const double elapsed_s = (double)cycle * (double)period / 1e9;
+            std::snprintf(err, sizeof err,
+                          "登记的从站均已进入 OP，用时 %.3f 秒（超时设定 %.3f 秒），周期交换有效 WC=%u",
+                          elapsed_s, op_timeout_s, last_wc);
+            log_both(hooks, LOG_INFO, "master", err);
+            char note[80];
+            std::snprintf(note, sizeof note, "all OP in %.3fs (limit %.3fs) WC=%u",
+                          elapsed_s, op_timeout_s, last_wc);
+            push_note(LOG_INFO, note);
         }
         if (!reached_op && cycle == op_timeout_cycles) {
             char a0[32], a1[32], io[32];
+            const double elapsed_s = (double)cycle * (double)period / 1e9;
             std::snprintf(a0, sizeof a0, "0x%x/code=0x%x", last_al[0], al_code[0]);
             if (last_al[1] == 0xffff)
                 std::snprintf(a1, sizeof a1, "未配置");
@@ -761,16 +1137,17 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                 std::snprintf(a1, sizeof a1, "0x%x/code=0x%x", last_al[1], al_code[1]);
             std::snprintf(io, sizeof io, "0x%x", last_al[2] == 0xffff ? 0 : last_al[2]);
             std::snprintf(err, sizeof err,
-                          "8 秒内未全部进入 OP（WC=%u wc_state=%u al轴0=%s 轴1=%s IO=%s），将释放主站%s",
-                          last_wc, ds.wc_state, a0, a1, io,
+                          "未全部进入 OP（已等待 %.3f 秒，超时设定 %.3f 秒；WC=%u wc_state=%u al轴0=%s 轴1=%s IO=%s），将释放主站%s",
+                          elapsed_s, op_timeout_s, last_wc, ds.wc_state, a0, a1, io,
                           (attempt == 0 && !hook_cancelled(hooks)) ? "并重试一次" : "");
             RtEvent evto{};
             evto.mono_ns = now_ns;
             evto.cycle = cycle;
             evto.kind = RT_NOTE;
             evto.sev = LOG_ERROR;
-            std::snprintf(evto.text, sizeof evto.text, "8s timeout not OP wc=%u al=%x/%x/%x",
-                          last_wc, last_al[0], last_al[1], last_al[2]);
+            std::snprintf(evto.text, sizeof evto.text,
+                          "OP timeout elapsed=%.3fs limit=%.3fs wc=%u al=%x/%x/%x",
+                          elapsed_s, op_timeout_s, last_wc, last_al[0], last_al[1], last_al[2]);
             rt_log_push(evto);
             log_both(hooks, LOG_ERROR, "master", err);
             op_timed_out = true;
@@ -803,7 +1180,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         CycleStepResult step{};
         cycle_apply_cmds(runtime, batch, n, epoch, now_ns, hooks.custom, step, &vm);
         cycle_observe_status(runtime, now_ns, 2000000000ull, step);
-        cycle_update_target_flags(runtime, 2, 5);
+        cycle_update_target_flags(runtime, arrival_tol, kPositionArrivalStreak);
         for (int k = 0; k < step.nresults; ++k) {
             RtEvent ev{};
             ev.mono_ns = now_ns;
@@ -880,17 +1257,17 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         }
         snap.al_state[2] = (uint8_t)last_al[2];
         snap.al_status_code[2] = al_code[2];
-        if (exchange_ok && io_val0 >= 0 && io_sc) {
+        if (exchange_ok && io_vma0 >= 0 && io_sc) {
             snap.io_on = true;
             for (int c = 0; c < 2; ++c) {
-                int16_t raw = EC_READ_S16(pd + io_val0 + ae_val_offset(c));
+                const double vma = (double)EC_READ_REAL(pd + io_vma0 + ae_vma_offset_from_vma0(c));
                 CubicCoef k;
                 k.scale = cfg.io.ch[c].scale;
                 k.a = cfg.io.ch[c].a;
                 k.b = cfg.io.ch[c].b;
                 k.c = cfg.io.ch[c].c;
                 k.d = cfg.io.ch[c].d;
-                ForceTriple y = force_chain(raw, k);
+                ForceTriple y = force_from_vma(vma, k);
                 snap.force_raw[c] = y.raw;
                 snap.force_x[c] = y.x;
                 snap.force_y[c] = y.y;
@@ -906,7 +1283,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                     rt_log_push(ev);
                 }
             }
-        } else if (io_val0 >= 0 && !exchange_ok && (cycle % 1000 == 0)) {
+        } else if (io_vma0 >= 0 && !exchange_ok && (cycle % 1000 == 0)) {
             RtEvent ev{};
             ev.mono_ns = now_ns;
             ev.cycle = cycle;
@@ -943,6 +1320,13 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         }
     }
 
+    bool al_left_op = true;
+    if (activated && pd) {
+        cyclic_drop_enable(master, domain, pd, runtime, off_rx, off_tx, io_rx, period, any_dc, hooks);
+        al_left_op = cyclic_leave_op(master, domain, pd, runtime, off_rx, off_tx, io_rx, period, any_dc,
+                                     sc, io_sc, al_reg, io_al_reg, axis_ring, io_seen.ring,
+                                     cfg.master_index, hooks);
+    }
     if (fifo) {
         sched_param sp{};
         sp.sched_priority = 0;
@@ -958,13 +1342,14 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                           si, info.alias, info.al_state, info.error_flag, info.name);
             log_both(hooks, LOG_WARN, "master", err);
         }
-        if (activated)
-            ecrt_master_reset(master);
+        /* 不再调用 ecrt_master_reset()：它会把 requested_state 重新设为 OP，
+         * 抵消上面刚发出的 PREOP 请求，随后 deactivate 仍可能在 OP 下停掉过程数据。 */
     }
     const bool cancelled = hook_cancelled(hooks);
     release_master_logged(master, activated, hooks,
                          cancelled,
-                         reached_op ? "周期结束" : (op_timed_out ? "等待 OP 超时" : "未进入 OP"));
+                         reached_op ? "周期结束" : (op_timed_out ? "等待 OP 超时" : "未进入 OP"),
+                         activated && !al_left_op);
     if (cancelled) {
         if (hooks.phase && hooks.phase->load() != IGH_PHASE_FAILED)
             set_phase(hooks, IGH_PHASE_STOPPED);

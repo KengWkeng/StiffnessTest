@@ -15,8 +15,9 @@ enum class InputScaleOp : uint8_t {
 };
 
 inline int displacement_display_decimals() noexcept { return 4; } /* 手册：100 nm/count = 0.0001 mm */
-inline int force_calib_display_decimals() noexcept { return 3; }
-inline int force_raw_display_decimals() noexcept { return 0; }
+inline int force_calib_display_decimals() noexcept { return 1; } /* N，界面 */
+inline int force_calib_csv_decimals() noexcept { return 3; }     /* CSV 保留原先有用精度 */
+inline int force_raw_display_decimals() noexcept { return 3; }   /* mA，分辨率 0.001 mA */
 
 inline bool user_to_rel_counts(InputScaleOp op, double factor, double user, int32_t& out) noexcept
 {
@@ -34,16 +35,19 @@ inline double rel_counts_to_user(InputScaleOp op, double factor, int32_t rel) no
     return (double)rel / factor;
 }
 
-/* 由 1 个相对计数对应的用户单位分辨率决定小数位。counts 单位时为 0。 */
+/* 由 1 个相对计数对应的用户单位分辨率决定小数位。
+   counts / 整数单位为 0（大整数原样显示）；有小数时最多 4 位，与到位窗口统一。 */
+constexpr int kUserUnitDisplayDecimalsMax = 4;
+
 inline int user_unit_decimals(InputScaleOp op, double factor, bool unit_is_counts) noexcept
 {
     if (unit_is_counts) return 0;
-    if (!std::isfinite(factor) || !(factor > 0)) return 4;
+    if (!std::isfinite(factor) || !(factor > 0)) return kUserUnitDisplayDecimalsMax;
     double res = (op == InputScaleOp::Divide) ? factor : (1.0 / factor);
-    if (!std::isfinite(res) || !(res > 0)) return 4;
+    if (!std::isfinite(res) || !(res > 0)) return kUserUnitDisplayDecimalsMax;
     int d = (int)std::ceil(-std::log10(res) - 1e-12);
     if (d < 0) d = 0;
-    if (d > 9) d = 9;
+    if (d > kUserUnitDisplayDecimalsMax) d = kUserUnitDisplayDecimalsMax;
     return d;
 }
 

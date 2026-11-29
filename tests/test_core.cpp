@@ -14,6 +14,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstdint>
 #include <cstring>
 #include <thread>
 
@@ -27,13 +28,24 @@ static void test_pdo_sizes()
     const PdoEntry* rx = servo_rpdo(&n);
     CHECK(n == 3);
     CHECK(pdo_bytes(rx, n) == 8);
-    CHECK(rx[0].index == 0x6040 && rx[0].bitlen == 16);
-    CHECK(rx[1].index == 0x607A && rx[1].bitlen == 32);
-    CHECK(rx[2].index == 0x60B8 && rx[2].bitlen == 16);
+    CHECK(SERVO_RPDO_INDEX == 0x1600 && SERVO_RPDO_BYTES == 8);
+    CHECK(rx[0].index == 0x6040 && rx[0].subindex == 0 && rx[0].bitlen == 16);
+    CHECK(rx[1].index == 0x607A && rx[1].subindex == 0 && rx[1].bitlen == 32);
+    CHECK(rx[2].index == 0x60B8 && rx[2].subindex == 0 && rx[2].bitlen == 16);
+    CHECK(OFF_6040 == 0 && OFF_607A == 2 && OFF_60B8 == 6);
     const PdoEntry* tx = servo_tpdo(&n);
     CHECK(n == 7);
     CHECK(pdo_bytes(tx, n) == 22);
-    CHECK(tx[3].index == 0x60BC && tx[3].bitlen == 32);
+    CHECK(SERVO_TPDO_INDEX == 0x1A00 && SERVO_TPDO_BYTES == 22);
+    CHECK(tx[0].index == 0x6041 && tx[0].subindex == 0 && tx[0].bitlen == 16);
+    CHECK(tx[1].index == 0x6064 && tx[1].bitlen == 32);
+    CHECK(tx[2].index == 0x60B9 && tx[2].bitlen == 16);
+    CHECK(tx[3].index == 0x60BA && tx[3].bitlen == 32);
+    CHECK(tx[4].index == 0x60BC && tx[4].bitlen == 32);
+    CHECK(tx[5].index == 0x603F && tx[5].bitlen == 16);
+    CHECK(tx[6].index == 0x60FD && tx[6].bitlen == 32);
+    CHECK(OFF_6041 == 0 && OFF_6064 == 2 && OFF_60B9 == 6 && OFF_60BA == 8);
+    CHECK(OFF_60BC == 12 && OFF_603F == 16 && OFF_60FD == 18);
     CHECK(ae_val_subindex(0) == 0x01);
     CHECK(ae_val_subindex(1) == 0x02);
     CHECK(ae_vma_subindex(0) == 0x09);
@@ -42,6 +54,14 @@ static void test_pdo_sizes()
     CHECK(ae_vma_offset(1) == 20);
     CHECK(AE_TX_BYTES == 48);
     CHECK(AE_RX_BYTES == 2);
+}
+
+static float le_real32(uint32_t u)
+{
+    /* IgH EC_READ_REAL / ecrt_read_real：从过程数据按小端取出 IEEE754 float。本机为小端。 */
+    float f = 0.f;
+    std::memcpy(&f, &u, sizeof f);
+    return f;
 }
 
 static void test_force()
@@ -68,6 +88,56 @@ static void test_force()
     k.scale = std::nan("");
     t = force_chain(1, k);
     CHECK(!t.finite);
+
+    CHECK(kForceG == 9.8);
+    CubicCoef id{};
+    t = force_from_vma(10.0, id); /* mA */
+    CHECK(t.finite);
+    CHECK(std::fabs(t.raw - 10.0) < 1e-12);
+    CHECK(std::fabs(t.x - 10000.0) < 1e-9);
+    CHECK(std::fabs(t.y) < 1e-12);
+    t = force_from_vma(10.094, id);
+    CHECK(std::fabs(t.raw - 10.094) < 1e-12);
+    CHECK(std::fabs(t.y - force_kg_to_n((10.094 - 10.0) / 10.0 * 500.0)) < 1e-9);
+    CHECK(std::fabs(t.y - 46.06) < 1e-8); /* 4.7 kg × 9.8；不是 0.046 N */
+    {
+        uint32_t one = 1;
+        CHECK(*reinterpret_cast<uint8_t*>(&one) == 1); /* 本机小端，与 IgH EC_READ_REAL 一致 */
+    }
+    t = force_from_vma(20.0, id);
+    CHECK(std::fabs(t.y - 4900.0) < 1e-9);
+    t = force_from_vma(0.0, id);
+    CHECK(std::fabs(t.y + 4900.0) < 1e-9);
+    t = force_from_vma(15.0, id);
+    CHECK(std::fabs(t.y - 2450.0) < 1e-9); /* 250 kg × 9.8 */
+    t = force_from_vma(10000.0, id); /* 已是分度 */
+    CHECK(std::fabs(t.raw - 10.0) < 1e-12);
+    CHECK(std::fabs(t.y) < 1e-12);
+    t = force_from_vma(20000.0, id);
+    CHECK(std::fabs(t.y - 4900.0) < 1e-9);
+
+    const float f_41218106 = le_real32(0x41218106u);
+    CHECK(std::fabs(f_41218106 - 10.094f) < 1e-5f);
+    t = force_from_vma((double)f_41218106, id);
+    CHECK(t.finite);
+    CHECK(std::fabs(t.raw - (double)f_41218106) < 1e-12);
+    CHECK(std::fabs(t.y - force_kg_to_n(force_ma_to_kg((double)f_41218106))) < 1e-9);
+
+    /* 现场调试器把 REAL 当整数显示的位型：0x4121851f / 0x41223958 ≈ 10.095 / 10.139 mA */
+    const float f_4121851f = le_real32(0x4121851fu);
+    const float f_41223958 = le_real32(0x41223958u);
+    CHECK(std::fabs(f_4121851f - 10.095f) < 1e-5f);
+    CHECK(std::fabs(f_41223958 - 10.139f) < 1e-5f);
+
+    /* ae_vma_offset 相对 val0；循环必须用 c*4 相对 vma0。两者一致，但不能叠加。 */
+    const int io_val0 = 0;
+    const int io_vma0 = io_val0 + 16;
+    for (int c = 0; c < 8; ++c) {
+        CHECK(ae_vma_offset(c) == 16 + c * 4);
+        CHECK(ae_vma_offset_from_vma0(c) == c * 4);
+        CHECK(io_vma0 + ae_vma_offset_from_vma0(c) == io_val0 + ae_vma_offset(c));
+        CHECK(io_vma0 + ae_vma_offset(c) == io_val0 + 32 + c * 4); /* 错误叠加会落到 VmACh4 起 */
+    }
 }
 
 static void test_cia402()
@@ -318,6 +388,180 @@ static void test_enable_align()
     CHECK(step.results[0].ack == ACK_REJECTED);
     CHECK(dual[0].desired_goal == 0);
 }
+
+static void test_enable_freeze_and_dwell()
+{
+    AxisRuntime ax[2];
+    ax[0].enabled = true;
+    ax[0].present = true;
+    ax[0].mode_confirmed = true;
+    ax[0].dc_ready = true;
+    ax[0].actual = 1000;
+    ax[0].statusword = 0x0250; /* Switch-on disabled */
+    ax[0].limits.max_speed = 10000;
+    ax[0].limits.max_accel = 50000;
+    ax[0].limits.mode = TRAJ_NONE;
+    MotionCmd cmd{};
+    cmd.epoch = 1;
+    cmd.seq = 1;
+    cmd.deadline_ns = 1000;
+    cmd.type = CMD_ENABLE;
+    cmd.axis_mask = 1;
+    CycleStepResult step{};
+    cycle_apply_cmds(ax, &cmd, 1, 1, 10, {}, step);
+    CHECK(ax[0].target_frozen);
+    CHECK(ax[0].frozen_target == 1000);
+
+    ax[0].actual = 1010; /* 不得把活的 6064 写回 607A */
+    cycle_emit(ax, 0.001, 1, {}, step);
+    CHECK(step.axis[0].controlword == 0x0006);
+    CHECK(step.axis[0].target == 1000);
+
+    ax[0].statusword = 0x0021; /* Ready */
+    ax[0].actual = 1005;
+    cycle_emit(ax, 0.001, 1, {}, step);
+    CHECK(step.axis[0].controlword == 0x0007);
+    CHECK(step.axis[0].target == 1000);
+
+    ax[0].statusword = 0x0023; /* Switched on：稳定时满 100 ms 再发 0x000F */
+    ax[0].actual = 1002;
+    for (int i = 0; i < 99; ++i) {
+        cycle_emit(ax, 0.001, 1, {}, step);
+        CHECK(step.axis[0].controlword == 0x0007);
+        CHECK(step.axis[0].target == 1000);
+    }
+    cycle_emit(ax, 0.001, 1, {}, step);
+    CHECK(step.axis[0].controlword == 0x000F);
+    CHECK(step.axis[0].target == 1000);
+    CHECK(ax[0].enable_dwell_ready);
+
+    ax[0].statusword = 0x0027; /* 合环短时 300 计数跳动不得掉使能 */
+    ax[0].actual = 1300;
+    for (int i = 0; i < 50; ++i) {
+        cycle_emit(ax, 0.001, 1, {}, step);
+        CHECK(step.axis[0].controlword == 0x000F);
+        CHECK(step.axis[0].target == 1000);
+        CHECK(ax[0].operation_requested);
+    }
+
+    /* 过合环窗口后，持续超过 2000 计数达 500 ms 才降使能。 */
+    AxisRuntime dx[2];
+    dx[0].enabled = true;
+    dx[0].present = true;
+    dx[0].mode_confirmed = true;
+    dx[0].dc_ready = true;
+    dx[0].actual = 0;
+    dx[0].statusword = 0x0027;
+    dx[0].limits.max_speed = 10000;
+    dx[0].limits.max_accel = 50000;
+    dx[0].limits.mode = TRAJ_NONE;
+    cmd.seq = 2;
+    step = {};
+    cycle_apply_cmds(dx, &cmd, 1, 1, 10, {}, step);
+    for (int i = 0; i < 500; ++i) {
+        cycle_emit(dx, 0.001, 1, {}, step);
+        CHECK(dx[0].operation_requested);
+        CHECK(step.axis[0].target == 0);
+    }
+    dx[0].actual = 2500;
+    for (int i = 0; i < 499; ++i) {
+        cycle_emit(dx, 0.001, 1, {}, step);
+        CHECK(dx[0].operation_requested);
+        CHECK(step.axis[0].target == 0);
+    }
+    cycle_emit(dx, 0.001, 1, {}, step);
+    CHECK(!dx[0].operation_requested);
+
+    /* 位置失控立刻降使能。 */
+    AxisRuntime rx[2];
+    rx[0].enabled = true;
+    rx[0].present = true;
+    rx[0].mode_confirmed = true;
+    rx[0].dc_ready = true;
+    rx[0].actual = 0;
+    rx[0].statusword = 0x0027;
+    rx[0].limits.max_speed = 10000;
+    rx[0].limits.max_accel = 50000;
+    rx[0].limits.mode = TRAJ_NONE;
+    cmd.seq = 3;
+    step = {};
+    cycle_apply_cmds(rx, &cmd, 1, 1, 10, {}, step);
+    cycle_emit(rx, 0.001, 1, {}, step);
+    rx[0].actual = 60000;
+    cycle_emit(rx, 0.001, 1, {}, step);
+    CHECK(!rx[0].operation_requested);
+
+    /* Switched on 上位置不稳时，100 ms 仍发 0x0007，满 800 ms 再发 0x000F。 */
+    AxisRuntime bx[2];
+    bx[0].enabled = true;
+    bx[0].present = true;
+    bx[0].mode_confirmed = true;
+    bx[0].dc_ready = true;
+    bx[0].actual = 0;
+    bx[0].statusword = 0x0250;
+    bx[0].limits.max_speed = 10000;
+    bx[0].limits.max_accel = 50000;
+    bx[0].limits.mode = TRAJ_NONE;
+    cmd.seq = 4;
+    step = {};
+    cycle_apply_cmds(bx, &cmd, 1, 1, 10, {}, step);
+    bx[0].statusword = 0x0021;
+    cycle_emit(bx, 0.001, 1, {}, step);
+    bx[0].statusword = 0x0023;
+    for (int i = 0; i < 800; ++i) {
+        bx[0].actual = (i % 2 == 0) ? -200 : 200;
+        cycle_emit(bx, 0.001, 1, {}, step);
+        if (i < 799)
+            CHECK(step.axis[0].controlword == 0x0007);
+    }
+    CHECK(step.axis[0].controlword == 0x000F);
+    CHECK(step.axis[0].target == 0);
+
+    /* 运动命令发出后，607A 跟随轨迹，不再锁在冻结值。 */
+    AxisRuntime cx[2];
+    cx[0].enabled = true;
+    cx[0].present = true;
+    cx[0].mode_confirmed = true;
+    cx[0].dc_ready = true;
+    cx[0].allow_motion = true;
+    cx[0].actual = 40;
+    cx[0].statusword = 0x0027;
+    cx[0].limits.max_speed = 100000;
+    cx[0].limits.max_accel = 1000000;
+    cx[0].limits.mode = TRAJ_NONE;
+    MotionCmd en{};
+    en.epoch = 1;
+    en.seq = 5;
+    en.deadline_ns = 1000;
+    en.type = CMD_ENABLE;
+    en.axis_mask = 1;
+    step = {};
+    cycle_apply_cmds(cx, &en, 1, 1, 10, {}, step);
+    CHECK(cx[0].frozen_target == 40);
+    cycle_emit(cx, 0.001, 1, {}, step);
+    CHECK(step.axis[0].target == 40);
+    MotionCmd mv{};
+    mv.epoch = 1;
+    mv.seq = 6;
+    mv.deadline_ns = 1000;
+    mv.type = CMD_ABSOLUTE;
+    mv.axis_mask = 1;
+    mv.value[0] = 80;
+    step = {};
+    cycle_apply_cmds(cx, &mv, 1, 1, 10, {}, step);
+    CHECK(!cx[0].target_frozen);
+    CHECK(cx[0].desired_goal == 80);
+    CHECK(step.results[0].ack == ACK_APPLIED);
+    int32_t t0 = 0;
+    for (int i = 0; i < 50; ++i) {
+        cycle_emit(cx, 0.001, 1, {}, step);
+        if (i == 0) t0 = step.axis[0].target;
+        if (step.axis[0].target == 80) break;
+    }
+    CHECK(t0 != 40); /* 不再锁在冻结的 607A */
+    CHECK(step.axis[0].target == 80);
+}
+
 
 static void custom_step(void*, const int32_t* act, double goal[2]) noexcept
 {
@@ -592,13 +836,39 @@ static void test_target_streak()
     ax[0].enabled = true; ax[0].present = true;
     ax[0].move_outstanding = true;
     ax[0].desired_goal = 10;
-    ax[0].actual = 10;
+    ax[0].actual = 13; /* 窗口外，未满连续周期 */
     ax[0].statusword = 0x0027;
     for (int i = 0; i < 5; ++i) cycle_update_target_flags(ax, 2, 5);
+    CHECK(!axis_target_reached(ax[0], 5));
+    ax[0].actual = 10;
+    for (int i = 0; i < 5; ++i) cycle_update_target_flags(ax, 2, 5);
     CHECK(axis_target_reached(ax[0], 5));
-    ax[0].actual = 40;
+    ax[0].actual = 40; /* 已锁存，忽略抖动 */
+    cycle_update_target_flags(ax, 2, 5);
+    CHECK(axis_target_reached(ax[0], 5));
+    ax[0].statusword = 0x0250; /* 掉使能则取消到位 */
     cycle_update_target_flags(ax, 2, 5);
     CHECK(!axis_target_reached(ax[0], 5));
+}
+
+static void test_arrival_tol_from_lead()
+{
+    AxisJson ax{};
+    ax.enabled = true;
+    ax.unit = "mm";
+    ax.input_scale_op = InputScaleOp::Multiply;
+    ax.input_scale_factor = 671088640.0; /* 80 圈/mm × 8388608 */
+    CHECK(axis_display_decimals(ax) == 4);
+    CHECK(std::abs(axis_arrival_tol_user(ax) - 0.0001) < 1e-18);
+    CHECK(axis_arrival_tol_counts(ax) == 67109); /* 10^{-4} mm，四舍五入 */
+    CHECK(position_arrived_user(axis_rel_counts_to_user(ax, 671088640 - 50), 1.0, 4));
+    AppJson app{};
+    app.axes.append(ax);
+    CHECK(app_arrival_tol_counts(app) == 67109);
+    AxisJson raw{};
+    raw.enabled = true;
+    raw.unit = "counts";
+    CHECK(axis_arrival_tol_counts(raw) == kPositionArrivalTolCountsFallback);
 }
 
 static void test_observe_timeout()
@@ -728,8 +998,12 @@ static void test_axis_units()
     CHECK(s == 123456);
     CHECK(user_unit_decimals(InputScaleOp::Multiply, 10000, false) == 4);
     CHECK(user_unit_decimals(InputScaleOp::Divide, 0.0001, false) == 4);
+    CHECK(user_unit_decimals(InputScaleOp::Multiply, 671088640.0, false) == 4);
     CHECK(user_unit_decimals(InputScaleOp::Multiply, 1, true) == 0);
     CHECK(displacement_display_decimals() == 4);
+    CHECK(position_arrived_user(0.99999, 1.0, 4));
+    CHECK(position_arrived_user(1.0, 0.99999, 4));
+    CHECK(!position_arrived_user(0.9998, 1.0, 4));
     bool ok = false;
     int32_t t = map_s_to_target(100, -1, 5, ok);
     CHECK(ok && t == 95);
@@ -1005,12 +1279,14 @@ int main()
     test_queue_and_epoch();
     test_tracks();
     test_enable_align();
+    test_enable_freeze_and_dwell();
     test_allow_motion_and_dc_hex();
     test_enable_gate_and_quickstop();
     test_quickstop_priority_in_batch();
     test_mode_and_fault_block_enable();
     test_old_epoch_after_new();
     test_target_streak();
+    test_arrival_tol_from_lead();
     test_observe_timeout();
     test_readonly_and_enabled_files();
     test_cia402_statusword_decode();

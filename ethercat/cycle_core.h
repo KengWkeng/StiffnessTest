@@ -91,6 +91,15 @@ struct AxisRuntime {
     bool have_zero = false;
     bool follow_master = false;
     bool was_op = false;
+    /* 原地 CSP 使能：冻结 0x607A，在 Switched on 上停留后再发 0x000F。 */
+    bool target_frozen = false;
+    int32_t frozen_target = 0;
+    uint32_t enable_dwell_ms = 0;
+    bool enable_dwell_ready = false;
+    uint32_t enable_of_ms = 0;
+    uint32_t enable_persist_ms = 0;
+    int32_t enable_dwell_min = 0;
+    int32_t enable_dwell_max = 0;
     uint32_t move_seq = 0;
     uint32_t zero_seq = 0;
 };

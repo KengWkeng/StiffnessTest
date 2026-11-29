@@ -354,7 +354,7 @@ void EthercatCycle::threadMain()
             (void)st;
         }
         cycle_observe_status(runtime, now_ns, 2000000000ull, step);
-        cycle_update_target_flags(runtime, 2, 5);
+        cycle_update_target_flags(runtime, app_arrival_tol_counts(m_cfg), kPositionArrivalStreak);
         pushCmdResults(step.results, step.nresults);
         BusSnapshot snap{};
         snap.exchange_ok = true;

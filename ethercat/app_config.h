@@ -8,6 +8,7 @@
 #include <QVector>
 #include <cstdint>
 #include <optional>
+#include <cmath>
 
 struct DcConfig {
     uint16_t assign_activate = 0;
@@ -179,6 +180,52 @@ inline double axis_soft_limit_reverse(const AxisJson& ax)
 {
     if (ax.soft_limit_reverse) return *ax.soft_limit_reverse;
     return axis_unit_is_counts(ax) ? -100000.0 : -60.0;
+}
+
+/* 到位窗口与界面小数位统一：窗口 = 10^{-decimals} 用户单位。
+   比较在计数域用实际误差，不用四舍五入后的显示值。
+   例如目标 1.0、实测 0.99999，在 4 位小数窗口内视为到位。
+   整数/counts 显示时回退 kPositionArrivalTolCountsFallback。
+   连续 kPositionArrivalStreak 个周期落入窗口后锁存，忽略后续抖动。 */
+constexpr int kPositionArrivalStreak = 5;
+constexpr int32_t kPositionArrivalTolCountsFallback = 2;
+
+inline double axis_arrival_tol_user(const AxisJson& ax)
+{
+    const int d = axis_display_decimals(ax);
+    if (d <= 0) return 0.0;
+    return std::pow(10.0, -(double)d);
+}
+
+/* 按误差判断是否到位（用户单位），带微小余量避免 1.0 与 0.99999 这类浮点边界。 */
+inline bool position_arrived_user(double actual, double target, int decimals) noexcept
+{
+    if (!std::isfinite(actual) || !std::isfinite(target)) return false;
+    const double tol = (decimals <= 0) ? 1.0 : std::pow(10.0, -(double)decimals);
+    const double slack = tol * 1e-6 + 1e-15;
+    return std::fabs(actual - target) <= (tol + slack);
+}
+
+inline int32_t axis_arrival_tol_counts(const AxisJson& ax)
+{
+    const double tu = axis_arrival_tol_user(ax);
+    if (!(tu > 0)) return kPositionArrivalTolCountsFallback;
+    int32_t t = 0;
+    if (axis_user_to_rel_counts(ax, tu, t) && t > 0)
+        return t;
+    return kPositionArrivalTolCountsFallback;
+}
+
+inline int32_t app_arrival_tol_counts(const AppJson& app)
+{
+    int32_t tol = 0;
+    for (const auto& ax : app.axes) {
+        if (!ax.enabled) continue;
+        const int32_t t = axis_arrival_tol_counts(ax);
+        if (t > tol) tol = t;
+    }
+    if (tol <= 0) return kPositionArrivalTolCountsFallback;
+    return tol;
 }
 
 /* 把各轴 zeroCounts 写回已加载的配置文件（原子替换），保留其它键。失败时 error 非空。 */
