@@ -51,7 +51,7 @@ private:
     void threadMain();
     void publish(const BusSnapshot& s);
     void pushNote(const char* text);
-    void fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim);
+    void fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], LinearRuntime* linear, bool sim);
     void pushCmdResults(const CmdResult* r, int n);
     void drainCmdResults();
 

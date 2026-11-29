@@ -93,6 +93,60 @@ struct AutoTestJson {
     int dwell_time_ms = 2000;
 };
 
+/* 解耦直线步进（CL3B-EC503）。禁止放入 axes[]。followMaster 必须为 false。
+   peakCurrentA / peakCurrent01A 写入对象 0x2000（手册：峰值电流，单位 0.1 A）。
+   速度/加速度/JOG 速度的单位与 unit 相同；当 unit=counts 且 inputScaleFactor=1 时即为脉冲、P/s、P/s²。 */
+struct LinearAxisJson {
+    bool enabled = false;
+    QString display_name = QString::fromUtf8("直线步进");
+    std::optional<uint16_t> alias;
+    std::optional<uint16_t> position;
+    std::optional<uint32_t> vendor;
+    std::optional<uint32_t> product;
+    std::optional<uint32_t> revision;
+    QString unit;
+    std::optional<double> input_scale_factor;
+    InputScaleOp input_scale_op = InputScaleOp::Multiply;
+    std::optional<double> soft_limit_forward;
+    std::optional<double> soft_limit_reverse;
+    std::optional<int32_t> zero_counts;
+    int direction = 1;
+    std::optional<double> max_speed;
+    std::optional<double> max_accel;
+    std::optional<double> max_decel;
+    std::optional<double> jog_speed;
+    uint32_t pulses_per_rev = 10000;
+    std::optional<int> peak_current_01a;
+    bool allow_motion = false;
+    bool follow_master = false;
+    bool include_in_system_enable = true;
+    bool include_in_system_quick_stop = true;
+    std::optional<DcConfig> dc;
+};
+
+inline AxisJson linear_as_axis(const LinearAxisJson& L)
+{
+    AxisJson a;
+    a.enabled = L.enabled;
+    a.alias = L.alias;
+    a.position = L.position;
+    a.vendor = L.vendor;
+    a.product = L.product;
+    a.revision = L.revision;
+    a.unit = L.unit;
+    a.input_scale_factor = L.input_scale_factor;
+    a.input_scale_op = L.input_scale_op;
+    a.soft_limit_forward = L.soft_limit_forward;
+    a.soft_limit_reverse = L.soft_limit_reverse;
+    a.zero_counts = L.zero_counts;
+    a.direction = L.direction;
+    a.max_speed = L.max_speed;
+    a.max_accel = L.max_accel;
+    a.allow_motion = L.allow_motion;
+    a.dc = L.dc;
+    return a;
+}
+
 struct AppJson {
     int version = 0;
     bool ethercat = false;
@@ -103,6 +157,8 @@ struct AppJson {
     int queue_capacity = 32;
     uint64_t default_deadline_ns = 200000000ull;
     QVector<AxisJson> axes;
+    LinearAxisJson linear;
+    bool has_linear = false;
     IoJson io;
     QVector<DispBusJson> buses;
     AutoTestJson auto_test;
@@ -230,6 +286,7 @@ inline int32_t app_arrival_tol_counts(const AppJson& app)
 
 /* 把各轴 zeroCounts 写回已加载的配置文件（原子替换），保留其它键。失败时 error 非空。 */
 bool save_axis_zero_counts(const QString& path, const int32_t zero[2], QString& error);
+bool save_linear_zero_counts(const QString& path, int32_t zero, QString& error);
 
 /* 校验自动实验四参数（软限位、步长、轮数、停留）。通过时返回空串。 */
 QString validate_auto_test(const AutoTestJson& t, const AppJson& app);

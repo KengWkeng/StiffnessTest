@@ -70,6 +70,68 @@ inline int pdo_bytes(const PdoEntry* e, int n)
     return bits / 8;
 }
 
+/* CL3B-EC503 直线步进（Vendor 0x4321，Product 0x0A00，Revision 0x0001）。
+   出厂 Rx 默认是偏 CSP 的 0x1600；现场不能为切 PP/PV 动态重映射。
+   连接时把 0x1600/0x1A00 一次性改写成合并映射，同时覆盖 PP 设定位置与 PV JOG
+   （内容来自 ESI 预置 0x1601/0x1602，去掉重复对象）。不要给这路轴写 0x6060=8。
+   0x2000 是峰值电流，单位 0.1 A。用户给出的 1.2 A 按峰值写入 12；
+   若 1.2 A 实际是额定电流而非峰值，使能前必须改这个值。 */
+enum {
+    CL3B_EC503_VENDOR = 0x00004321,
+    CL3B_EC503_PRODUCT = 0x00000A00,
+    CL3B_EC503_REVISION = 0x00000001,
+    CL3B_EC503_PEAK_CURRENT_MAX_01A = 30, /* 手册 EC503：0.1~3.0 A */
+    LINEAR_RPDO_INDEX = 0x1600,
+    LINEAR_TPDO_INDEX = 0x1A00,
+    LINEAR_RPDO_BYTES = 23,
+    LINEAR_TPDO_BYTES = 13
+};
+
+enum {
+    LIN_OFF_6040 = 0,
+    LIN_OFF_607A = 2,
+    LIN_OFF_6081 = 6,
+    LIN_OFF_6083 = 10,
+    LIN_OFF_6084 = 14,
+    LIN_OFF_60FF = 18,
+    LIN_OFF_6060 = 22,
+    LIN_OFF_603F = 0,
+    LIN_OFF_6041 = 2,
+    LIN_OFF_6064 = 4,
+    LIN_OFF_60FD = 8,
+    LIN_OFF_6061 = 12
+};
+
+/* Rx：6040、607A、6081、6083、6084、60FF、6060（23 字节）。 */
+inline const PdoEntry* linear_rpdo(int* n)
+{
+    static const PdoEntry e[] = {
+        {0x6040, 0, 16},
+        {0x607A, 0, 32},
+        {0x6081, 0, 32},
+        {0x6083, 0, 32},
+        {0x6084, 0, 32},
+        {0x60FF, 0, 32},
+        {0x6060, 0, 8},
+    };
+    *n = 7;
+    return e;
+}
+
+/* Tx：603F、6041、6064、60FD、6061，6064/60FD 保持对齐，6061 在末尾。 */
+inline const PdoEntry* linear_tpdo(int* n)
+{
+    static const PdoEntry e[] = {
+        {0x603F, 0, 16},
+        {0x6041, 0, 16},
+        {0x6064, 0, 32},
+        {0x60FD, 0, 32},
+        {0x6061, 0, 8},
+    };
+    *n = 5;
+    return e;
+}
+
 /* AE0830，槽偏移 0。Rx：NC 1 bit + 15 bit = 2 字节。
    Tx：十进制子索引 1..8 为 INT16 Val（0–20 mA = 0–20000），9..16 为 REAL32 VmACh。
    力传感器读通道 0/1 的 REAL：0x6000:09 / 0x6000:0A。1A00 为固定强制映射，不要改组。 */

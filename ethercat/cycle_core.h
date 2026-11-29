@@ -14,7 +14,15 @@ enum MotionCmdType {
     CMD_SWITCH_LAW = 5,
     CMD_QUICKSTOP = 6,
     CMD_CLEAR_QUICKSTOP = 7,
-    CMD_SET_ZERO = 8
+    CMD_SET_ZERO = 8,
+    CMD_LINEAR_PP = 9,
+    CMD_LINEAR_JOG = 10,
+    CMD_LINEAR_SET_ZERO = 11
+};
+
+enum {
+    SERVO_AXIS_MASK = 0x03,
+    LINEAR_AXIS_BIT = 0x04
 };
 
 struct MotionCmd {
@@ -48,7 +56,9 @@ enum CmdRejectReason : uint8_t {
     REJ_FAULT = 8,
     REJ_OVERFLOW = 9,
     REJ_BAD_TYPE = 10,
-    REJ_MASK = 11
+    REJ_MASK = 11,
+    REJ_CURRENT = 12, /* 直线轴 0x2000 峰值电流未配置或无效 */
+    REJ_SOFT_LIMIT = 13
 };
 
 struct CmdResult {
@@ -122,6 +132,64 @@ struct CustomLaw {
     void* ctx = nullptr;
 };
 
+enum {
+    LINEAR_MODE_PP = 1,
+    LINEAR_MODE_PV = 3
+};
+
+struct LinearRuntime {
+    bool enabled = false;
+    bool present = false;
+    bool allow_motion = false;
+    bool dc_ready = false;
+    bool peak_current_ok = false;
+    int peak_current_01a = 0;
+    Cia402Fsm fsm{};
+    int8_t desired_mode = LINEAR_MODE_PP;
+    int8_t actual_mode = 0;
+    bool mode_confirmed = false;
+    int32_t actual = 0;
+    int32_t target_pos = 0;
+    int32_t profile_vel = 50000;
+    int32_t profile_acc = 4000;
+    int32_t profile_dec = 4000;
+    int32_t jog_vel = 0;       /* 有符号 P/s，0=非 JOG */
+    bool halt = false;
+    uint16_t statusword = 0x0040;
+    uint16_t error_code = 0;
+    bool operation_requested = false;
+    bool qs_latched = false;
+    bool qs_sdo_want = false;
+    bool qs_sdo_sent = false;
+    bool qs_sdo_ok = false;
+    int direction = 1;
+    int32_t zero = 0;
+    bool have_zero = false;
+    int32_t soft_fwd = 100000; /* 相对软件零点的计数 */
+    int32_t soft_rev = -100000;
+    int32_t max_speed = 50000;
+    int32_t jog_speed = 10000;
+    int pp_phase = 0; /* 0 空闲，1 先发 bit4=0，2 发 bit4 上升沿，3 保持 */
+    bool move_outstanding = false;
+    int at_target_streak = 0;
+    uint32_t move_seq = 0;
+    uint32_t zero_seq = 0;
+    uint32_t pending_seq = 0;
+    uint8_t pending_type = 0;
+    uint64_t pending_since_ns = 0;
+};
+
+struct LinearPdoWrite {
+    bool live = false;
+    uint16_t controlword = 0;
+    int32_t target_pos = 0;
+    uint32_t profile_vel = 0;
+    uint32_t profile_acc = 0;
+    uint32_t profile_dec = 0;
+    int32_t target_vel = 0;
+    int8_t mode = LINEAR_MODE_PP;
+};
+
 struct PdoWrite {
     bool live = false;
     uint16_t controlword = 0;
@@ -132,6 +200,7 @@ struct PdoWrite {
 
 struct CycleStepResult {
     PdoWrite axis[2];
+    LinearPdoWrite linear;
     CmdResult results[8];
     int nresults = 0;
 };
@@ -144,13 +213,21 @@ const char* cia402_state_name(Cia402State state);
 /* 从队列取出的命令已经由调用方过滤掉满队列。这里处理过期、旧 epoch 和一次消费。 */
 void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                       uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out,
-                      VirtualMaster* master = nullptr);
+                      VirtualMaster* master = nullptr, LinearRuntime* linear = nullptr);
 
 /* 一个周期：CiA402、单一虚拟主轴或单轴轨迹、量化。不写 PDO 指针。 */
 void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out,
-                VirtualMaster* master = nullptr);
+                VirtualMaster* master = nullptr, LinearRuntime* linear = nullptr);
 
-void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out);
+void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out,
+                         LinearRuntime* linear = nullptr);
+
+void linear_init(LinearRuntime& L);
+void linear_sim_follow(LinearRuntime& L, const LinearPdoWrite& w, double dt_s);
+void linear_update_mode(LinearRuntime& L, int8_t actual_mode);
+bool linear_in_target_window(const LinearRuntime& L, int32_t tol_counts);
+bool linear_target_reached(const LinearRuntime& L, int need_streak);
+int32_t linear_rel_s(const LinearRuntime& L, bool& ok);
 
 bool axis_in_target_window(const AxisRuntime& a, int32_t tol_counts);
 void cycle_update_target_flags(AxisRuntime axis[2], int32_t tol_counts, int need_streak);

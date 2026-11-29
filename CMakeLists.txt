@@ -50,6 +50,8 @@ qt_add_executable(StiffnessTest
     ethercat/igh_session.h
     devices/EthercatAxis.cpp
     devices/EthercatAxis.h
+    devices/EthercatLinearAxis.cpp
+    devices/EthercatLinearAxis.h
     devices/EthercatLoadCell.cpp
     devices/EthercatLoadCell.h
 )
@@ -113,6 +115,7 @@ if(STIFFNESS_IGH)
         ethercat/EthercatCycle.cpp
         ethercat/igh_session.cpp
         devices/EthercatAxis.cpp
+        devices/EthercatLinearAxis.cpp
         devices/EthercatLoadCell.cpp
         devices/IMotor.h
         devices/ILoadCell.h
@@ -139,6 +142,7 @@ add_executable(stiffness_session_tests tests/test_session_sim.cpp
     ethercat/EthercatCycle.cpp
     ethercat/igh_session.cpp
     devices/EthercatAxis.cpp
+    devices/EthercatLinearAxis.cpp
     devices/IMotor.h
     devices/ILoadCell.h
     devices/IDisplacementSensor.h
@@ -165,6 +169,7 @@ qt_add_executable(stiffness_gui_tests
     ethercat/EthercatCycle.cpp
     ethercat/igh_session.cpp
     devices/EthercatAxis.cpp
+    devices/EthercatLinearAxis.cpp
     devices/EthercatLoadCell.cpp
     devices/IMotor.h
     devices/ILoadCell.h

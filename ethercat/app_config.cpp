@@ -244,6 +244,207 @@ AppJson load_app_json(const QByteArray& bytes)
         cfg.axes.push_back(ax);
     }
 
+    if (root.contains("linearAxis")) {
+        if (!root.value("linearAxis").isObject()) {
+            cfg.error = "linearAxis 必须是对象或省略";
+            return cfg;
+        }
+        QJsonObject o = root.value("linearAxis").toObject();
+        const QString base = QStringLiteral("linearAxis");
+        cfg.has_linear = true;
+        LinearAxisJson& ax = cfg.linear;
+        ax.enabled = o.value("enabled").toBool(false);
+        if (o.contains("displayName") && !o.value("displayName").isNull()) {
+            QString n = o.value("displayName").toString().trimmed();
+            if (!n.isEmpty()) ax.display_name = n;
+        }
+        ax.alias = parse_alias(o.value("alias"), cfg.error, base + ".alias");
+        if (!cfg.error.isEmpty()) return cfg;
+        if (ax.alias && *ax.alias != 0)
+            note_alias(ax.alias, base + ".alias");
+        if (o.contains("position") && !o.value("position").isNull()) {
+            auto p = parse_u32(o.value("position"), cfg.error, base + ".position");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (!p || *p > 65535) { cfg.error = base + ".position 必须是 0..65535 的整数"; return cfg; }
+            ax.position = (uint16_t)*p;
+        }
+        QJsonObject id = o.value("identity").toObject();
+        if (o.contains("identity") && !o.value("identity").isObject() && !o.value("identity").isNull()) {
+            cfg.error = base + ".identity 必须是对象或 null";
+            return cfg;
+        }
+        if (!id.isEmpty()) {
+            if (id.contains("vendorId") && !id.value("vendorId").isNull())
+                ax.vendor = parse_u32(id.value("vendorId"), cfg.error, base + ".identity.vendorId");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (id.contains("productCode") && !id.value("productCode").isNull())
+                ax.product = parse_u32(id.value("productCode"), cfg.error, base + ".identity.productCode");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (id.contains("revision") && !id.value("revision").isNull())
+                ax.revision = parse_u32(id.value("revision"), cfg.error, base + ".identity.revision");
+            if (!cfg.error.isEmpty()) return cfg;
+        }
+        ax.unit = o.value("unit").toString("counts");
+        if (o.contains("inputScaleOp") && !o.value("inputScaleOp").isNull()) {
+            QString op = o.value("inputScaleOp").toString().trimmed().toLower();
+            if (op == "multiply" || op == "mul" || op == "*") ax.input_scale_op = InputScaleOp::Multiply;
+            else if (op == "divide" || op == "div" || op == "/") ax.input_scale_op = InputScaleOp::Divide;
+            else { cfg.error = base + ".inputScaleOp 只能是 multiply 或 divide"; return cfg; }
+        }
+        if (o.contains("inputScaleFactor") && !o.value("inputScaleFactor").isNull()) {
+            if (!finite_num(o.value("inputScaleFactor")) || o.value("inputScaleFactor").toDouble() <= 0) {
+                cfg.error = base + ".inputScaleFactor 必须是有限正数或 null";
+                return cfg;
+            }
+            ax.input_scale_factor = o.value("inputScaleFactor").toDouble();
+        }
+        auto opt_finite = [&](const char* key, std::optional<double>& dst) {
+            QJsonValue val = o.value(key);
+            if (!o.contains(key) || val.isNull() || val.isUndefined()) return;
+            if (!finite_num(val)) cfg.error = base + "." + key + " 必须是有限数或 null";
+            else dst = val.toDouble();
+        };
+        opt_finite("softLimitForward", ax.soft_limit_forward);
+        if (!cfg.error.isEmpty()) return cfg;
+        opt_finite("softLimitReverse", ax.soft_limit_reverse);
+        if (!cfg.error.isEmpty()) return cfg;
+        if (ax.soft_limit_forward && ax.soft_limit_reverse && *ax.soft_limit_forward < *ax.soft_limit_reverse) {
+            cfg.error = base + ".softLimitForward 不能小于 softLimitReverse";
+            return cfg;
+        }
+        if (o.contains("zeroCounts") && !o.value("zeroCounts").isNull()) {
+            QJsonValue zv = o.value("zeroCounts");
+            if (!zv.isDouble() || !std::isfinite(zv.toDouble()) || std::floor(zv.toDouble()) != zv.toDouble()) {
+                cfg.error = base + ".zeroCounts 必须是整数或 null";
+                return cfg;
+            }
+            double zd = zv.toDouble();
+            if (zd > 2147483647.0 || zd < -2147483648.0) {
+                cfg.error = base + ".zeroCounts 超出 int32 范围";
+                return cfg;
+            }
+            ax.zero_counts = (int32_t)zd;
+        }
+        ax.direction = o.value("direction").toInt(1);
+        if (ax.direction != 1 && ax.direction != -1) {
+            cfg.error = base + ".direction 只能是 1 或 -1";
+            return cfg;
+        }
+        auto opt_pos = [&](const char* key, std::optional<double>& dst) {
+            QJsonValue val = o.value(key);
+            if (!o.contains(key) || val.isNull() || val.isUndefined()) return;
+            if (!finite_num(val) || val.toDouble() <= 0) cfg.error = base + "." + key + " 必须是有限正数或 null";
+            else dst = val.toDouble();
+        };
+        opt_pos("maxSpeed", ax.max_speed);
+        if (!cfg.error.isEmpty()) return cfg;
+        opt_pos("maxAccel", ax.max_accel);
+        if (!cfg.error.isEmpty()) return cfg;
+        opt_pos("maxDecel", ax.max_decel);
+        if (!cfg.error.isEmpty()) return cfg;
+        opt_pos("jogSpeed", ax.jog_speed);
+        if (!cfg.error.isEmpty()) return cfg;
+        if (o.contains("pulsesPerRev") && !o.value("pulsesPerRev").isNull()) {
+            auto pr = parse_u32(o.value("pulsesPerRev"), cfg.error, base + ".pulsesPerRev");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (!pr || *pr < 200 || *pr > 51200) {
+                cfg.error = base + ".pulsesPerRev 必须在 200..51200（手册细分范围）";
+                return cfg;
+            }
+            ax.pulses_per_rev = *pr;
+        }
+        std::optional<int> cur01, cur_from_a;
+        if (o.contains("peakCurrent01A") && !o.value("peakCurrent01A").isNull()) {
+            auto c = parse_u32(o.value("peakCurrent01A"), cfg.error, base + ".peakCurrent01A");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (!c || *c < 1 || *c > 30) {
+                cfg.error = base + ".peakCurrent01A 必须是 1..30（0.1 A 单位，EC503 峰值电流最大 3.0 A）";
+                return cfg;
+            }
+            cur01 = (int)*c;
+        }
+        if (o.contains("peakCurrentA") && !o.value("peakCurrentA").isNull()) {
+            if (!finite_num(o.value("peakCurrentA")) || o.value("peakCurrentA").toDouble() <= 0) {
+                cfg.error = base + ".peakCurrentA 必须是有限正数或 null";
+                return cfg;
+            }
+            double amps = o.value("peakCurrentA").toDouble();
+            int q = (int)std::llround(amps * 10.0);
+            if (q < 1 || q > 30) {
+                cfg.error = base + ".peakCurrentA 换算后超出 EC503 峰值电流 0.1~3.0 A";
+                return cfg;
+            }
+            cur_from_a = q;
+        }
+        if (cur01 && cur_from_a && *cur01 != *cur_from_a) {
+            cfg.error = base + ".peakCurrentA 与 peakCurrent01A 不一致（0x2000 单位 0.1 A）";
+            return cfg;
+        }
+        if (cur01) ax.peak_current_01a = *cur01;
+        else if (cur_from_a) ax.peak_current_01a = *cur_from_a;
+        ax.follow_master = o.value("followMaster").toBool(false);
+        if (ax.follow_master) {
+            cfg.error = base + ".followMaster 必须为 false（直线步进不得跟随虚拟主轴）";
+            return cfg;
+        }
+        ax.include_in_system_enable = o.value("includeInSystemEnable").toBool(true);
+        ax.include_in_system_quick_stop = o.value("includeInSystemQuickStop").toBool(true);
+        ax.allow_motion = o.value("allowMotion").toBool(false);
+        if (o.value("dc").isObject()) {
+            QJsonObject d = o.value("dc").toObject();
+            if (d.value("assignActivate").isNull() || d.value("sync0CycleNs").isNull() || d.value("sync0ShiftNs").isNull()) {
+                cfg.error = base + ".dc 三项都要有值，否则用 null";
+                return cfg;
+            }
+            DcConfig dc;
+            auto aa = parse_u32(d.value("assignActivate"), cfg.error, base + ".dc.assignActivate");
+            if (!cfg.error.isEmpty()) return cfg;
+            if (!aa) { cfg.error = base + ".dc.assignActivate 无效"; return cfg; }
+            dc.assign_activate = (uint16_t)*aa;
+            if (!finite_num(d.value("sync0CycleNs")) || d.value("sync0CycleNs").toDouble() <= 0) {
+                cfg.error = base + ".dc.sync0CycleNs 必须是有限正数";
+                return cfg;
+            }
+            dc.sync0_cycle_ns = (uint32_t)d.value("sync0CycleNs").toDouble();
+            if (d.value("sync0ShiftNs").isDouble())
+                dc.sync0_shift_ns = (int32_t)d.value("sync0ShiftNs").toDouble();
+            else {
+                auto sh = parse_u32(d.value("sync0ShiftNs"), cfg.error, base + ".dc.sync0ShiftNs");
+                if (!cfg.error.isEmpty()) return cfg;
+                dc.sync0_shift_ns = sh ? (int32_t)*sh : 0;
+            }
+            ax.dc = dc;
+        }
+        /* 缺省：导程未定前用 counts 与 1:1 脉冲。速度单位与 unit 相同。 */
+        if (ax.unit.trimmed().isEmpty()) ax.unit = QStringLiteral("counts");
+        if (!ax.input_scale_factor) ax.input_scale_factor = 1.0;
+        if (!ax.max_speed) ax.max_speed = 50000;
+        if (!ax.max_accel) ax.max_accel = 4000;
+        if (!ax.max_decel) ax.max_decel = ax.max_accel;
+        if (!ax.jog_speed) ax.jog_speed = 10000;
+        if (!ax.soft_limit_forward) ax.soft_limit_forward = 100000;
+        if (!ax.soft_limit_reverse) ax.soft_limit_reverse = -100000;
+        if (ax.jog_speed && ax.max_speed && *ax.jog_speed > *ax.max_speed) {
+            cfg.error = base + ".jogSpeed 不能大于 maxSpeed";
+            return cfg;
+        }
+        if (ax.enabled) {
+            if (!ax.alias) { cfg.error = base + ".alias 启用前必须填写 0 或 1..65535"; return cfg; }
+            if (*ax.alias == 0 && !ax.position) {
+                cfg.error = base + ".position 在 alias 为 0 时必须填写绝对环位置，禁止默认成 0";
+                return cfg;
+            }
+            if (!ax.vendor || !ax.product || !ax.revision) {
+                cfg.error = base + ".identity 启用前不能为 null";
+                return cfg;
+            }
+            if (!ax.peak_current_01a) {
+                cfg.error = base + " 启用前必须填写 peakCurrentA 或 peakCurrent01A（0x2000 峰值电流，0.1 A）";
+                return cfg;
+            }
+        }
+    }
+
     QJsonObject io = root.value("io").toObject();
     cfg.io.enabled = io.value("enabled").toBool(false);
     cfg.io.alias = parse_alias(io.value("alias"), cfg.error, "io.alias");
@@ -511,6 +712,49 @@ bool save_axis_zero_counts(const QString& path, const int32_t zero[2], QString& 
     QByteArray bytes = doc.toJson(QJsonDocument::Indented);
     if (out.write(bytes) != bytes.size()) {
         error = "写回 zeroCounts 时写入不完整";
+        out.cancelWriting();
+        return false;
+    }
+    if (!out.commit()) {
+        error = QString("提交配置文件失败: %1").arg(out.errorString());
+        return false;
+    }
+    return true;
+}
+
+bool save_linear_zero_counts(const QString& path, int32_t zero, QString& error)
+{
+    error.clear();
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) {
+        error = QString("无法打开配置文件写回直线轴零点: %1").arg(path);
+        return false;
+    }
+    QByteArray raw = in.readAll();
+    in.close();
+    QJsonParseError pe;
+    QJsonDocument doc = QJsonDocument::fromJson(raw, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
+        error = QString("写回直线轴零点时 JSON 解析失败: %1").arg(pe.errorString());
+        return false;
+    }
+    QJsonObject root = doc.object();
+    if (!root.contains("linearAxis") || !root.value("linearAxis").isObject()) {
+        error = "配置没有 linearAxis，无法写回 zeroCounts";
+        return false;
+    }
+    QJsonObject o = root.value("linearAxis").toObject();
+    o.insert("zeroCounts", (double)zero);
+    root.insert("linearAxis", o);
+    doc.setObject(root);
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+        error = QString("无法写入配置文件: %1").arg(path);
+        return false;
+    }
+    QByteArray bytes = doc.toJson(QJsonDocument::Indented);
+    if (out.write(bytes) != bytes.size()) {
+        error = "写回 linearAxis.zeroCounts 时写入不完整";
         out.cancelWriting();
         return false;
     }

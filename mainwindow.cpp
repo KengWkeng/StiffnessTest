@@ -4,6 +4,7 @@
 #include "experiment/DataRecorder.h"  // 包含 DataPoint 定义，用于 onDataPointRecorded 实现
 #include "hal/ModbusRtuAdapter.h"
 #include "devices/IMotor.h"
+#include "devices/EthercatLinearAxis.h"
 #include "ethercat/app_config.h"
 #include "ethercat/axis_units.h"
 #include <QMessageBox>
@@ -177,6 +178,8 @@ MainWindow::MainWindow(ConfigManager *config, ModbusRtuAdapter *adapter,
     updateAutoTestLabels();
     setupUniformButtonSizes();
     setupMotorStatusLights();   // 电机每bit状态灯（参考界面1.png）
+    compactLeftLayout();
+    setupLinearAxisPane();
     loadTableHeader();          // 加载表头配置
 
     // 注册 DataPoint 以支持跨线程信号传递（QueuedConnection）
@@ -457,6 +460,7 @@ void MainWindow::applyModeGuard()
         ui->connectButton->setEnabled(true);
     applyManualMoveLock();
     refreshAutoParamEditability();
+    refreshLinearPane();
 }
 
 void MainWindow::applyEmergencyButtonLook(QPushButton *btn)
@@ -535,13 +539,17 @@ void MainWindow::updateInputLimits()
         const double span = std::max(std::abs(maxMm), std::abs(minMm));
         m_autoStepSpin->setRange(m_posDecimals <= 0 ? 1.0 : std::pow(10.0, -m_posDecimals), span);
     }
+    if (m_linearTargetSpin && m_config && m_config->hasLinearAxis()) {
+        const AxisJson as = linear_as_axis(m_config->appJson().linear);
+        m_linearTargetSpin->setRange(axis_soft_limit_reverse(as), axis_soft_limit_forward(as));
+    }
 }
 
 // ==================== 监控更新 ====================
 
 void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
 {
-    if (motorIndex < 0 || motorIndex > 1) return;
+    if (motorIndex < 0 || motorIndex > 2) return;
 
     auto setLed = [](QLabel *led, int mode, const QString &onColor, const QString &tip) {
         if (!led) return;
@@ -556,12 +564,13 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     };
 
     if (m_motorTitleLabels[motorIndex]) {
+        const QString name = (motorIndex == 2) ? QStringLiteral("直线步进") : QString("电机%1").arg(motorIndex + 1);
         if (!status.axisConfigured)
-            m_motorTitleLabels[motorIndex]->setText(QString("电机%1: 未启用").arg(motorIndex + 1));
+            m_motorTitleLabels[motorIndex]->setText(name + QStringLiteral(": 未启用"));
         else if (!status.feedbackValid)
-            m_motorTitleLabels[motorIndex]->setText(QString("电机%1: 反馈无效").arg(motorIndex + 1));
+            m_motorTitleLabels[motorIndex]->setText(name + QStringLiteral(": 反馈无效"));
         else
-            m_motorTitleLabels[motorIndex]->setText(QString("电机%1:").arg(motorIndex + 1));
+            m_motorTitleLabels[motorIndex]->setText(name + QStringLiteral(":"));
     }
 
     const QString tip = (!status.axisConfigured)
@@ -585,12 +594,23 @@ void MainWindow::onMotorStatusUpdated(int motorIndex, MotorStatus status)
     setLed(m_motorStatusLeds[motorIndex][6], m(status.qsLatched), "#ff9800", tip);
 
     m_motorFault[motorIndex] = show && status.fault;
-    bool anyFault = m_motorFault[0] || m_motorFault[1];
+    if (motorIndex == 2) {
+        m_linearEnabled = show && status.enabled;
+        refreshLinearPane();
+    }
+    bool anyFault = m_motorFault[0] || m_motorFault[1] || m_motorFault[2];
     setSystemStatusLed(1, anyFault, "#f44336");
 }
 
 void MainWindow::onMotorRawEncoderUpdated(int motorIndex, int32_t counts, bool valid)
 {
+    if (motorIndex == 2) {
+        if (m_linearRawLabel)
+            m_linearRawLabel->setText(valid
+                ? QString::fromUtf8("原始脉冲: %1").arg(counts)
+                : QString::fromUtf8("原始脉冲: --"));
+        return;
+    }
     if (motorIndex < 0 || motorIndex > 1 || !m_encoderLabels[motorIndex]) return;
     if (!valid)
         m_encoderLabels[motorIndex]->setText(QString::fromUtf8("原始编码器: --"));
@@ -600,6 +620,11 @@ void MainWindow::onMotorRawEncoderUpdated(int motorIndex, int32_t counts, bool v
 
 void MainWindow::onMotorPositionUpdated(int motorIndex, double pos_mm)
 {
+    if (motorIndex == 2) {
+        if (m_linearPosLabel)
+            m_linearPosLabel->setText(QString("%1%2").arg(pos_mm, 0, 'f', m_linearDecimals).arg(m_linearUnitSuffix));
+        return;
+    }
     QLabel *posLabel = (motorIndex == 0) ? ui->motor1PosLabel : ui->motor2PosLabel;
     posLabel->setText(QString("%1%2").arg(pos_mm, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
 
@@ -990,6 +1015,186 @@ void MainWindow::unlockExtraInfoTable()
 
 // ==================== 电机+系统状态位指示灯（方框样式） ====================
 
+void MainWindow::compactLeftLayout()
+{
+    /* 只压缩数据监控区，避免改准备/手动页硬件调试分组样式导致按钮重叠。 */
+    if (ui->dataDisplayGroup) {
+        ui->dataDisplayGroup->setStyleSheet(QStringLiteral(
+            "QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;"
+            "margin-top:4px;padding-top:4px}"
+            "QGroupBox::title{subcontrol-origin:margin;left:8px;padding:0 4px}"));
+        for (auto *box : ui->dataDisplayGroup->findChildren<QGroupBox*>()) {
+            box->setStyleSheet(QStringLiteral(
+                "QGroupBox{font-weight:bold;border:1px solid #ccc;border-radius:4px;"
+                "margin-top:4px;padding-top:4px}"
+                "QGroupBox::title{subcontrol-origin:margin;left:8px;padding:0 4px}"));
+        }
+        for (auto *lab : ui->dataDisplayGroup->findChildren<QLabel*>()) {
+            QFont f = lab->font();
+            if (f.pointSize() >= 12) {
+                f.setPointSize(10);
+                lab->setFont(f);
+            }
+        }
+        if (auto *lay = ui->dataDisplayGroup->layout())
+            lay->setContentsMargins(6, 4, 6, 4);
+    }
+    /* 插入直线步进后，手动页在矮窗口里会被压扁；硬件调试分组不得缩到两行按钮重叠。 */
+    for (auto *box : {ui->prepZeroGroup, ui->manualCalibGroup}) {
+        if (!box) continue;
+        box->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+        if (auto *lay = box->layout()) {
+            lay->setContentsMargins(6, 6, 6, 6);
+            lay->setSpacing(6);
+        }
+    }
+    if (auto *lay = ui->manualLayout) {
+        lay->setContentsMargins(6, 4, 6, 4);
+        lay->setSpacing(4);
+    }
+    if (auto *lay = ui->prepLayout) {
+        lay->setContentsMargins(6, 4, 6, 4);
+        lay->setSpacing(4);
+    }
+}
+
+void MainWindow::setupLinearAxisPane()
+{
+    m_linearPane = new QGroupBox(QStringLiteral("直线步进"), ui->leftPanel);
+    m_linearPane->setObjectName(QStringLiteral("linearAxisPane"));
+    m_linearPane->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    m_linearPane->setStyleSheet(QStringLiteral(
+        "QGroupBox#linearAxisPane{font-weight:bold;border:1px solid #ccc;border-radius:4px;"
+        "margin-top:4px;padding-top:4px}"
+        "QGroupBox#linearAxisPane::title{subcontrol-origin:margin;left:8px;padding:0 4px}"));
+    auto *lay = new QVBoxLayout(m_linearPane);
+    lay->setContentsMargins(6, 4, 6, 4);
+    lay->setSpacing(3);
+
+    auto *posRow = new QHBoxLayout();
+    posRow->setSpacing(8);
+    m_linearPosLabel = new QLabel(QStringLiteral("0 counts"), m_linearPane);
+    m_linearPosLabel->setObjectName(QStringLiteral("linearPosLabel"));
+    QFont pf = m_linearPosLabel->font();
+    pf.setPointSize(10);
+    pf.setBold(true);
+    m_linearPosLabel->setFont(pf);
+    m_linearRawLabel = new QLabel(QStringLiteral("原始脉冲: --"), m_linearPane);
+    m_linearRawLabel->setStyleSheet(QStringLiteral("color:#888888; font-weight:normal; font-size:8pt;"));
+    posRow->addWidget(m_linearPosLabel);
+    posRow->addWidget(m_linearRawLabel, 1);
+    lay->addLayout(posRow);
+
+    auto *tgtRow = new QHBoxLayout();
+    tgtRow->setSpacing(6);
+    auto *tgtLab = new QLabel(QStringLiteral("目标位置"), m_linearPane);
+    m_linearTargetSpin = new QDoubleSpinBox(m_linearPane);
+    m_linearTargetSpin->setObjectName(QStringLiteral("linearTargetSpin"));
+    m_linearTargetSpin->setDecimals(0);
+    m_linearTargetSpin->setRange(-100000, 100000);
+    m_linearTargetSpin->setSuffix(QStringLiteral(" counts"));
+    m_linearMoveBtn = new QPushButton(QStringLiteral("移动"), m_linearPane);
+    m_linearMoveBtn->setObjectName(QStringLiteral("linearMoveBtn"));
+    m_linearMoveBtn->setMinimumHeight(26);
+    tgtRow->addWidget(tgtLab);
+    tgtRow->addWidget(m_linearTargetSpin, 1);
+    tgtRow->addWidget(m_linearMoveBtn);
+    lay->addLayout(tgtRow);
+
+    auto *jogRow = new QHBoxLayout();
+    jogRow->setSpacing(6);
+    m_linearJogRevBtn = new QPushButton(QStringLiteral("JOG 反"), m_linearPane);
+    m_linearJogFwdBtn = new QPushButton(QStringLiteral("JOG 正"), m_linearPane);
+    m_linearJogRevBtn->setObjectName(QStringLiteral("linearJogRevBtn"));
+    m_linearJogFwdBtn->setObjectName(QStringLiteral("linearJogFwdBtn"));
+    m_linearJogRevBtn->setMinimumHeight(26);
+    m_linearJogFwdBtn->setMinimumHeight(26);
+    m_linearJogRevBtn->setToolTip(QStringLiteral("按住连续点动（PV），松开 Halt 并保持使能"));
+    m_linearJogFwdBtn->setToolTip(QStringLiteral("按住连续点动（PV），松开 Halt 并保持使能"));
+    jogRow->addWidget(m_linearJogRevBtn);
+    jogRow->addWidget(m_linearJogFwdBtn);
+    lay->addLayout(jogRow);
+
+    auto *enRow = new QHBoxLayout();
+    enRow->setSpacing(6);
+    m_linearEnableBtn = new QPushButton(QStringLiteral("使能"), m_linearPane);
+    m_linearDisableBtn = new QPushButton(QStringLiteral("取消使能"), m_linearPane);
+    m_linearZeroBtn = new QPushButton(QStringLiteral("设零点"), m_linearPane);
+    for (auto *b : {m_linearEnableBtn, m_linearDisableBtn, m_linearZeroBtn})
+        b->setMinimumHeight(26);
+    enRow->addWidget(m_linearEnableBtn);
+    enRow->addWidget(m_linearDisableBtn);
+    enRow->addWidget(m_linearZeroBtn);
+    lay->addLayout(enRow);
+
+    connect(m_linearMoveBtn, &QPushButton::clicked, this, [this]() {
+        if (!m_runner || !m_runner->linearAxis() || !m_linearTargetSpin) return;
+        m_runner->linearAxis()->moveToPosition(m_linearTargetSpin->value(), 0, false);
+    });
+    connect(m_linearJogFwdBtn, &QPushButton::pressed, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->startJog(+1);
+    });
+    connect(m_linearJogFwdBtn, &QPushButton::released, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->stopJog();
+    });
+    connect(m_linearJogRevBtn, &QPushButton::pressed, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->startJog(-1);
+    });
+    connect(m_linearJogRevBtn, &QPushButton::released, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->stopJog();
+    });
+    connect(m_linearEnableBtn, &QPushButton::clicked, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->requestEnable();
+    });
+    connect(m_linearDisableBtn, &QPushButton::clicked, this, [this]() {
+        if (m_runner && m_runner->linearAxis()) m_runner->linearAxis()->requestDisable();
+    });
+    connect(m_linearZeroBtn, &QPushButton::clicked, this, [this]() {
+        if (m_runner) m_runner->setLinearZero();
+    });
+
+    if (auto *left = ui->leftPanel->findChild<QVBoxLayout*>("leftPanelLayout")) {
+        int tabIndex = left->indexOf(ui->tabWidget);
+        if (tabIndex < 0) tabIndex = left->count();
+        left->insertWidget(tabIndex, m_linearPane);
+    } else if (ui->leftPanelLayout) {
+        /* generated name may be a member */
+    }
+    if (ui->leftPanelLayout && m_linearPane->parent() && ui->leftPanelLayout->indexOf(m_linearPane) < 0) {
+        int tabIndex = ui->leftPanelLayout->indexOf(ui->tabWidget);
+        if (tabIndex < 0) tabIndex = ui->leftPanelLayout->count();
+        ui->leftPanelLayout->insertWidget(tabIndex, m_linearPane);
+    }
+    if (ui->leftPanelLayout) {
+        if (ui->dataDisplayGroup)
+            ui->leftPanelLayout->setStretch(ui->leftPanelLayout->indexOf(ui->dataDisplayGroup), 0);
+        if (m_linearPane)
+            ui->leftPanelLayout->setStretch(ui->leftPanelLayout->indexOf(m_linearPane), 0);
+        if (ui->tabWidget)
+            ui->leftPanelLayout->setStretch(ui->leftPanelLayout->indexOf(ui->tabWidget), 1);
+    }
+    applyLinearUnits();
+    refreshLinearPane();
+}
+
+void MainWindow::refreshLinearPane()
+{
+    const bool have = m_config && m_config->hasLinearAxis();
+    const bool enabledCfg = have && m_config->appJson().linear.enabled;
+    const bool connected = m_runner && m_runner->busConnected();
+    const bool allow = enabledCfg && connected && m_config->appJson().linear.allow_motion;
+    if (m_linearPane)
+        m_linearPane->setVisible(true);
+    const bool motionOk = allow && m_linearEnabled;
+    if (m_linearMoveBtn) m_linearMoveBtn->setEnabled(motionOk);
+    if (m_linearTargetSpin) m_linearTargetSpin->setEnabled(allow);
+    if (m_linearJogFwdBtn) m_linearJogFwdBtn->setEnabled(motionOk);
+    if (m_linearJogRevBtn) m_linearJogRevBtn->setEnabled(motionOk);
+    if (m_linearEnableBtn) m_linearEnableBtn->setEnabled(allow);
+    if (m_linearDisableBtn) m_linearDisableBtn->setEnabled(connected && enabledCfg);
+    if (m_linearZeroBtn) m_linearZeroBtn->setEnabled(connected && enabledCfg);
+}
+
 void MainWindow::setupMotorStatusLights()
 {
     const QStringList bitNames = {
@@ -999,10 +1204,11 @@ void MainWindow::setupMotorStatusLights()
     // 动态创建容器（不在 .ui 中，避免 Designer 误删）
     QWidget *container = new QWidget();
     container->setObjectName("statusLightsContainer");
+    container->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     container->setStyleSheet("QWidget#statusLightsContainer{background:#f8f8f8;border:1px solid #e0e0e0;border-radius:3px}");
     QVBoxLayout *containerLayout = new QVBoxLayout(container);
-    containerLayout->setContentsMargins(8, 6, 8, 6);
-    containerLayout->setSpacing(4);
+    containerLayout->setContentsMargins(6, 3, 6, 3);
+    containerLayout->setSpacing(2);
 
     // 插入到 dataDisplayLayout 末尾
     QVBoxLayout *dataLayout = qobject_cast<QVBoxLayout*>(ui->dataDisplayGroup->layout());
@@ -1011,23 +1217,25 @@ void MainWindow::setupMotorStatusLights()
 
     // 标题
     QLabel *sectionTitle = new QLabel("状态指示灯");
-    sectionTitle->setStyleSheet("font-weight:bold; font-size:11pt; padding:4px 0;");
+    sectionTitle->setStyleSheet("font-weight:bold; font-size:10pt; padding:0;");
     containerLayout->addWidget(sectionTitle);
 
     // 用 em 单位（字体高度）作为灯尺寸基准，不受 DPI 影响
     const int ledSizeEm = fontMetrics().height();
-    const int ledSize = qMax(ledSizeEm, 18);  // 至少 18 逻辑像素
+    const int ledSize = qMax(ledSizeEm - 2, 14);
 
-    // 每电机一行
-    for (int m = 0; m < 2; ++m) {
+    // 两路伺服 + 直线步进
+    const QStringList titles = {QStringLiteral("电机1:"), QStringLiteral("电机2:"), QStringLiteral("直线步进:")};
+    const int titleW = fontMetrics().horizontalAdvance(QStringLiteral("直线步进: 反馈无效")) + 8;
+    for (int m = 0; m < 3; ++m) {
         QHBoxLayout *row = new QHBoxLayout();
-        row->setSpacing(6);
+        row->setSpacing(4);
 
-        QLabel *title = new QLabel(QString("电机%1:").arg(m + 1));
+        QLabel *title = new QLabel(titles[m]);
         title->setObjectName(QString("motorStatusTitle%1").arg(m + 1));
-        title->setStyleSheet("font-weight:bold;");
-        title->setMinimumWidth(fontMetrics().horizontalAdvance("电机1: 反馈无效") + 4);
-        title->setMaximumWidth(fontMetrics().horizontalAdvance("电机1: 反馈无效") + 16);
+        title->setStyleSheet("font-weight:bold; font-size:9pt;");
+        title->setMinimumWidth(titleW);
+        title->setMaximumWidth(titleW + 12);
         m_motorTitleLabels[m] = title;
         row->addWidget(title);
 
@@ -1041,7 +1249,7 @@ void MainWindow::setupMotorStatusLights()
             m_motorStatusLeds[m][b] = led;
 
             QLabel *nameLabel = new QLabel(bitNames[b]);
-            nameLabel->setStyleSheet("border: none; background: transparent;");
+            nameLabel->setStyleSheet("border: none; background: transparent; font-size:8pt;");
             nameLabel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
 
             row->addWidget(led);
@@ -1160,6 +1368,29 @@ void MainWindow::applyEthercatUnits()
         ui->motor1PosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
     if (ui->motor2PosLabel)
         ui->motor2PosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_posDecimals).arg(m_posUnitSuffix));
+    applyLinearUnits();
+}
+
+void MainWindow::applyLinearUnits()
+{
+    m_linearUnitSuffix = QStringLiteral(" counts");
+    m_linearDecimals = 0;
+    m_linearAllowMotion = false;
+    if (m_config && m_config->hasLinearAxis()) {
+        const AxisJson as = linear_as_axis(m_config->appJson().linear);
+        m_linearUnitSuffix = axis_unit_suffix(as);
+        m_linearDecimals = axis_display_decimals(as);
+        m_linearAllowMotion = m_config->appJson().linear.allow_motion;
+    }
+    if (m_linearTargetSpin) {
+        m_linearTargetSpin->setSuffix(m_linearUnitSuffix);
+        m_linearTargetSpin->setDecimals(m_linearDecimals);
+        const double step = (m_linearDecimals <= 0) ? 1.0 : std::pow(10.0, -m_linearDecimals);
+        m_linearTargetSpin->setSingleStep(step);
+    }
+    if (m_linearPosLabel)
+        m_linearPosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_linearDecimals).arg(m_linearUnitSuffix));
+    refreshLinearPane();
 }
 
 void MainWindow::addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName)
@@ -1338,6 +1569,10 @@ void MainWindow::resetStatusLights()
         axis1.axisConfigured = (axes.size() > 1 && axes[1].enabled);
     }
     onMotorStatusUpdated(1, axis1);
+    MotorStatus lin;
+    lin.axisConfigured = m_config && m_config->hasLinearAxis() && m_config->appJson().linear.enabled;
+    lin.feedbackValid = false;
+    onMotorStatusUpdated(2, lin);
 }
 
 void MainWindow::onConnectDevice()

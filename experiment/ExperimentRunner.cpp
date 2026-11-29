@@ -9,6 +9,7 @@
 #include "DataRecorder.h"
 #include "ethercat/EthercatCycle.h"
 #include "devices/EthercatAxis.h"
+#include "devices/EthercatLinearAxis.h"
 #include "ethercat/cycle_core.h"
 #include "ethercat/cia402.h"
 #include "ethercat/axis_units.h"
@@ -173,7 +174,10 @@ void ExperimentRunner::onBusPhaseChanged(int phase)
             }
             ++idx;
         }
-        if (app.io.enabled) {
+        if (app.has_linear) {
+            m_linearAxis = new EthercatLinearAxis(app.linear, m_cycle, this);
+        }
+                if (app.io.enabled) {
             m_ecatLoad = new EthercatLoadCell(m_cycle, this);
             m_loadCell = m_ecatLoad;
         }
@@ -227,6 +231,7 @@ void ExperimentRunner::onCycleSnapshotTick()
     if (!m_cycle->latest(s)) return;
     trySubmitPendingEnable();
     for (auto* ax : m_ecatAxes) ax->applySnap(s);
+    if (m_linearAxis) m_linearAxis->applySnap(s);
     if (m_ecatLoad) m_ecatLoad->applySnap(s);
     if (m_pendingZeroPersist && !m_ecatAxes.isEmpty()) {
         bool all = true;
@@ -249,6 +254,14 @@ void ExperimentRunner::onCycleSnapshotTick()
             emit zeroSetComplete();
         }
     }
+    if (m_pendingLinearZeroPersist && m_linearAxis) {
+        if (s.linear.have_zero && s.linear.zero_seq > m_linearZeroSeqAtRequest) {
+            m_pendingLinearZeroPersist = false;
+            QString err;
+            if (!m_config->persistLinearZeroCounts(s.linear.zero, &err))
+                emit errorOccurred(QString("直线步进零点已锁存，但写回配置失败：%1").arg(err));
+        }
+    }
     pollEstopHome();
 }
 
@@ -266,6 +279,29 @@ uint8_t ExperimentRunner::connectedAxisMask() const
     }
     return m;
 }
+
+uint8_t ExperimentRunner::systemEnableMask() const
+{
+    uint8_t m = connectedAxisMask();
+    if (m_linearAxis && m_config) {
+        const auto& L = m_config->appJson().linear;
+        if (L.enabled && L.include_in_system_enable)
+            m = (uint8_t)(m | LINEAR_AXIS_BIT);
+    }
+    return m;
+}
+
+uint8_t ExperimentRunner::systemQuickStopMask() const
+{
+    uint8_t m = connectedAxisMask();
+    if (m_linearAxis && m_config) {
+        const auto& L = m_config->appJson().linear;
+        if (L.enabled && L.include_in_system_quick_stop)
+            m = (uint8_t)(m | LINEAR_AXIS_BIT);
+    }
+    return m;
+}
+
 
 void ExperimentRunner::cancelConnect()
 {
@@ -357,6 +393,12 @@ void ExperimentRunner::teardownBusObjects()
     }
     m_ecatAxes.clear();
     m_motorPtrs.clear();
+    if (m_linearAxis) {
+        m_linearAxis->disconnect();
+        m_linearAxis->deleteLater();
+        m_linearAxis = nullptr;
+    }
+    m_pendingLinearZeroPersist = false;
     if (m_ecatLoad) {
         m_ecatLoad->disconnect();
         m_ecatLoad->deleteLater();
@@ -394,7 +436,24 @@ void ExperimentRunner::wireDeviceSignals()
             emit errorOccurred(msg);
         });
     }
-    connect(m_coordinator, &MotorCoordinator::bothTargetReached, this, &ExperimentRunner::onMotorTargetReached, Qt::UniqueConnection);
+    if (m_linearAxis) {
+        connect(m_linearAxis, &IMotor::positionChanged, this, [this](double p) {
+            emit motorPositionUpdated(2, p);
+        });
+        connect(m_linearAxis, &IMotor::rawEncoderChanged, this, [this](int32_t counts, bool valid) {
+            emit motorRawEncoderUpdated(2, counts, valid);
+        });
+        connect(m_linearAxis, &IMotor::statusChanged, this, [this](MotorStatus s) {
+            emit motorStatusUpdated(2, s);
+        });
+        connect(m_linearAxis, &IMotor::faultOccurred, this, [this](int code) {
+            emit errorOccurred(QString("直线步进故障, statusword=0x%1").arg(code, 4, 16, QChar('0')));
+        });
+        connect(m_linearAxis, &IMotor::errorOccurred, this, [this](const QString& msg) {
+            emit errorOccurred(msg);
+        });
+    }
+        connect(m_coordinator, &MotorCoordinator::bothTargetReached, this, &ExperimentRunner::onMotorTargetReached, Qt::UniqueConnection);
     connect(m_coordinator, &MotorCoordinator::zeroSetComplete, this, [this]() {
         m_zeroSet = true;
         m_hasEverSetZero = true;
@@ -429,13 +488,17 @@ void ExperimentRunner::trySubmitPendingEnable()
     const bool expired = m_pendingEnable.timer.isValid()
         && m_pendingEnable.timer.hasExpired(kEnableReadyTimeoutMs);
 
+    const uint8_t servoBits = (uint8_t)(m_pendingEnable.mask & SERVO_AXIS_MASK);
     BusSnapshot s{};
     const bool have = m_cycle->latest(s);
-    bool mode_ok = have;
-    if (have) {
-        for (int i = 0; i < 2; ++i) {
-            if ((m_pendingEnable.mask & (1u << i)) == 0) continue;
-            if (!s.mode_ok[i]) mode_ok = false;
+    bool mode_ok = true;
+    if (servoBits) {
+        mode_ok = have;
+        if (have) {
+            for (int i = 0; i < 2; ++i) {
+                if ((servoBits & (1u << i)) == 0) continue;
+                if (!s.mode_ok[i]) mode_ok = false;
+            }
         }
     }
 
@@ -466,7 +529,7 @@ void ExperimentRunner::trySubmitPendingEnable()
 
 void ExperimentRunner::requestEnable(int axisMask)
 {
-    const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
+    const uint8_t m = axisMask < 0 ? systemEnableMask() : (uint8_t)(axisMask & (SERVO_AXIS_MASK | LINEAR_AXIS_BIT));
     if (!m_busConnected || !m_cycle) {
         emit errorOccurred(QStringLiteral("总线未连接，无法使能"));
         return;
@@ -479,12 +542,14 @@ void ExperimentRunner::requestEnable(int axisMask)
     m_pendingEnable.submitted = false;
     m_pendingEnable.seq = 0;
     m_pendingEnable.timer.restart();
-    session_log_line(LOG_INFO, "session", "-", "收到使能请求，确认 CSP 后下发");
+    session_log_line(LOG_INFO, "session", "-",
+                     (m & SERVO_AXIS_MASK) ? "收到使能请求，确认 CSP 后下发"
+                                           : "收到直线步进使能请求");
     trySubmitPendingEnable();
 }
 void ExperimentRunner::requestDisable(int axisMask)
 {
-    const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
+    const uint8_t m = axisMask < 0 ? systemEnableMask() : (uint8_t)(axisMask & (SERVO_AXIS_MASK | LINEAR_AXIS_BIT));
     if (!m || !m_busConnected || !m_cycle) return;
     clearPendingEnable();
     abortEstopHome(QStringLiteral("取消使能，回原点已中止"), false);
@@ -497,7 +562,7 @@ void ExperimentRunner::requestDisable(int axisMask)
 }
 void ExperimentRunner::requestQuickStop(int axisMask)
 {
-    const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
+    const uint8_t m = axisMask < 0 ? systemQuickStopMask() : (uint8_t)(axisMask & (SERVO_AXIS_MASK | LINEAR_AXIS_BIT));
     if (!m) return;
     if (m_estopHome.phase != EstopHomePhase::Idle && m_estopHome.phase != EstopHomePhase::WaitStop)
         abortEstopHome(QStringLiteral("回原点过程被急停打断，已保持快停锁存"), false);
@@ -507,10 +572,12 @@ void ExperimentRunner::requestQuickStop(int axisMask)
     for (auto* ax : m_ecatAxes) {
         if (ax && (m & (1u << ax->index()))) ax->requestQuickStop();
     }
+    if (m_linearAxis && (m & LINEAR_AXIS_BIT))
+        m_linearAxis->requestQuickStop();
 }
 void ExperimentRunner::clearQuickStop(int axisMask)
 {
-    const uint8_t m = axisMask < 0 ? connectedAxisMask() : (uint8_t)(axisMask & 0x3);
+    const uint8_t m = axisMask < 0 ? systemQuickStopMask() : (uint8_t)(axisMask & (SERVO_AXIS_MASK | LINEAR_AXIS_BIT));
     if (!m || !m_busConnected || !m_cycle) return;
     MotionCmd cmd;
     cmd.type = CMD_CLEAR_QUICKSTOP;
@@ -675,7 +742,7 @@ void ExperimentRunner::syncMoveToPosition(double target_mm, quint16 speed, bool 
         m_coordinator->resetMoveSession();
         MotionCmd cmd;
         cmd.type = CMD_ABSOLUTE;
-        cmd.axis_mask = connectedAxisMask();
+        cmd.axis_mask = connectedServoMask();
         cmd.value[0] = s;
         cmd.value[1] = s;
         uint32_t seq = 0;
@@ -706,7 +773,7 @@ void ExperimentRunner::setMotorZero()
         }
         MotionCmd cmd;
         cmd.type = CMD_SET_ZERO;
-        cmd.axis_mask = connectedAxisMask();
+        cmd.axis_mask = connectedServoMask();
         if (!m_cycle->submit(cmd)) {
             emit errorOccurred("归零命令未能入队");
             return;
@@ -715,6 +782,18 @@ void ExperimentRunner::setMotorZero()
         return;
     }
     m_coordinator->syncSetZero();
+}
+
+void ExperimentRunner::setLinearZero()
+{
+    if (!m_cycle || !m_linearAxis) return;
+    BusSnapshot cur{};
+    if (m_cycle->latest(cur))
+        m_linearZeroSeqAtRequest = cur.linear.zero_seq;
+    else
+        m_linearZeroSeqAtRequest = 0;
+    m_pendingLinearZeroPersist = true;
+    m_linearAxis->setZero();
 }
 
 void ExperimentRunner::setLoadCellZero()
@@ -1073,12 +1152,14 @@ void ExperimentRunner::abortEstopHome(const QString &why, bool keep_quickstop)
     m_estopHome = EstopHomeState{};
     emit estopHomePhaseChanged(QStringLiteral("idle"));
     if (need_qs && m_cycle) {
-        const uint8_t m = connectedAxisMask();
+        const uint8_t m = systemQuickStopMask();
         if (m) {
             m_cycle->requestQuickStop(m);
             for (auto* ax : m_ecatAxes) {
                 if (ax && (m & (1u << ax->index()))) ax->requestQuickStop();
             }
+            if (m_linearAxis && (m & LINEAR_AXIS_BIT))
+                m_linearAxis->requestQuickStop();
         }
     }
     session_log_line(LOG_WARN, "session", "-", qPrintable(why));
@@ -1117,7 +1198,9 @@ void ExperimentRunner::pollEstopHome()
     }
     BusSnapshot s;
     if (!m_cycle->latest(s)) return;
-    const uint8_t mask = connectedAxisMask();
+    const uint8_t servoMask = connectedServoMask();
+    const uint8_t qsMask = systemQuickStopMask();
+    const uint8_t mask = servoMask; /* 回零、再使能只针对伺服 */
     if (!mask) {
         abortEstopHome(QStringLiteral("没有已启用的电机，已中止回原点"), true);
         return;
@@ -1129,6 +1212,8 @@ void ExperimentRunner::pollEstopHome()
             fn(i);
         }
     };
+
+    const bool waitLinear = (qsMask & LINEAR_AXIS_BIT) != 0 && s.linear.configured;
 
     each([&](int i) {
         if (s.fault[i] && m_estopHome.phase != EstopHomePhase::Idle) {
@@ -1145,6 +1230,13 @@ void ExperimentRunner::pollEstopHome()
     switch (m_estopHome.phase) {
     case EstopHomePhase::WaitStop: {
         bool ready = true;
+        if (waitLinear) {
+            const Cia402State st = cia402_state_from_statusword(s.linear.statusword);
+            const bool stopped = s.linear.qs_latched || s.linear.qs_active
+                || st == CIA402_QUICK_STOP || st == CIA402_SWITCH_ON_DISABLED
+                || !s.linear.operation_enabled;
+            if (!stopped) ready = false;
+        }
         each([&](int i) {
             const Cia402State st = cia402_state_from_statusword(s.statusword[i]);
             const bool stopped = s.qs_latched[i] || s.qs_active[i]
@@ -1173,7 +1265,7 @@ void ExperimentRunner::pollEstopHome()
         beginEstopHomePhase(EstopHomePhase::WaitClear, 3000);
         MotionCmd cmd;
         cmd.type = CMD_CLEAR_QUICKSTOP;
-        cmd.axis_mask = mask;
+        cmd.axis_mask = qsMask; /* 清直线轴锁存，但不在下一步使能它 */
         m_estopHome.cmd_sent = m_cycle->submit(cmd, &m_estopHome.cmd_seq);
         if (!m_estopHome.cmd_sent) {
             abortEstopHome(QStringLiteral("清除快停命令未能入队"), true);
@@ -1184,11 +1276,12 @@ void ExperimentRunner::pollEstopHome()
     case EstopHomePhase::WaitClear: {
         bool cleared = true;
         each([&](int i) { if (s.qs_latched[i]) cleared = false; });
+        if (waitLinear && s.linear.qs_latched) cleared = false;
         if (!cleared) break;
         beginEstopHomePhase(EstopHomePhase::WaitEnable, 5000);
         MotionCmd cmd;
         cmd.type = CMD_ENABLE;
-        cmd.axis_mask = mask;
+        cmd.axis_mask = servoMask; /* 不自动再使能直线步进 */
         m_estopHome.cmd_sent = m_cycle->submit(cmd, &m_estopHome.cmd_seq);
         if (!m_estopHome.cmd_sent) {
             abortEstopHome(QStringLiteral("重新使能命令未能入队"), true);

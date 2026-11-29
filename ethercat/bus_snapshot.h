@@ -34,10 +34,38 @@ struct BusSnapshot {
     bool exchange_ok = true;
     bool mode_ok[2] = {false, false};
     uint16_t working_counter = 0;
-    uint8_t al_state[3] = {0, 0, 0}; /* axis0, axis1, io */
-    uint16_t al_status_code[3] = {0, 0, 0};
+    uint8_t al_state[4] = {0, 0, 0, 0}; /* axis0, axis1, io, linear */
+    uint16_t al_status_code[4] = {0, 0, 0, 0}; /* 0/1 伺服，2 IO，3 直线步进 */
     uint32_t cycle = 0;
     uint32_t epoch = 0;
+
+    /* 解耦直线步进。双轴运动不得改这些指令字段。 */
+    struct {
+        bool configured = false;
+        bool present = false;
+        bool pdo_valid = false;
+        bool operation_enabled = false;
+        bool switched_on = false;
+        bool qs_latched = false;
+        bool qs_active = false;
+        bool fault = false;
+        bool running = false;
+        bool at_target = false;
+        bool mode_ok = false;
+        bool allow_motion = false;
+        bool have_zero = false;
+        int8_t mode = 0;
+        int32_t actual = 0;
+        int32_t target = 0;
+        int32_t zero = 0;
+        int32_t jog_vel = 0;
+        uint16_t statusword = 0;
+        uint16_t controlword = 0;
+        uint16_t error_code = 0;
+        uint8_t cia_state = 0;
+        uint32_t move_seq = 0;
+        uint32_t zero_seq = 0;
+    } linear;
     char note[120] = {};
 };
 

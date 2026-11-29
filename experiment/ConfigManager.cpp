@@ -132,3 +132,22 @@ bool ConfigManager::applyAndPersistAutoTest(const ExperimentConfig& cfg, QString
     m_experiment = experimentFromAutoTest(t);
     return true;
 }
+
+
+bool ConfigManager::persistLinearZeroCounts(int32_t zero, QString* error)
+{
+    QString err;
+    if (m_loadedPath.isEmpty()) {
+        err = QStringLiteral("尚未加载配置，无法写回直线轴 zeroCounts");
+        if (error) *error = err;
+        m_lastError = err;
+        return false;
+    }
+    if (!save_linear_zero_counts(m_loadedPath, zero, err)) {
+        if (error) *error = err;
+        m_lastError = err;
+        return false;
+    }
+    m_app.linear.zero_counts = zero;
+    return true;
+}

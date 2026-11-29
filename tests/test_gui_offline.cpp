@@ -114,10 +114,18 @@ static bool same_min_size(const QList<QPushButton*> &btns, bool widthToo)
     return true;
 }
 
+static QString repo_config_path(const char *name)
+{
+    QDir d(QFileInfo(QString::fromUtf8(__FILE__)).absoluteDir());
+    d.cdUp();
+    return d.filePath(QStringLiteral("config/") + QString::fromUtf8(name));
+}
+
 static QString shot_dir()
 {
-    QDir().mkpath("/home/liumj/projects/StiffnessTest-ethercat-first/logs");
-    return QString("/home/liumj/projects/StiffnessTest-ethercat-first/logs");
+    const QString dir = QDir::temp().filePath(QStringLiteral("stiffness-gui-offline"));
+    QDir().mkpath(dir);
+    return dir;
 }
 
 static bool grab_group(QWidget *win, QGroupBox *box, const QString &name)
@@ -252,7 +260,7 @@ int main(int argc, char **argv)
             const int margins = grid->contentsMargins().left() + grid->contentsMargins().right();
             box->setMinimumWidth(cell * 3 + grid->horizontalSpacing() * 2 + margins);
         }
-        win.resize(qMax(narrowW, prepBox->minimumWidth() + 80), 900);
+        win.resize(qMax(narrowW, prepBox->minimumWidth() + 80), 1050);
         tabs->setCurrentWidget(win.findChild<QWidget*>("tabPrep"));
         pump(app, 40);
         CHECK(group_buttons_fit(prepBox));
@@ -294,7 +302,7 @@ int main(int argc, char **argv)
     CHECK(win.grab().save(shot_dir() + QString("/gui-layout-win-auto-wide-100.png"), "PNG"));
     CHECK(win.grab().save(shot_dir() + QString("/gui-auto-tab-preview.png"), "PNG"));
 
-    const char *cfgpath = "/home/liumj/projects/StiffnessTest-ethercat-first/config/config.ethercat.hardware-enabled.json";
+    const QString cfgpath = repo_config_path("config.ethercat.hardware-enabled.json");
     CHECK(config.loadFromFile(cfgpath));
     pump(app, 20);
     CHECK(connectBtn->isEnabled());
@@ -373,9 +381,10 @@ int main(int argc, char **argv)
     en->click();
     pump(app, 80);
 
-    /* 急停并回原点：先离开零点，再走完整快停-清除-使能-maxSpeed 回零。 */
+    /* 急停并回原点：先离开零点，再走完整快停-清除-使能-maxSpeed 回零。
+     * 现行硬件配置 ±3 mm、671088640 counts/mm，最大值 3.0 会在叠加 zeroCounts 后溢出 int32，故用较小行程。 */
     runner.enterManualTest();
-    syncSp->setValue(qMin(2000.0, syncSp->maximum()));
+    syncSp->setValue(qMin(0.5, syncSp->maximum()));
     syncMv->click();
     pump(app, 80);
     QSignalSpy homeDone(&runner, &ExperimentRunner::estopHomeFinished);
@@ -392,7 +401,7 @@ int main(int argc, char **argv)
 
     /* 使能后发起长行程，锁定输入；准备页急停应与右上角同样解锁 */
     runner.enterManualTest();
-    syncSp->setValue(syncSp->maximum());
+    syncSp->setValue(qMin(0.5, syncSp->maximum()));
     syncMv->click();
     CHECK(runner.isManualMoveBusy());
     CHECK(!syncSp->isEnabled());
@@ -414,7 +423,7 @@ int main(int argc, char **argv)
     en->click();
     pump(app, 80);
     runner.enterManualTest();
-    syncSp->setValue(syncSp->maximum());
+    syncSp->setValue(qMin(0.5, syncSp->maximum()));
     syncMv->click();
     CHECK(runner.isManualMoveBusy());
     CHECK(!syncMv->isEnabled());
@@ -502,14 +511,26 @@ int main(int argc, char **argv)
     CHECK(enc1->text().contains(QString::fromUtf8("原始编码器")));
     CHECK(enc2->text().contains(QString::fromUtf8("原始编码器")));
     CHECK(enc1->styleSheet().contains("#888888"));
+    auto *linearPane = win.findChild<QWidget*>("linearAxisPane");
+    CHECK(linearPane && linearPane->isVisible());
+    CHECK(win.findChild<QLabel*>("linearPosLabel"));
+    CHECK(win.findChild<QPushButton*>("linearJogFwdBtn"));
+    CHECK(win.findChild<QPushButton*>("linearJogRevBtn"));
+    CHECK(win.findChild<QPushButton*>("linearMoveBtn"));
+    QLabel *title3 = win.findChild<QLabel*>("motorStatusTitle3");
+    CHECK(title3);
+    CHECK(title3->text().contains(QString::fromUtf8("直线步进")));
     auto *sp1 = win.findChild<QDoubleSpinBox*>("m1TargetSpinBox");
     auto *spS = win.findChild<QDoubleSpinBox*>("syncTargetSpinBox");
     CHECK(sp1 && spS);
-    CHECK(sp1->suffix().contains("counts"));
-    CHECK(sp1->decimals() == 0);
-    CHECK(sp1->minimum() == -100000);
-    CHECK(sp1->maximum() == 100000);
+    CHECK(sp1->suffix().contains("mm"));
+    CHECK(sp1->decimals() == 4);
+    CHECK(sp1->minimum() == -3);
+    CHECK(sp1->maximum() == 3);
     CHECK(spS->suffix() == sp1->suffix());
+    auto *linSpin = win.findChild<QDoubleSpinBox*>("linearTargetSpin");
+    CHECK(linSpin);
+    CHECK(linSpin->suffix().contains("counts"));
     /* 无效反馈时原始编码器显示 -- */
     QMetaObject::invokeMethod(&win, "onMotorRawEncoderUpdated", Qt::DirectConnection,
                               Q_ARG(int, 0), Q_ARG(int32_t, 1175492), Q_ARG(bool, true));
@@ -521,7 +542,7 @@ int main(int argc, char **argv)
     CHECK(enc1->text().contains("--"));
 
     /* 确认按钮写回临时配置，不改用户现场 JSON。 */
-    const QString srcCfg = QString::fromUtf8("/home/liumj/projects/StiffnessTest-ethercat-first/config/config.ethercat.hardware-enabled.json");
+    const QString srcCfg = repo_config_path("config.ethercat.hardware-enabled.json");
     const QString tmpCfg = shot_dir() + QString("/tmp-autotest-confirm.json");
     QFile::remove(tmpCfg);
     CHECK(QFile::copy(srcCfg, tmpCfg));
@@ -536,42 +557,47 @@ int main(int argc, char **argv)
     pump(app, 10);
     CHECK(confirmAuto->isEnabled());
     CHECK(endSpin->isEnabled());
-    endSpin->setValue(8);
-    stepSpin->setValue(2);
+    endSpin->setValue(1.5);
+    stepSpin->setValue(0.5);
     rndSpin->setValue(4);
     dwSpin->setValue(1500);
     confirmAuto->click();
     pump(app, 50);
-    CHECK(config.autoTestConfig().endPosition_mm == 8.0);
-    CHECK(config.autoTestConfig().stepInterval_mm == 2.0);
+    CHECK(config.autoTestConfig().endPosition_mm == 1.5);
+    CHECK(config.autoTestConfig().stepInterval_mm == 0.5);
     CHECK(config.autoTestConfig().rounds == 4);
     CHECK(config.autoTestConfig().dwellTimeMs == 1500);
     auto *endVal = win.findChild<QLabel*>("autoEndPosValueLabel");
-    CHECK(endVal && endVal->text().contains("8"));
+    CHECK(endVal && endVal->text().contains("1.5"));
     {
         QFile f(tmpCfg);
         CHECK(f.open(QIODevice::ReadOnly));
         const auto doc = QJsonDocument::fromJson(f.readAll());
         const auto at = doc.object().value("autoTest").toObject();
-        CHECK(at.value("endPosition").toDouble() == 8.0);
-        CHECK(at.value("stepInterval").toDouble() == 2.0);
+        CHECK(at.value("endPosition").toDouble() == 1.5);
+        CHECK(at.value("stepInterval").toDouble() == 0.5);
         CHECK(at.value("rounds").toInt() == 4);
         CHECK(at.value("dwellTimeMs").toInt() == 1500);
         CHECK(doc.object().contains("displacement"));
     }
     CHECK(config.loadFromFile(tmpCfg));
-    CHECK(config.autoTestConfig().endPosition_mm == 8.0);
+    CHECK(config.autoTestConfig().endPosition_mm == 1.5);
     CHECK(config.autoTestConfig().rounds == 4);
     QFile::remove(tmpCfg);
 
     tabs->setCurrentWidget(win.findChild<QWidget*>("tabAuto"));
     pump(app, 40);
-    QString shot = QDir("/home/liumj/projects/StiffnessTest-ethercat-first/logs").filePath("gui-offline-buttons.png");
-    QDir().mkpath("/home/liumj/projects/StiffnessTest-ethercat-first/logs");
+    QString shot = shot_dir() + QString("/gui-offline-buttons.png");
     CHECK(win.grab().save(shot, "PNG"));
-    QString syncShot = QDir("/home/liumj/projects/StiffnessTest-ethercat-first/logs").filePath("gui-sync-preview.png");
+    QString syncShot = shot_dir() + QString("/gui-sync-preview.png");
     CHECK(win.grab().save(syncShot, "PNG"));
     CHECK(win.grab().save(shot_dir() + QString("/gui-auto-tab-preview.png"), "PNG"));
+    if (auto *pane = win.findChild<QWidget*>("linearAxisPane")) {
+        const QString linShot = shot_dir() + QString("/gui-linear-pane.png");
+        CHECK(pane->grab().save(linShot, "PNG"));
+        QFile::copy(linShot, QStringLiteral("/workspace/StiffnessTest-ethercat-v2-linear-pane.png"));
+        std::fprintf(stderr, "linear pane screenshot %s\n", qPrintable(linShot));
+    }
     std::fprintf(stderr, "screenshot %s\n", qPrintable(shot));
 
     if (!failed.isEmpty())

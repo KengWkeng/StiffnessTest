@@ -93,6 +93,10 @@ private:
 
     // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();
+    void setupLinearAxisPane();
+    void compactLeftLayout();
+    void refreshLinearPane();
+    void applyLinearUnits();
     void setSystemStatusLed(int index, bool on, const QString &onColor);
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
@@ -120,7 +124,7 @@ private:
     QList<QPushButton*> m_enableAllButtons;
     QList<QPushButton*> m_disableAllButtons;
     QList<QPushButton*> m_clearQsButtons;
-    QLabel *m_motorTitleLabels[2] {};
+    QLabel *m_motorTitleLabels[3] {};
     QString m_posUnitSuffix = " mm";
     int m_posDecimals = 4;
     QDoubleSpinBox *m_autoEndPosSpin = nullptr;
@@ -138,7 +142,7 @@ private:
 
     // 电机状态位指示灯（方框样式，每电机7个bit）
     // 0:到位 1:驱动快停 2:运行中 3:故障 4:使能 5:已接通 6:软件快停锁存
-    QLabel *m_motorStatusLeds[2][7] {};
+    QLabel *m_motorStatusLeds[3][7] {};
 
     // 系统状态指示灯：0=通信, 1=报警
     QLabel *m_systemStatusLeds[2] {};
@@ -148,10 +152,24 @@ private:
     QLabel *m_manualNotAtZeroWarningLabel = nullptr;
 
     // 电机故障追踪（bit3，任一电机故障 → 系统报警灯亮）
-    bool m_motorFault[2] = {false, false};
+    bool m_motorFault[3] = {false, false, false};
 
     // logo 图片自适应
     QLabel *m_logoLabel = nullptr;
+    QWidget *m_linearPane = nullptr;
+    QLabel *m_linearPosLabel = nullptr;
+    QLabel *m_linearRawLabel = nullptr;
+    QDoubleSpinBox *m_linearTargetSpin = nullptr;
+    QPushButton *m_linearMoveBtn = nullptr;
+    QPushButton *m_linearJogFwdBtn = nullptr;
+    QPushButton *m_linearJogRevBtn = nullptr;
+    QPushButton *m_linearEnableBtn = nullptr;
+    QPushButton *m_linearDisableBtn = nullptr;
+    QPushButton *m_linearZeroBtn = nullptr;
+    QString m_linearUnitSuffix = QStringLiteral(" counts");
+    int m_linearDecimals = 0;
+    bool m_linearEnabled = false;
+    bool m_linearAllowMotion = false;
     QPixmap m_logoOrigPix;
     double m_logoAspect = 1.0;
     bool m_logoResizeGuard = false;

@@ -139,6 +139,9 @@ const char* cmd_type_name(uint8_t type)
     case CMD_QUICKSTOP: return "QUICKSTOP";
     case CMD_CLEAR_QUICKSTOP: return "CLEAR_QS";
     case CMD_SET_ZERO: return "SET_ZERO";
+    case CMD_LINEAR_PP: return "LIN_PP";
+    case CMD_LINEAR_JOG: return "LIN_JOG";
+    case CMD_LINEAR_SET_ZERO: return "LIN_ZERO";
     default: return "UNK";
     }
 }
@@ -171,6 +174,8 @@ const char* cmd_reject_name(uint8_t reason)
     case REJ_OVERFLOW: return "目标溢出";
     case REJ_BAD_TYPE: return "未知命令";
     case REJ_MASK: return "轴掩码无效";
+    case REJ_CURRENT: return "峰值电流未配置";
+    case REJ_SOFT_LIMIT: return "超出软限位";
     default: return "拒绝";
     }
 }
@@ -197,9 +202,283 @@ bool axis_in_target_window(const AxisRuntime& a, int32_t tol_counts)
     return d <= (int64_t)(tol_counts < 0 ? 0 : tol_counts);
 }
 
+
+void linear_init(LinearRuntime& L)
+{
+    cia402_init(&L.fsm);
+    L.fsm.goal = CIA402_GOAL_DISABLE;
+    L.desired_mode = LINEAR_MODE_PP;
+    L.actual_mode = 0;
+    L.mode_confirmed = false;
+    L.operation_requested = false;
+    L.qs_latched = false;
+    L.jog_vel = 0;
+    L.halt = false;
+    L.pp_phase = 0;
+    L.move_outstanding = false;
+    L.at_target_streak = 0;
+}
+
+int32_t linear_rel_s(const LinearRuntime& L, bool& ok)
+{
+    return rel_s_from_actual(L.actual, L.zero, L.direction, ok);
+}
+
+void linear_update_mode(LinearRuntime& L, int8_t actual_mode)
+{
+    L.actual_mode = actual_mode;
+    L.mode_confirmed = (actual_mode == L.desired_mode);
+}
+
+bool linear_in_target_window(const LinearRuntime& L, int32_t tol_counts)
+{
+    int64_t d = (int64_t)L.actual - (int64_t)L.target_pos;
+    if (d < 0) d = -d;
+    return d <= (int64_t)(tol_counts < 0 ? 0 : tol_counts);
+}
+
+bool linear_target_reached(const LinearRuntime& L, int need_streak)
+{
+    return L.move_outstanding && L.at_target_streak >= (need_streak < 1 ? 1 : need_streak);
+}
+
+static bool linear_is_fault(const LinearRuntime& L)
+{
+    Cia402State st = cia402_state_from_statusword(L.statusword);
+    return st == CIA402_FAULT || st == CIA402_FAULT_REACTION;
+}
+
+static void linear_latch(LinearRuntime& L, const MotionCmd& c, uint64_t now_ns)
+{
+    L.pending_seq = c.seq;
+    L.pending_type = c.type;
+    L.pending_since_ns = now_ns;
+}
+
+/* 返回是否接受。reason 可为空。重复快停是幂等成功。 */
+static bool linear_handle_system(LinearRuntime* linear, const MotionCmd& c, uint64_t now_ns, uint8_t* reason)
+{
+    auto setr = [&](uint8_t r) { if (reason) *reason = r; };
+    if (!linear) { setr(REJ_NOT_PRESENT); return false; }
+    if (!linear->enabled) { setr(REJ_AXIS_DISABLED); return false; }
+    if (!linear->present) { setr(REJ_NOT_PRESENT); return false; }
+    if (c.type == CMD_ENABLE) {
+        if (linear->qs_latched) { setr(REJ_QS_LATCHED); return false; }
+        if (linear_is_fault(*linear)) { setr(REJ_FAULT); return false; }
+        if (!linear->peak_current_ok) { setr(REJ_CURRENT); return false; }
+        if (!linear->dc_ready) { setr(REJ_DC); return false; }
+        if (!linear->allow_motion) { setr(REJ_ALLOW_MOTION); return false; }
+        linear->fsm.goal = CIA402_GOAL_OPERATION;
+        if (!linear->operation_requested) {
+            linear->operation_requested = true;
+            linear->target_pos = linear->actual;
+            linear->jog_vel = 0;
+            linear->halt = false;
+            linear->pp_phase = 0;
+            linear->desired_mode = LINEAR_MODE_PP;
+        }
+        linear_latch(*linear, c, now_ns);
+        return true;
+    }
+    if (c.type == CMD_DISABLE) {
+        linear->operation_requested = false;
+        linear->move_outstanding = false;
+        linear->jog_vel = 0;
+        linear->halt = false;
+        linear->pp_phase = 0;
+        linear->desired_mode = LINEAR_MODE_PP;
+        linear->fsm.goal = linear->qs_latched ? CIA402_GOAL_QUICK_STOP : CIA402_GOAL_DISABLE;
+        linear_latch(*linear, c, now_ns);
+        return true;
+    }
+    if (c.type == CMD_QUICKSTOP) {
+        linear->qs_latched = true;
+        linear->qs_sdo_want = true;
+        linear->operation_requested = false;
+        linear->move_outstanding = false;
+        linear->jog_vel = 0;
+        linear->halt = false;
+        linear->pp_phase = 0;
+        linear->desired_mode = LINEAR_MODE_PP;
+        linear->fsm.goal = CIA402_GOAL_QUICK_STOP;
+        linear_latch(*linear, c, now_ns);
+        return true;
+    }
+    if (c.type == CMD_CLEAR_QUICKSTOP) {
+        linear->qs_latched = false;
+        linear->qs_sdo_want = false;
+        linear->qs_sdo_sent = false;
+        linear->qs_sdo_ok = false;
+        linear->operation_requested = false;
+        linear->move_outstanding = false;
+        linear->jog_vel = 0;
+        linear->halt = false;
+        linear->pp_phase = 0;
+        linear->desired_mode = LINEAR_MODE_PP;
+        linear->fsm.goal = CIA402_GOAL_DISABLE;
+        linear->target_pos = linear->actual;
+        linear_latch(*linear, c, now_ns);
+        return true;
+    }
+    setr(REJ_BAD_TYPE);
+    return false;
+}
+
+static void linear_handle_motion(LinearRuntime* linear, const MotionCmd& c, uint64_t now_ns, CycleStepResult& out)
+{
+    if (!linear) { push_ack(out, c, ACK_REJECTED, REJ_NOT_PRESENT); return; }
+    if (!linear->enabled) { push_ack(out, c, ACK_REJECTED, REJ_AXIS_DISABLED); return; }
+    if (!linear->present) { push_ack(out, c, ACK_REJECTED, REJ_NOT_PRESENT); return; }
+    if (c.type == CMD_LINEAR_SET_ZERO) {
+        linear->zero = linear->actual;
+        linear->have_zero = true;
+        linear->zero_seq++;
+        linear->target_pos = linear->actual;
+        linear->move_outstanding = false;
+        linear->at_target_streak = 0;
+        linear->pp_phase = 0;
+        linear_latch(*linear, c, now_ns);
+        push_ack(out, c, ACK_APPLIED, REJ_NONE);
+        return;
+    }
+    if (linear->qs_latched) { push_ack(out, c, ACK_REJECTED, REJ_QS_LATCHED); return; }
+    if (linear_is_fault(*linear)) { push_ack(out, c, ACK_REJECTED, REJ_FAULT); return; }
+    if (!linear->operation_requested) { push_ack(out, c, ACK_REJECTED, REJ_NOT_ENABLED); return; }
+
+    if (c.type == CMD_LINEAR_PP) {
+        int32_t s = c.value[0];
+        if (s > linear->soft_fwd || s < linear->soft_rev) {
+            push_ack(out, c, ACK_REJECTED, REJ_SOFT_LIMIT);
+            return;
+        }
+        bool mok = true;
+        int32_t abs = map_s_to_target(linear->zero, linear->direction, s, mok);
+        if (!mok) { push_ack(out, c, ACK_REJECTED, REJ_OVERFLOW); return; }
+        int32_t pv = c.value[1] > 0 ? c.value[1] : linear->profile_vel;
+        if (pv > linear->max_speed) pv = linear->max_speed;
+        if (pv <= 0) { push_ack(out, c, ACK_REJECTED, REJ_MASK); return; }
+        linear->desired_mode = LINEAR_MODE_PP;
+        linear->mode_confirmed = (linear->actual_mode == LINEAR_MODE_PP);
+        linear->target_pos = abs;
+        linear->profile_vel = pv;
+        linear->jog_vel = 0;
+        linear->halt = false;
+        linear->pp_phase = 1; /* 等待 0x6061=PP 后再发 bit4 沿 */
+        linear->move_outstanding = true;
+        linear->at_target_streak = 0;
+        linear->move_seq++;
+        linear_latch(*linear, c, now_ns);
+        push_ack(out, c, ACK_APPLIED, REJ_NONE);
+        return;
+    }
+    if (c.type == CMD_LINEAR_JOG) {
+        int32_t v = c.value[0];
+        if (v > linear->max_speed) v = linear->max_speed;
+        if (v < -linear->max_speed) v = -linear->max_speed;
+        if (v > linear->jog_speed) v = linear->jog_speed;
+        if (v < -linear->jog_speed) v = -linear->jog_speed;
+        bool ok = true;
+        int32_t s = linear_rel_s(*linear, ok);
+        if (ok) {
+            if (v > 0 && s >= linear->soft_fwd) { push_ack(out, c, ACK_REJECTED, REJ_SOFT_LIMIT); return; }
+            if (v < 0 && s <= linear->soft_rev) { push_ack(out, c, ACK_REJECTED, REJ_SOFT_LIMIT); return; }
+        }
+        if (v == 0) {
+            linear->jog_vel = 0;
+            linear->halt = true;
+            linear->move_outstanding = false;
+        } else {
+            linear->desired_mode = LINEAR_MODE_PV;
+            linear->mode_confirmed = (linear->actual_mode == LINEAR_MODE_PV);
+            linear->jog_vel = v;
+            linear->halt = false;
+            linear->pp_phase = 0;
+            linear->move_outstanding = true;
+            linear->move_seq++;
+        }
+        linear_latch(*linear, c, now_ns);
+        push_ack(out, c, ACK_APPLIED, REJ_NONE);
+        return;
+    }
+    push_ack(out, c, ACK_REJECTED, REJ_BAD_TYPE);
+}
+
+static void linear_emit(LinearRuntime& L, uint32_t elapsed_ms, CycleStepResult& out)
+{
+    if (!L.enabled || !L.present) return;
+    LinearPdoWrite& w = out.linear;
+    w.live = true;
+    w.mode = L.desired_mode;
+    w.target_pos = L.target_pos;
+    w.profile_vel = (uint32_t)(L.profile_vel < 0 ? 0 : L.profile_vel);
+    w.profile_acc = (uint32_t)(L.profile_acc < 0 ? 0 : L.profile_acc);
+    w.profile_dec = (uint32_t)(L.profile_dec < 0 ? 0 : L.profile_dec);
+    Cia402State st = cia402_state_from_statusword(L.statusword);
+    uint16_t cw = cia402_controlword(&L.fsm, st, elapsed_ms);
+    if (L.qs_latched && (st == CIA402_OPERATION_ENABLED || st == CIA402_QUICK_STOP))
+        cw = 0x0002;
+    else if (st == CIA402_OPERATION_ENABLED && L.fsm.goal == CIA402_GOAL_OPERATION && !L.qs_latched) {
+        if (L.desired_mode == LINEAR_MODE_PP && L.mode_confirmed) {
+            if (L.pp_phase == 1) { cw = 0x002F; L.pp_phase = 2; }
+            else if (L.pp_phase == 2 || L.pp_phase == 3) { cw = 0x003F; L.pp_phase = 3; }
+        } else if (L.desired_mode == LINEAR_MODE_PV && L.mode_confirmed) {
+            bool ok = true;
+            int32_t s = linear_rel_s(L, ok);
+            if (ok && L.jog_vel > 0 && s >= L.soft_fwd) { L.jog_vel = 0; L.halt = true; L.move_outstanding = false; }
+            if (ok && L.jog_vel < 0 && s <= L.soft_rev) { L.jog_vel = 0; L.halt = true; L.move_outstanding = false; }
+            if (L.halt || L.jog_vel == 0) cw = 0x010F;
+            else cw = 0x000F;
+        }
+    }
+    w.controlword = cw;
+    w.target_vel = L.jog_vel;
+}
+
+void linear_sim_follow(LinearRuntime& L, const LinearPdoWrite& w, double dt_s)
+{
+    if (!L.present || !w.live) return;
+    linear_update_mode(L, w.mode);
+    uint16_t cw = w.controlword;
+    uint16_t low = (uint16_t)(cw & 0x000Fu);
+    if (cw == 0x0002) L.statusword = 0x0007;
+    else if (low == 0x0006) L.statusword = 0x0021;
+    else if (low == 0x0007) L.statusword = 0x0023;
+    else if (low == 0x000F) L.statusword = 0x0027;
+    else if (cw == 0x0000) L.statusword = 0x0250;
+    if (cia402_state_from_statusword(L.statusword) != CIA402_OPERATION_ENABLED) return;
+    if (w.mode == LINEAR_MODE_PP && (cw & 0x0010u)) {
+        L.actual = w.target_pos;
+        L.target_pos = w.target_pos;
+    } else if (w.mode == LINEAR_MODE_PV && (cw & 0x0100u) == 0 && w.target_vel != 0) {
+        double step = (double)w.target_vel * (dt_s > 0 ? dt_s : 0);
+        int32_t ds = 0;
+        if (overflow_i32(step, ds) && ds != 0) {
+            int64_t nxt = (int64_t)L.actual + (int64_t)ds;
+            if (nxt > 2147483647LL) nxt = 2147483647LL;
+            if (nxt < -2147483648LL) nxt = -2147483648LL;
+            L.actual = (int32_t)nxt;
+        }
+        bool ok = true;
+        int32_t s = linear_rel_s(L, ok);
+        if (ok) {
+            if (s > L.soft_fwd) {
+                bool mok = true;
+                L.actual = map_s_to_target(L.zero, L.direction, L.soft_fwd, mok);
+                L.jog_vel = 0;
+                L.halt = true;
+            } else if (s < L.soft_rev) {
+                bool mok = true;
+                L.actual = map_s_to_target(L.zero, L.direction, L.soft_rev, mok);
+                L.jog_vel = 0;
+                L.halt = true;
+            }
+        }
+    }
+}
+
 void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                       uint32_t epoch, uint64_t now_ns, CustomLaw custom, CycleStepResult& out,
-                      VirtualMaster* master)
+                      VirtualMaster* master, LinearRuntime* linear)
 {
     int order[8];
     int norder = 0;
@@ -217,7 +496,29 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
             push_ack(out, c, ACK_EXPIRED, REJ_NONE);
             continue;
         }
-        if ((c.axis_mask & 0x3u) == 0) {
+        const bool lin_motion = (c.type == CMD_LINEAR_PP || c.type == CMD_LINEAR_JOG
+                                  || c.type == CMD_LINEAR_SET_ZERO);
+        if (lin_motion) {
+            linear_handle_motion(linear, c, now_ns, out);
+            continue;
+        }
+        const bool lin_sys = ((c.type == CMD_ENABLE || c.type == CMD_DISABLE
+                               || c.type == CMD_QUICKSTOP || c.type == CMD_CLEAR_QUICKSTOP)
+                              && (c.axis_mask & LINEAR_AXIS_BIT) != 0);
+        if (lin_sys && c.type == CMD_QUICKSTOP)
+            linear_handle_system(linear, c, now_ns, nullptr);
+        if ((c.axis_mask & SERVO_AXIS_MASK) == 0) {
+            if (lin_sys) {
+                uint8_t reason = REJ_NONE;
+                bool ok = (c.type == CMD_QUICKSTOP) ? (linear && linear->enabled && linear->present)
+                                                    : linear_handle_system(linear, c, now_ns, &reason);
+                if (c.type == CMD_QUICKSTOP) {
+                    if (!ok) reason = linear ? (linear->enabled ? REJ_NOT_PRESENT : REJ_AXIS_DISABLED) : REJ_NOT_PRESENT;
+                    else reason = REJ_NONE;
+                }
+                push_ack(out, c, ok ? ACK_APPLIED : ACK_REJECTED, reason);
+                continue;
+            }
             push_ack(out, c, ACK_REJECTED, REJ_MASK);
             continue;
         }
@@ -461,12 +762,14 @@ void cycle_apply_cmds(AxisRuntime axis[2], const MotionCmd* cmds, int ncmds,
                 master->aligned = false;
             }
         }
+        if (lin_sys && c.type != CMD_QUICKSTOP)
+            linear_handle_system(linear, c, now_ns, nullptr);
         push_ack(out, c, ACK_APPLIED, REJ_NONE);
     }
 }
 
 void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw custom, CycleStepResult& out,
-                VirtualMaster* master)
+                VirtualMaster* master, LinearRuntime* linear)
 {
     /* 双轴联动：任一轴故障，或使能过程中意外掉出 Operation Enabled，同周期快停全部已启用轴。 */
     if (mask_bits(enabled_present_mask(axis)) >= 2) {
@@ -666,9 +969,12 @@ void cycle_emit(AxisRuntime axis[2], double dt_s, uint32_t elapsed_ms, CustomLaw
 
     for (int a = 0; a < 2; ++a)
         axis[a].was_op = axis_operation(axis[a]);
+    if (linear)
+        linear_emit(*linear, elapsed_ms, out);
 }
 
-void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out)
+void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm_timeout_ns, CycleStepResult& out,
+                         LinearRuntime* linear)
 {
     for (int a = 0; a < 2; ++a) {
         if (!axis[a].enabled || !axis[a].present) continue;
@@ -712,6 +1018,54 @@ void cycle_observe_status(AxisRuntime axis[2], uint64_t now_ns, uint64_t confirm
             push_raw(out, axis[a].pending_seq, axis[a].pending_type, (uint8_t)(1u << a),
                      ACK_TIMEOUT, REJ_NONE);
             axis[a].pending_seq = 0;
+        }
+    }
+    if (linear && linear->enabled && linear->present) {
+        Cia402State st = cia402_state_from_statusword(linear->statusword);
+        if (linear->qs_latched && (st == CIA402_QUICK_STOP || st == CIA402_SWITCH_ON_DISABLED))
+            linear->qs_sdo_ok = true;
+        if (linear->move_outstanding
+            && st == CIA402_OPERATION_ENABLED
+            && linear->desired_mode == LINEAR_MODE_PP
+            && linear_in_target_window(*linear, 2))
+            linear->at_target_streak++;
+        else if (!linear->move_outstanding || linear->desired_mode != LINEAR_MODE_PP)
+            linear->at_target_streak = 0;
+        else
+            linear->at_target_streak = 0;
+        if (linear->pending_seq) {
+            bool ok = false, done = false;
+            switch (linear->pending_type) {
+            case CMD_ENABLE:
+                ok = (st == CIA402_OPERATION_ENABLED);
+                done = ok;
+                break;
+            case CMD_DISABLE:
+                ok = (st == CIA402_SWITCH_ON_DISABLED || st == CIA402_READY);
+                done = ok;
+                break;
+            case CMD_QUICKSTOP:
+                ok = (st == CIA402_QUICK_STOP || st == CIA402_SWITCH_ON_DISABLED);
+                done = ok;
+                break;
+            case CMD_CLEAR_QUICKSTOP:
+                ok = !linear->qs_latched && st != CIA402_QUICK_STOP;
+                done = ok;
+                break;
+            default:
+                linear->pending_seq = 0;
+                break;
+            }
+            if (linear->pending_seq && done && ok) {
+                push_raw(out, linear->pending_seq, linear->pending_type, LINEAR_AXIS_BIT,
+                         ACK_CONFIRMED, REJ_NONE);
+                linear->pending_seq = 0;
+            } else if (linear->pending_seq && confirm_timeout_ns && linear->pending_since_ns
+                       && now_ns >= linear->pending_since_ns + confirm_timeout_ns) {
+                push_raw(out, linear->pending_seq, linear->pending_type, LINEAR_AXIS_BIT,
+                         ACK_TIMEOUT, REJ_NONE);
+                linear->pending_seq = 0;
+            }
         }
     }
 }

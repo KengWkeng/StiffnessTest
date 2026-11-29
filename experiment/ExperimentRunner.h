@@ -13,6 +13,7 @@ class ConfigManager;
 class ModbusRtuAdapter;
 class EthercatCycle;
 class EthercatAxis;
+class EthercatLinearAxis;
 class EthercatLoadCell;
 class QThread;
 class MotorCoordinator;
@@ -44,7 +45,11 @@ public:
     bool busConnecting() const { return m_busConnecting; }
     bool busStopping() const { return m_busStopping; }
     QString lastInitError() const { return m_initError; }
-    uint8_t connectedAxisMask() const;
+    uint8_t connectedAxisMask() const;      /* 仅两路伺服 */
+    uint8_t connectedServoMask() const { return connectedAxisMask(); }
+    uint8_t systemEnableMask() const;
+    uint8_t systemQuickStopMask() const;
+    EthercatLinearAxis* linearAxis() const { return m_linearAxis; }
 
     void requestEnable(int axisMask = -1);
     void requestDisable(int axisMask = -1);
@@ -66,6 +71,7 @@ public:
 
     // 设置零点 / 传感器清零
     void setMotorZero();
+    void setLinearZero();
     void setLoadCellZero();
     void zeroDisplacementSensors();
 
@@ -145,6 +151,7 @@ private:
     ModbusRtuAdapter *m_adapter = nullptr;
     EthercatCycle *m_cycle = nullptr;
     QList<EthercatAxis*> m_ecatAxes;
+    EthercatLinearAxis *m_linearAxis = nullptr;
     EthercatLoadCell *m_ecatLoad = nullptr;
     QString m_initError;
     bool m_ethercatProfile = false;
@@ -176,6 +183,8 @@ private:
     bool m_hasEverSetZero = false;    // 程序生命周期内是否曾经设置过零点（用于解除首次锁定）
     bool m_pendingZeroPersist = false;
     uint32_t m_zeroSeqAtRequest[2] = {0, 0};
+    bool m_pendingLinearZeroPersist = false;
+    uint32_t m_linearZeroSeqAtRequest = 0;
 
     /* 连接后 0x6061 可能尚未确认，使能先排队，就绪后再下发，避免按钮看起来点了没反应。 */
     struct PendingEnable {

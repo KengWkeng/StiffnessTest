@@ -134,5 +134,39 @@
         "position": 2,
         "slot": 0
     },
+    "linearAxis": {
+        "enabled": false,
+        "displayName": "直线步进",
+        "alias": 3,
+        "position": null,
+        "identity": {
+            "vendorId": "0x4321",
+            "productCode": "0x0A00",
+            "revision": "0x0001"
+        },
+        "unit": "counts",
+        "inputScaleOp": "multiply",
+        "inputScaleFactor": 1.0,
+        "softLimitForward": 100000,
+        "softLimitReverse": -100000,
+        "zeroCounts": null,
+        "direction": 1,
+        "maxSpeed": 50000,
+        "maxAccel": 4000,
+        "maxDecel": 4000,
+        "jogSpeed": 10000,
+        "pulsesPerRev": 10000,
+        "peakCurrentA": 1.2,
+        "peakCurrent01A": 12,
+        "allowMotion": true,
+        "followMaster": false,
+        "includeInSystemEnable": true,
+        "includeInSystemQuickStop": true,
+        "dc": {
+            "assignActivate": "0x0300",
+            "sync0CycleNs": 1000000,
+            "sync0ShiftNs": 0
+        }
+    },
     "version": 1
 }

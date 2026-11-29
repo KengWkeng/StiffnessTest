@@ -67,6 +67,8 @@ public:
     const AppJson& appJson() const { return m_app; }
     /* 将 zeroCounts 写回当前加载的配置，并更新内存中的 AppJson。 */
     bool persistZeroCounts(const int32_t zero[2], QString* error = nullptr);
+    bool persistLinearZeroCounts(int32_t zero, QString* error = nullptr);
+    bool hasLinearAxis() const { return m_app.has_linear; }
     /* 校验并生效自动实验四参数，原子写回当前加载的配置文件。 */
     bool applyAndPersistAutoTest(const ExperimentConfig& cfg, QString* error = nullptr);
     static ExperimentConfig experimentFromAutoTest(const AutoTestJson& t);

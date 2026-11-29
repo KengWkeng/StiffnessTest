@@ -2,6 +2,7 @@
 
 #include "cia402.h"
 #include "igh_session.h"
+#include "linear_runtime_load.h"
 #include "session_log.h"
 #include <QString>
 
@@ -194,7 +195,7 @@ void EthercatCycle::publish(const BusSnapshot& s)
     m_snap.publish(s);
 }
 
-void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim)
+void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], LinearRuntime* linear, bool sim)
 {
     snap.sim = sim;
     snap.epoch = m_epoch.load();
@@ -226,6 +227,8 @@ void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], bool sim
         if (runtime[i].allow_motion && runtime[i].mode_confirmed && runtime[i].dc_ready)
             snap.motion_allowed = true;
     }
+    if (linear)
+        linear_fill_snap(snap, *linear, nullptr);
 }
 
 void EthercatCycle::threadMain()
@@ -300,11 +303,14 @@ void EthercatCycle::threadMain()
         master.limits = runtime[i].limits;
         break;
     }
+    LinearRuntime linear{};
+    if (m_cfg.has_linear)
+        linear_load_from_config(linear, m_cfg.linear, m_cfg.linear.enabled, true);
     BusSnapshot hello{};
     hello.sim = true;
     hello.exchange_ok = true;
     std::snprintf(hello.note, sizeof hello.note, "模拟域：未链接 IgH，不是现场硬件");
-    fillSnap(hello, runtime, true);
+    fillSnap(hello, runtime, &linear, true);
     hello.master_s = master.s_cmd;
     publish(hello);
 
@@ -336,8 +342,8 @@ void EthercatCycle::threadMain()
         }
         while (n < 8 && m_cmds.pop(batch[n])) ++n;
         CycleStepResult step{};
-        cycle_apply_cmds(runtime, batch, n, m_epoch.load(), now_ns, m_custom, step, &master);
-        cycle_emit(runtime, period / 1e9, 1, m_custom, step, &master);
+        cycle_apply_cmds(runtime, batch, n, m_epoch.load(), now_ns, m_custom, step, &master, &linear);
+        cycle_emit(runtime, period / 1e9, 1, m_custom, step, &master, &linear);
         for (int i = 0; i < 2; ++i) {
             if (!runtime[i].present) continue;
             /* 模拟域按控制字推进简化状态字，便于离线验收。 */
@@ -353,13 +359,15 @@ void EthercatCycle::threadMain()
                 runtime[i].actual = step.axis[i].target;
             (void)st;
         }
-        cycle_observe_status(runtime, now_ns, 2000000000ull, step);
+        if (linear.present)
+            linear_sim_follow(linear, step.linear, period / 1e9);
+        cycle_observe_status(runtime, now_ns, 2000000000ull, step, &linear);
         cycle_update_target_flags(runtime, app_arrival_tol_counts(m_cfg), kPositionArrivalStreak);
         pushCmdResults(step.results, step.nresults);
         BusSnapshot snap{};
         snap.exchange_ok = true;
         snap.cycle = cycle;
-        fillSnap(snap, runtime, true);
+        fillSnap(snap, runtime, &linear, true);
         snap.master_s = master.s_cmd;
         publish(snap);
     }
