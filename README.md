@@ -83,6 +83,7 @@ cmake --build build-igh -j
 第三轴是解耦的手动轴，配置对象为顶层 `linearAxis`，**不要写入 `axes[]`**，也不进入虚拟主轴或自动试验轨迹。
 
 - 身份按 ESI：**CL3B-EC503**，Vendor `0x4321`，Product `0x0A00`，Revision `0x0001`。别名约定为 3（AE0830=0，伺服 1/2）。
+- 本轴运行 PP（设定位置）和 PV（按住 JOG），按手册 §6.8.1 使用 **FreeRun**，配置里 `dc` 为 null，不写 SYNC0。ESI 另有 AssignActivate `0x0000`。这样以后把 `enabled` 改为 true 时，不会再叠加约 5 秒 DC 锁定等待。两路 SV660 的 DC `0x0300` 不变。若以后改为 CSP，再为其单独打开 DC。
 - 现行 `config.ethercat.hardware-enabled.json` 里已有完整 `linearAxis` 块，但 **`enabled` 必须为 false**。现场总线仍是伺服 1、伺服 2、IO 三站；若此时启用第三轴，连接会因找不到 alias 3 而失败。
 - 设定位置走 PP（轮廓由驱动器完成），按住 JOG 走 PV。连接时把 0x1600/0x1A00 一次性改写成合并映射（内容取自 ESI 预置 0x1601/0x1602，去掉重复对象），运行中不重映射。不要给这路轴写 `0x6060=8`。
 - `peakCurrentA: 1.2` / `peakCurrent01A: 12` 写入对象 **0x2000**。手册中 0x2000 是**峰值**电流（单位 0.1 A）。这里按用户给出的 1.2 A 当作峰值写入 12。若 1.2 A 实际是额定电流而不是峰值，使能前必须改这个值。

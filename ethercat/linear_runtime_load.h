@@ -16,12 +16,13 @@ inline void linear_load_from_config(LinearRuntime& L, const LinearAxisJson& ax,
     linear_init(L);
     L.enabled = ax.enabled;
     L.present = present && ax.enabled;
-    L.dc_ready = ax.dc.has_value();
+    /* PP/PV 默认 FreeRun，不要求 SYNC0。若配置了非 0 的 assignActivate，连接时会写入 DC，此处同样视为已就绪。 */
+    L.dc_ready = true;
     L.peak_current_ok = ax.peak_current_01a
         && *ax.peak_current_01a >= 1
         && *ax.peak_current_01a <= CL3B_EC503_PEAK_CURRENT_MAX_01A;
     L.peak_current_01a = ax.peak_current_01a.value_or(0);
-    L.allow_motion = ax.allow_motion && L.present && L.dc_ready && realtime_ok;
+    L.allow_motion = ax.allow_motion && L.present && realtime_ok;
     L.direction = ax.direction;
     L.statusword = 0x0250;
     L.desired_mode = LINEAR_MODE_PP;

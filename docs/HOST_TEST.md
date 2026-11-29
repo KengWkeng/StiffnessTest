@@ -174,3 +174,6 @@ export STIFFNESS_LOG_DIR=/home/liumj/projects/StiffnessTest-ethercat-first/logs/
 4. 「急停并回原点」只会快停此轴，不会给它回零或再使能。
 
 尚未在真实 CL3B 总线上做过连接/使能/JOG/设定位置试验。
+
+- 直线步进默认 FreeRun（`linearAxis.dc=null`），不配置 SYNC0；原因见 README。伺服轴 DC 不要改。
+- 等待全体进 OP 的超时为约 15 秒；0x6061 在全部进 OP 之后才读，失败后间隔 200 ms 重试。使能排队的 8 秒从全部进 OP 之后起算。断开或超时时界面与会话日志会写明使能未下发的原因。

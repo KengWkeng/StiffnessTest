@@ -200,6 +200,7 @@ void EthercatCycle::fillSnap(BusSnapshot& snap, AxisRuntime runtime[2], LinearRu
     snap.sim = sim;
     snap.epoch = m_epoch.load();
     snap.motion_allowed = false;
+    snap.all_slaves_op = sim; /* 模拟域无真实 AL，视为已就绪 */
     for (int i = 0; i < 2; ++i) {
         snap.actual[i] = runtime[i].actual;
         snap.target[i] = runtime[i].desired_goal;

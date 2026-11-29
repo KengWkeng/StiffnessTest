@@ -123,11 +123,8 @@
         "followMaster": false,
         "includeInSystemEnable": true,
         "includeInSystemQuickStop": true,
-        "dc": {
-            "assignActivate": "0x0300",
-            "sync0CycleNs": 1000000,
-            "sync0ShiftNs": 0
-        }
+        "dc": null,
+        "dcComment": "PP/PV 用 FreeRun，不配置 SYNC0。手册 6.8.1：FreeRun 适用于协议位置等非同步模式；ESI AssignActivate=0x0000。避免以后启用此轴时再叠加约 5 秒 DC 锁定。伺服轴 DC 仍为 0x0300。"
     },
     "displacement": {
         "buses": [

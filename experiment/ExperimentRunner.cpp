@@ -384,7 +384,13 @@ void ExperimentRunner::disconnectBus()
 
 void ExperimentRunner::teardownBusObjects()
 {
-    clearPendingEnable();
+    if (m_pendingEnable.mask && !m_pendingEnable.submitted) {
+        clearPendingEnable(QStringLiteral("使能未执行：在 CSP 模式确认完成前已断开或取消连接"));
+    } else if (m_pendingEnable.mask && m_pendingEnable.submitted) {
+        clearPendingEnable(QStringLiteral("使能已下发，但在状态确认完成前连接已断开"));
+    } else {
+        clearPendingEnable();
+    }
     if (m_coordinator) m_coordinator->setMotors({});
     /* 不 delete m_cycle：由 runner 持有，stopJoin 后可再次 start */
     for (auto* ax : m_ecatAxes) {
@@ -473,11 +479,19 @@ void ExperimentRunner::wireDeviceSignals()
     }
 }
 
-void ExperimentRunner::clearPendingEnable()
+void ExperimentRunner::clearPendingEnable(const QString &why)
 {
+    const bool had = m_pendingEnable.mask != 0;
+    const bool submitted = m_pendingEnable.submitted;
     m_pendingEnable.mask = 0;
     m_pendingEnable.submitted = false;
+    m_pendingEnable.clock_started = false;
     m_pendingEnable.seq = 0;
+    if (had && !why.isEmpty()) {
+        session_log_line(LOG_WARN, "session", "-", qPrintable(why));
+        emit errorOccurred(why);
+    }
+    Q_UNUSED(submitted);
 }
 
 void ExperimentRunner::trySubmitPendingEnable()
@@ -485,12 +499,23 @@ void ExperimentRunner::trySubmitPendingEnable()
     if (!m_pendingEnable.mask || !m_cycle || !m_busConnected) return;
     if (m_pendingEnable.submitted) return;
 
-    const bool expired = m_pendingEnable.timer.isValid()
-        && m_pendingEnable.timer.hasExpired(kEnableReadyTimeoutMs);
-
     const uint8_t servoBits = (uint8_t)(m_pendingEnable.mask & SERVO_AXIS_MASK);
     BusSnapshot s{};
     const bool have = m_cycle->latest(s);
+    /* 8 秒时钟从全部进 OP 之后起算，不含连接阶段的 DC/SAFEOP 等待。 */
+    const bool all_op = m_cycle->simMode() || (have && s.all_slaves_op) || (!have && m_busConnected);
+    if (!all_op) {
+        return;
+    }
+    if (!m_pendingEnable.clock_started) {
+        m_pendingEnable.timer.restart();
+        m_pendingEnable.clock_started = true;
+        session_log_line(LOG_INFO, "session", "-",
+                         "全部进 OP，开始等待 CSP 确认后下发使能（超时 8 秒）");
+    }
+    const bool expired = m_pendingEnable.timer.isValid()
+        && m_pendingEnable.timer.hasExpired(kEnableReadyTimeoutMs);
+
     bool mode_ok = true;
     if (servoBits) {
         mode_ok = have;
@@ -504,9 +529,7 @@ void ExperimentRunner::trySubmitPendingEnable()
 
     if (!mode_ok) {
         if (expired) {
-            session_log_line(LOG_WARN, "session", "-", "使能等待 CSP 确认超时");
-            clearPendingEnable();
-            emit errorOccurred(QStringLiteral("使能未执行：等待 CSP 模式确认超时（0x6061）"));
+            clearPendingEnable(QStringLiteral("使能未执行：全部进 OP 后等待 CSP 模式确认超时（0x6061，8 秒）"));
         }
         return;
     }
@@ -517,8 +540,7 @@ void ExperimentRunner::trySubmitPendingEnable()
     uint32_t seq = 0;
     if (!m_cycle->submit(cmd, &seq)) {
         if (expired) {
-            clearPendingEnable();
-            emit errorOccurred(QStringLiteral("使能命令未能进入队列"));
+            clearPendingEnable(QStringLiteral("使能未执行：命令未能进入队列"));
         }
         return;
     }
@@ -540,10 +562,11 @@ void ExperimentRunner::requestEnable(int axisMask)
     }
     m_pendingEnable.mask = m;
     m_pendingEnable.submitted = false;
+    m_pendingEnable.clock_started = false;
     m_pendingEnable.seq = 0;
-    m_pendingEnable.timer.restart();
+    m_pendingEnable.timer.invalidate();
     session_log_line(LOG_INFO, "session", "-",
-                     (m & SERVO_AXIS_MASK) ? "收到使能请求，确认 CSP 后下发"
+                     (m & SERVO_AXIS_MASK) ? "收到使能请求，将在全部进 OP 并确认 CSP 后下发"
                                            : "收到直线步进使能请求");
     trySubmitPendingEnable();
 }

@@ -997,7 +997,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         }
         lin_ok = true;
         lin_ring = lin_seen.ring;
-        if (cfg.linear.dc) {
+        if (cfg.linear.dc && cfg.linear.dc->assign_activate != 0) {
             any_dc = true;
             std::snprintf(err, sizeof err,
                           "直线步进 DC assignActivate=0x%04x sync0=%u ns shift=%d",
@@ -1005,7 +1005,8 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                           cfg.linear.dc->sync0_shift_ns);
             log_both(hooks, LOG_INFO, "linear", err);
         } else {
-            log_both(hooks, LOG_WARN, "linear", "未配置 DC，连接可读数但不会开放运行使能");
+            log_both(hooks, LOG_INFO, "linear",
+                     "直线步进按 PP/PV 使用 FreeRun，不配置 SYNC0（手册 6.8.1：FreeRun 适用于协议位置等非同步模式；ESI AssignActivate=0x0000）。避免再叠加约 5 秒 DC 锁定等待");
         }
         std::snprintf(err, sizeof err,
                       "直线步进 合并 PDO 0x1600/0x1A00 偏移 RPDO 6040=%d 607A=%d 6081=%d 6083=%d 6084=%d 60FF=%d 6060=%d  TPDO 603F=%d 6041=%d 6064=%d 60FD=%d 6061=%d  0x2000=%d (0.1A；1.2A 按峰值写 12)",
@@ -1167,8 +1168,8 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                       (int)arrival_tol, kPositionArrivalStreak);
         log_both(hooks, LOG_INFO, "axis", buf);
     }
-    /* 全体进 OP 等待仍为 8 秒（软件原值）。成功和超时都把实际用时与该设定写入会话日志。 */
-    const uint32_t op_timeout_cycles = (8000000000ull / period) ? (uint32_t)(8000000000ull / period) : 8000u;
+    /* 全体进 OP 等待约 15 秒，覆盖两轴各自可能 5 秒 DC 锁定，以及 IO 与 SAFEOP→OP。超时仍可按现逻辑重试一次。 */
+    const uint32_t op_timeout_cycles = (15000000000ull / period) ? (uint32_t)(15000000000ull / period) : 15000u;
     const double op_timeout_s = (double)op_timeout_cycles * (double)period / 1e9;
     uint32_t cycle = 0;
     uint32_t wkc_ok = 0, wkc_bad = 0, late = 0;
@@ -1177,6 +1178,10 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
     bool reached_op = false;
     bool op_timed_out = false;
     bool mode_req_sent[2] = {false, false};
+    uint64_t mode_req_retry_ns[2] = {0, 0};
+    uint64_t mode_req_log_ns[2] = {0, 0};
+    const uint64_t kModeReqBackoffNs = 200000000ull; /* 失败后 200 ms 再读，避免每周期空转或猛敲 */
+    const uint64_t kModeReqLogNs = 1000000000ull;
     set_phase(hooks, IGH_PHASE_CYCLING);
     {
         char waitmsg[160];
@@ -1242,6 +1247,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
 
         bool all_op = true;
         int needed = 0;
+        bool mbx_busy_axis[2] = {false, false};
         for (int i = 0; i < 2; ++i) {
             if (!sc[i]) continue;
             ++needed;
@@ -1266,8 +1272,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                 runtime[i].statusword = EC_READ_U16(pd + off_tx[i][1]);
                 runtime[i].actual = EC_READ_S32(pd + off_tx[i][2]);
             }
-            /* 快停 SDO 优先占用该从站邮箱；6061 仅在已进入 OP 后回读，避免过渡期把请求打成 ERROR。 */
-            bool mbx_busy = false;
+            /* 快停 SDO 优先占用该从站邮箱；0x6061 放到全部进 OP 之后再读。 */
             if (qs_req[i] && runtime[i].qs_sdo_want) {
                 ec_request_state_t qs = ecrt_sdo_request_state(qs_req[i]);
                 if (qs == EC_REQUEST_UNUSED) {
@@ -1281,9 +1286,9 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                         std::snprintf(ev.text, sizeof ev.text, "axis%d QS SDO 已发出", i);
                         rt_log_push(ev);
                     }
-                    mbx_busy = true;
+                    mbx_busy_axis[i] = true;
                 } else if (qs == EC_REQUEST_BUSY) {
-                    mbx_busy = true;
+                    mbx_busy_axis[i] = true;
                 } else if (qs == EC_REQUEST_SUCCESS) {
                     runtime[i].qs_sdo_ok = true;
                     runtime[i].qs_sdo_want = false;
@@ -1300,46 +1305,6 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
                     ev.a = 0x6040; ev.i0 = (int32_t)abort; ev.c = (uint16_t)qs;
                     std::snprintf(ev.text, sizeof ev.text, "axis%d QS SDO 失败", i);
                     rt_log_push(ev);
-                }
-            }
-            if (!mbx_busy && mode_req[i] && !runtime[i].mode_confirmed && st.operational) {
-                ec_request_state_t rs = ecrt_sdo_request_state(mode_req[i]);
-                if (rs == EC_REQUEST_UNUSED && !mode_req_sent[i]) {
-                    ecrt_sdo_request_read(mode_req[i]);
-                    mode_req_sent[i] = true;
-                } else if (rs == EC_REQUEST_SUCCESS) {
-                    const uint8_t* data = ecrt_sdo_request_data(mode_req[i]);
-                    if (data && (int8_t)data[0] == 8) {
-                        runtime[i].mode_confirmed = true;
-                        if (runtime[i].allow_motion)
-                            runtime[i].allow_motion = realtime_ok && runtime[i].dc_ready && cfg.axes[i].allow_motion;
-                        RtEvent ev{};
-                        ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.a = 0x6061;
-                        ev.i0 = 0; ev.c = 0;
-                        std::snprintf(ev.text, sizeof ev.text, "axis%d CSP=8", i);
-                        rt_log_push(ev);
-                    } else {
-                        int8_t got = data ? (int8_t)data[0] : 0;
-                        runtime[i].mode_confirmed = false;
-                        mode_req_sent[i] = false;
-                        if (cycle % 1000 == 0) {
-                            RtEvent ev{};
-                            ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.sev = LOG_WARN;
-                            ev.a = 0x6061; ev.i0 = got;
-                            std::snprintf(ev.text, sizeof ev.text, "axis%d 0x6061=%d 不是CSP", i, (int)got);
-                            rt_log_push(ev);
-                        }
-                    }
-                } else if (rs == EC_REQUEST_ERROR) {
-                    uint32_t abort = 0; /* 1.6 sdo_request 无 abort 读取接口 */
-                    mode_req_sent[i] = false;
-                    if (cycle % 1000 == 0) {
-                        RtEvent ev{};
-                        ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.sev = LOG_WARN;
-                        ev.a = 0x6061; ev.i0 = (int32_t)abort; ev.c = (uint16_t)rs;
-                        std::snprintf(ev.text, sizeof ev.text, "axis%d 0x6061 回读失败", i);
-                        rt_log_push(ev);
-                    }
                 }
             }
             if (al_reg[i] && !st.operational && (cycle == 1 || cycle % 1000 == 0 || st.al_state != last_al[i])) {
@@ -1444,6 +1409,66 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
             std::snprintf(note, sizeof note, "all OP in %.3fs (limit %.3fs) WC=%u",
                           elapsed_s, op_timeout_s, last_wc);
             push_note(LOG_INFO, note);
+        }
+        /* 全部登记从站进 OP 后再读 0x6061。失败后间隔退避再重新发起，IgH 停在 ERROR 时不会自行回到 UNUSED。 */
+        if (all_op) {
+            for (int i = 0; i < 2; ++i) {
+                if (!mode_req[i] || runtime[i].mode_confirmed || mbx_busy_axis[i])
+                    continue;
+                ec_request_state_t rs = ecrt_sdo_request_state(mode_req[i]);
+                auto issue_mode_read = [&](const char* why, bool force_log) {
+                    ecrt_sdo_request_read(mode_req[i]);
+                    mode_req_sent[i] = true;
+                    mode_req_retry_ns[i] = now_ns;
+                    if (force_log || now_ns - mode_req_log_ns[i] >= kModeReqLogNs) {
+                        mode_req_log_ns[i] = now_ns;
+                        RtEvent ev{};
+                        ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.a = 0x6061;
+                        ev.sev = LOG_INFO;
+                        std::snprintf(ev.text, sizeof ev.text, "axis%d 0x6061 回读已发出（%s）", i, why);
+                        rt_log_push(ev);
+                    }
+                };
+                if (rs == EC_REQUEST_UNUSED && !mode_req_sent[i]) {
+                    issue_mode_read("全部进 OP", true);
+                } else if (rs == EC_REQUEST_SUCCESS) {
+                    const uint8_t* data = ecrt_sdo_request_data(mode_req[i]);
+                    if (data && (int8_t)data[0] == 8) {
+                        runtime[i].mode_confirmed = true;
+                        if (runtime[i].allow_motion)
+                            runtime[i].allow_motion = realtime_ok && runtime[i].dc_ready && cfg.axes[i].allow_motion;
+                        RtEvent ev{};
+                        ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.a = 0x6061;
+                        ev.i0 = 0; ev.c = 0;
+                        std::snprintf(ev.text, sizeof ev.text, "axis%d CSP=8", i);
+                        rt_log_push(ev);
+                    } else {
+                        int8_t got = data ? (int8_t)data[0] : 0;
+                        runtime[i].mode_confirmed = false;
+                        mode_req_sent[i] = false;
+                        if (now_ns - mode_req_retry_ns[i] >= kModeReqBackoffNs) {
+                            issue_mode_read("读到非 CSP，退避后重试", false);
+                            RtEvent ev{};
+                            ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.sev = LOG_WARN;
+                            ev.a = 0x6061; ev.i0 = got;
+                            std::snprintf(ev.text, sizeof ev.text, "axis%d 0x6061=%d 不是CSP", i, (int)got);
+                            rt_log_push(ev);
+                        }
+                    }
+                } else if (rs == EC_REQUEST_ERROR) {
+                    uint32_t abort = 0; /* 1.6 sdo_request 无 abort 读取接口 */
+                    mode_req_sent[i] = false;
+                    if (now_ns - mode_req_retry_ns[i] >= kModeReqBackoffNs) {
+                        /* 必须再次 ecrt_sdo_request_read，否则请求一直停在 ERROR。 */
+                        issue_mode_read("上次失败，退避后重试", false);
+                        RtEvent ev{};
+                        ev.mono_ns = now_ns; ev.cycle = cycle; ev.kind = RT_SDO; ev.sev = LOG_WARN;
+                        ev.a = 0x6061; ev.i0 = (int32_t)abort; ev.c = (uint16_t)rs;
+                        std::snprintf(ev.text, sizeof ev.text, "axis%d 0x6061 回读失败，已重新发起", i);
+                        rt_log_push(ev);
+                    }
+                }
+            }
         }
         if (!reached_op && cycle == op_timeout_cycles) {
             char a0[32], a1[32], io[32];
@@ -1558,6 +1583,7 @@ int igh_session_attempt(const AppJson& cfg, IghHooks hooks, int attempt)
         snap.cycle = cycle;
         snap.motion_allowed = false;
         snap.epoch = epoch;
+        snap.all_slaves_op = reached_op && all_op;
         for (int i = 0; i < 2; ++i) {
             snap.actual[i] = runtime[i].actual;
             snap.target[i] = runtime[i].desired_goal;

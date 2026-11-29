@@ -1554,6 +1554,7 @@ static void test_linear_disabled_repo_config()
     CHECK(a.linear.include_in_system_enable);
     CHECK(a.linear.include_in_system_quick_stop);
     CHECK(!a.linear.follow_master);
+    CHECK(!a.linear.dc.has_value());
     /* 两路 SV660 与 IO 仍保持现行现场参数 */
     CHECK(a.axes.size() == 2);
     CHECK(a.axes[0].enabled && a.axes[1].enabled);
@@ -1577,6 +1578,31 @@ static void test_linear_disabled_repo_config()
     linear_load_from_config(L, a.linear, true, true);
     CHECK(!L.enabled);
     CHECK(!L.present);
+}
+
+static void test_linear_freerun_allows_motion()
+{
+    /* 未配置 DC 时，PP/PV 按 FreeRun 仍应允许运动，不得再以 REJ_DC 拒绝。 */
+    const char* js =
+        "{ \"version\":1, \"ethercat\":{ \"masterIndex\":0, \"cycleNs\":1000000 },"
+        " \"axes\":[ { \"name\":\"m1\", \"enabled\":true, \"alias\":1, \"position\":0,"
+        " \"identity\":{\"vendorId\":\"0x00100000\",\"productCode\":\"0x000c010d\",\"revision\":\"0x00010000\"},"
+        " \"unit\":\"counts\", \"allowMotion\":true,"
+        " \"dc\":{\"assignActivate\":\"0x0300\",\"sync0CycleNs\":1000000,\"sync0ShiftNs\":0} } ],"
+        " \"linearAxis\":{ \"enabled\":true, \"alias\":3,"
+        " \"identity\":{\"vendorId\":\"0x4321\",\"productCode\":\"0x0A00\",\"revision\":\"0x0001\"},"
+        " \"unit\":\"counts\", \"allowMotion\":true, \"followMaster\":false,"
+        " \"peakCurrent01A\":12, \"dc\":null } }";
+    AppJson a = load_app_json(QByteArray(js));
+    CHECK(a.error.isEmpty());
+    CHECK(a.has_linear && a.linear.enabled);
+    CHECK(!a.linear.dc.has_value());
+    LinearRuntime L;
+    linear_load_from_config(L, a.linear, true, true);
+    CHECK(L.enabled && L.present);
+    CHECK(L.dc_ready);
+    CHECK(L.allow_motion);
+    CHECK(L.peak_current_ok);
 }
 
 static void test_linear_software_zero()
@@ -1634,6 +1660,7 @@ int main()
     test_linear_disabled_repo_config();
     test_linear_mode_wait_and_jog();
     test_linear_system_mask_and_isolation();
+    test_linear_freerun_allows_motion();
     test_linear_software_zero();
     if (g_fail) {
         std::fprintf(stderr, "%d checks failed\n", g_fail);

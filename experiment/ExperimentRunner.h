@@ -190,11 +190,12 @@ private:
     struct PendingEnable {
         uint8_t mask = 0;
         bool submitted = false;
+        bool clock_started = false; /* 从全部进 OP 之后才起算 8 秒 */
         uint32_t seq = 0;
         QElapsedTimer timer;
     } m_pendingEnable;
     void trySubmitPendingEnable();
-    void clearPendingEnable();
+    void clearPendingEnable(const QString &why = QString());
     static constexpr qint64 kEnableReadyTimeoutMs = 8000;
 
     bool m_manualMoveBusy = false;

@@ -32,6 +32,7 @@ struct BusSnapshot {
     bool sim = true;
     bool motion_allowed = false;
     bool exchange_ok = true;
+    bool all_slaves_op = false; /* 登记的从站（伺服+IO+已启用直线轴）均已进 OP */
     bool mode_ok[2] = {false, false};
     uint16_t working_counter = 0;
     uint8_t al_state[4] = {0, 0, 0, 0}; /* axis0, axis1, io, linear */
