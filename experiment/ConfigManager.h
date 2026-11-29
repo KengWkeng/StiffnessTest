@@ -1,6 +1,8 @@
 #ifndef CONFIGMANAGER_H
 #define CONFIGMANAGER_H
 
+#include "ethercat/app_config.h"
+
 #include <QObject>
 #include <QString>
 #include <QVector>
@@ -20,35 +22,6 @@ struct ModbusConfig {
     int timeoutMs = 500;
     int numberOfRetries = 3;
     int pollingIntervalMs = 50;
-};
-
-// 电机配置
-struct MotorConfig {
-    QString name;
-    int slaveId = 1;
-    int defaultSpeed = 100;
-    int defaultDirection = 0;
-    double debugInputLimit_mm = 60.0;
-    double softLimitForward_mm = 50.0;
-    double softLimitReverse_mm = -50.0;
-
-    // 脉冲常数：25000 pulses/rev / 0.25 mm/rev = 100000 pulses/mm（最小分度 0.00001mm）
-    static constexpr double kPulsesPerMm = 100000.0;
-
-    double mmToPulses(double mm) const {
-        return mm * kPulsesPerMm;
-    }
-    double pulsesToMm(qint32 pulses) const {
-        return pulses / kPulsesPerMm;
-    }
-};
-
-// 力传感器配置
-struct LoadCellConfig {
-    int slaveId = 3;
-    bool reverseCh1 = false;
-    bool reverseCh2 = false;
-    double rawAlarmLimit = 9800.0;  // N (原始寄存器值 g/1000*9.8)
 };
 
 // 位移传感器配置
@@ -81,15 +54,25 @@ public:
     // 从 JSON 文件加载配置
     bool loadFromFile(const QString &filePath);
     QString lastError() const { return m_lastError; }
+    QString loadedPath() const { return m_loadedPath; }
 
     // 各配置段访问接口
     SerialPortConfig serialPortConfig() const { return m_serialPort; }
     ModbusConfig modbusConfig() const { return m_modbus; }
-    QVector<MotorConfig> motorConfigs() const { return m_motors; }
-    LoadCellConfig loadCellConfig() const { return m_loadCell; }
-    QVector<DisplacementSensorConfig> displacementSensorConfigs() const { return m_dispSensors; }
+    /* 运动命令参考速度：来自对应轴 maxSpeed（单位与轴一致）。 */
+    double axisCommandSpeed(int index) const;
     ExperimentConfig autoTestConfig() const { return m_experiment; }
     DevicePresence devicePresence() const { return m_presence; }
+    bool isEthercatProfile() const { return m_app.version == 1 && m_app.ethercat; }
+    const AppJson& appJson() const { return m_app; }
+    /* 将 zeroCounts 写回当前加载的配置，并更新内存中的 AppJson。 */
+    bool persistZeroCounts(const int32_t zero[2], QString* error = nullptr);
+    bool persistLinearZeroCounts(int32_t zero, QString* error = nullptr);
+    bool hasLinearAxis() const { return m_app.has_linear; }
+    /* 校验并生效自动实验四参数，原子写回当前加载的配置文件。 */
+    bool applyAndPersistAutoTest(const ExperimentConfig& cfg, QString* error = nullptr);
+    static ExperimentConfig experimentFromAutoTest(const AutoTestJson& t);
+    static AutoTestJson autoTestFromExperiment(const ExperimentConfig& cfg);
 
     // 校验：停留时间 ≥ 2×轮询周期
     int effectiveDwellTimeMs() const;
@@ -99,12 +82,11 @@ private:
 
     SerialPortConfig m_serialPort;
     ModbusConfig m_modbus;
-    QVector<MotorConfig> m_motors;
-    LoadCellConfig m_loadCell;
-    QVector<DisplacementSensorConfig> m_dispSensors;
     ExperimentConfig m_experiment;
     DevicePresence m_presence;
+    AppJson m_app;
     QString m_lastError;
+    QString m_loadedPath;
 };
 
 #endif // CONFIGMANAGER_H

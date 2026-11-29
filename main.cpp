@@ -5,25 +5,35 @@
 #include "experiment/ConfigManager.h"
 #include "hal/ModbusRtuAdapter.h"
 #include "experiment/ExperimentRunner.h"
+#include "ethercat/session_log.h"
+#include <cstdlib>
 
 int main(int argc, char *argv[])
 {
-    // PassThrough：让 Qt 使用精确缩放比（不四舍五入），避免 125% 等非整数比例下布局压缩
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
         Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 
-    QApplication a(argc, argv);
-    a.setApplicationName("刚度测试控制系统");
-    a.setWindowIcon(QIcon(":/new/prefix1/logo.ico"));
+    int rc = 0;
+    {
+        QApplication a(argc, argv);
+        a.setApplicationName("刚度测试控制系统");
+        a.setWindowIcon(QIcon(":/new/prefix1/logo.ico"));
 
-    // 创建核心对象（不自动加载配置，不自动连接）
-    ConfigManager config;
-    ModbusRtuAdapter adapter;
-    ExperimentRunner runner(&config);
+        const char* envdir = getenv("STIFFNESS_LOG_DIR");
+        session_log_start(envdir, nullptr, "stiffness-ethercat-first");
+        session_log_qt_install();
 
-    MainWindow w(&config, &adapter, &runner);
-    w.setWindowIcon(QIcon(":/new/prefix1/logo.ico"));
-    w.show();
+        ConfigManager config;
+        ModbusRtuAdapter adapter;
+        ExperimentRunner runner(&config);
 
-    return a.exec();
+        MainWindow w(&config, &adapter, &runner);
+        w.setWindowIcon(QIcon(":/new/prefix1/logo.ico"));
+        w.show();
+
+        rc = a.exec();
+    }
+    /* 窗口与 Runner 析构（释放主站）之后再关日志。 */
+    session_log_close();
+    return rc;
 }

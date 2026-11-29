@@ -27,26 +27,34 @@ void MotorCoordinator::setMotors(QList<IMotor*> motors)
     }
 }
 
+void MotorCoordinator::beginSyncMove()
+{
+    if (m_motors.isEmpty()) return;
+    m_pendingReached = m_motors.size();
+    m_moveConfirmed = true; /* 不再要求先观察到 running，避免 50ms 快照漏掉短行程 */
+    m_runningMotors.clear();
+}
+
 void MotorCoordinator::syncMoveToPosition(double target_mm, quint16 speed)
 {
     if (m_motors.isEmpty()) return;
-
-    m_pendingReached = m_motors.size();
-    m_moveConfirmed = false;
-    m_runningMotors.clear();
-
+    beginSyncMove();
     for (auto *m : m_motors)
         m->moveToPosition(target_mm, speed);
 }
 
 void MotorCoordinator::syncStop()
 {
-    for (auto *m : m_motors) m->stop();
+    for (auto *m : m_motors) {
+        if (m) m->stop();
+    }
 }
 
 void MotorCoordinator::syncEmergencyStop()
 {
-    for (auto *m : m_motors) m->emergencyStop();
+    for (auto *m : m_motors) {
+        if (m) m->emergencyStop();
+    }
 }
 
 void MotorCoordinator::syncSetZero()
@@ -58,12 +66,11 @@ void MotorCoordinator::syncSetZero()
 
 void MotorCoordinator::onMotorTargetReached()
 {
-    // 只有当 pending > 0 且本次移动已确认进入运行态时才处理
-    // pending 被 resetMoveSession() 重置后，旧实验的滞后 targetReached 信号会被直接丢弃
-    if (m_pendingReached > 0 && m_moveConfirmed) {
+    // pending 被 resetMoveSession() 清零后，旧的 targetReached 会被丢弃
+    if (m_pendingReached > 0) {
         if (--m_pendingReached <= 0) {
             m_pendingReached = 0;
-            m_moveConfirmed = false;   // 完成后立即复位，防止后续旧信号再次触发
+            m_moveConfirmed = false;
             emit bothTargetReached();
         }
     }

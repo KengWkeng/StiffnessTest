@@ -33,6 +33,8 @@ public:
 
     // 轮询控制
     void setPollingConfig(const QVector<PollTask> &tasks, int intervalMs);
+    void setFrameGapMs(int gapMs) { m_frameGapMs = gapMs; }
+    void setIoTimeout(int timeoutMs, int retries);
     void startPolling();
     void stopPolling();
 
@@ -85,6 +87,8 @@ private:
 
     int m_timeoutMs = 500;
     int m_numberOfRetries = 3;
+    int m_frameGapMs = 0;
+    bool m_timeoutPinned = false;
 };
 
 #endif // MODBUSRTUADAPTER_H

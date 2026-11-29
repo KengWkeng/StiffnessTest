@@ -2,13 +2,19 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <cstdint>
 #include <QChart>
 #include <QScatterSeries>
 #include <QMap>
+#include <QList>
 #include "experiment/ExperimentRunner.h"
 
 // 前向声明（仅指针使用，避免在头文件中拉入完整 QLabel 定义）
 class QLabel;
+class QPushButton;
+class QDoubleSpinBox;
+class QSpinBox;
+class QGroupBox;
 
 class ConfigManager;
 class ModbusRtuAdapter;
@@ -36,6 +42,7 @@ private slots:
     void onStateChanged(ExperimentState state);
     void onMotorStatusUpdated(int motorIndex, MotorStatus status);
     void onMotorPositionUpdated(int motorIndex, double pos_mm);
+    void onMotorRawEncoderUpdated(int motorIndex, int32_t counts, bool valid);
     void onLoadCellUpdated(double raw1, double raw2, double disp1, double disp2);
     void onDisplacementUpdated(int sensorIndex, double value_mm);
     void onOverloadAlarm(int channel, double rawValue);
@@ -53,12 +60,33 @@ private slots:
     // 手动加载/连接
     void onLoadConfig();
     void onConnectDevice();
+    void onDisconnectBus();
+    void onRequestEnable();
+    void onRequestDisable();
+    void onBusReady();
+    void onBusFailed(const QString &msg);
+    void onBusDisconnected();
 
 private:
     void setupUiConnections();
+    void insertCommandButtons();
+    void setBusUi(const QString &text, bool connected, bool busy);
+    void refreshBusControls();
+    void resetStatusLights();
+    void addEnableButtonsToZeroRow(QPushButton *zeroBtn, const QString &enableName, const QString &disableName, const QString &clearName);
     void applyModeGuard();
+    void applyEmergencyButtonLook(QPushButton *btn);
+    void applyManualMoveLock();
     void updateInputLimits();
+    void applySpinBoxUserRange(QDoubleSpinBox *box, double lo, double hi, const QString &unitSuffix, int decimals);
+    bool ethercatAxisUserRange(int axisIndex, double *lo, double *hi) const;
+    void applyEthercatUnits();
     void updateAutoTestLabels();
+    void setupAutoParamPanel();
+    void onConfirmAutoTestParams();
+    void refreshAutoParamEditability();
+    void setupUniformButtonSizes();
+    void unifyButtonGroup(const QList<QPushButton*> &buttons, int minHeight, bool equalMinWidth);
     void clearCharts();
     void lockExtraInfoTable();
     void unlockExtraInfoTable();
@@ -67,6 +95,10 @@ private:
 
     // 创建并布局电机状态位指示灯（每bit一个彩色”灯”）
     void setupMotorStatusLights();
+    void setupLinearAxisPane();
+    void compactLeftLayout();
+    void refreshLinearPane();
+    void applyLinearUnits();
     void setSystemStatusLed(int index, bool on, const QString &onColor);
     void updateManualZeroWarning();  // 手动模式零点保护提示显示/隐藏
     void updateMotorLabel(int motorIndex);  // 更新电机标签显示（包含位置、状态、速度）
@@ -90,15 +122,29 @@ private:
     QChart *m_chart2 = nullptr;
 
     bool m_connected = false;
+    QPushButton *m_disconnectButton = nullptr; /* 不再作为主入口，连接按钮兼断开/取消 */
+    QList<QPushButton*> m_enableAllButtons;
+    QList<QPushButton*> m_disableAllButtons;
+    QList<QPushButton*> m_clearQsButtons;
+    QLabel *m_motorTitleLabels[3] {};
+    QString m_posUnitSuffix = " mm";
+    int m_posDecimals = 4;
+    QDoubleSpinBox *m_autoEndPosSpin = nullptr;
+    QDoubleSpinBox *m_autoStepSpin = nullptr;
+    QSpinBox *m_autoRoundsSpin = nullptr;
+    QSpinBox *m_autoDwellSpin = nullptr;
+    QPushButton *m_autoConfirmBtn = nullptr;
+    QGroupBox *m_autoParamInputGroup = nullptr;
+    QGroupBox *m_autoParamActiveGroup = nullptr;
+    QLabel *m_encoderLabels[2] {};
     bool m_extraTableLocked = false;
 
     int m_lastValidTabIndex = 0;  // 用于页面锁定保护
     int m_dataPointCount = 0;     // 当前记录的数据点数量（用于UI显示）
 
     // 电机状态位指示灯（方框样式，每电机7个bit）
-    // 顺序与 MotorStatus 位定义一致：
-    // 0:到位, 1:回零完成, 2:运行中, 3:故障, 4:使能, 5:正软限位, 6:负软限位
-    QLabel *m_motorStatusLeds[2][7] {};
+    // 0:到位 1:驱动快停 2:运行中 3:故障 4:使能 5:已接通 6:软件快停锁存
+    QLabel *m_motorStatusLeds[3][7] {};
 
     // 系统状态指示灯：0=通信, 1=报警
     QLabel *m_systemStatusLeds[2] {};
@@ -108,10 +154,24 @@ private:
     QLabel *m_manualNotAtZeroWarningLabel = nullptr;
 
     // 电机故障追踪（bit3，任一电机故障 → 系统报警灯亮）
-    bool m_motorFault[2] = {false, false};
+    bool m_motorFault[3] = {false, false, false};
 
     // logo 图片自适应
     QLabel *m_logoLabel = nullptr;
+    QWidget *m_linearPane = nullptr;
+    QLabel *m_linearPosLabel = nullptr;
+    QLabel *m_linearRawLabel = nullptr;
+    QDoubleSpinBox *m_linearTargetSpin = nullptr;
+    QPushButton *m_linearMoveBtn = nullptr;
+    QPushButton *m_linearJogFwdBtn = nullptr;
+    QPushButton *m_linearJogRevBtn = nullptr;
+    QPushButton *m_linearEnableBtn = nullptr;
+    QPushButton *m_linearDisableBtn = nullptr;
+    QPushButton *m_linearZeroBtn = nullptr;
+    QString m_linearUnitSuffix = QStringLiteral(" counts");
+    int m_linearDecimals = 0;
+    bool m_linearEnabled = false;
+    bool m_linearAllowMotion = false;
     QPixmap m_logoOrigPix;
     double m_logoAspect = 1.0;
     bool m_logoResizeGuard = false;

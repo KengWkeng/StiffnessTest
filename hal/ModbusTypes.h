@@ -4,29 +4,6 @@
 #include <QtGlobal>
 #include <QVector>
 
-// 电机状态字位定义（PA_004）
-struct MotorStatus {
-    bool targetReached : 1;  // Bit0 到位
-    bool homingComplete : 1; // Bit1 回零完成
-    bool running : 1;        // Bit2 电机运行
-    bool fault : 1;          // Bit3 故障
-    bool enabled : 1;        // Bit4 电机使能
-    bool posLimit : 1;       // Bit5 正软限位
-    bool negLimit : 1;       // Bit6 负软限位
-
-    static MotorStatus fromUInt16(quint16 value) {
-        MotorStatus s;
-        s.targetReached  = (value & 0x01);
-        s.homingComplete = (value & 0x02);
-        s.running        = (value & 0x04);
-        s.fault          = (value & 0x08);
-        s.enabled        = (value & 0x10);
-        s.posLimit       = (value & 0x20);
-        s.negLimit       = (value & 0x40);
-        return s;
-    }
-};
-
 // 控制字位定义（PA_04E）
 namespace ControlWord {
     constexpr quint16 POSITIONING  = 0x01;  // Bit0 定位控制

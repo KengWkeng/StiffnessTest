@@ -1,4 +1,5 @@
 #include "DataRecorder.h"
+#include "ethercat/axis_units.h"
 #include <QCoreApplication>
 #include <QDir>
 
@@ -36,9 +37,11 @@ bool DataRecorder::openNewFile(const QString &dir, const QString &description)
     m_stream << "# 刚度测试数据\n";
     m_stream << "# 日期: " << QDateTime::currentDateTime().toString("yyyy-MM-dd") << "\n";
     m_stream << "# 说明: " << description << "\n";
+    m_stream << "# F 列为校准力 y（牛顿 N）。10 mA=0 N，20 mA=500 kg×9.8=4900 N；原始列为电流 mA。\n";
 
     // 初始化固定列（表头在首次采集时写入）
-    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)"};
+    m_headerColumns = {"时间", "F1(N)", "D1(mm)", "F2(N)", "D2(mm)",
+                       "F1_raw", "F1_x", "F1_y", "F2_raw", "F2_x", "F2_y"};
     m_headerLocked = false;
 
     emit fileSaved(m_currentFilePath);
@@ -76,13 +79,25 @@ void DataRecorder::recordSnapshot(const DataPoint &point)
         if (col == "时间") {
             row.append(point.time.toString("HH:mm:ss"));
         } else if (col == "F1(N)") {
-            row.append(QString::number(point.force1, 'f', 3));
+            row.append(QString::number(point.force1, 'f', force_calib_csv_decimals()));
         } else if (col == "D1(mm)") {
-            row.append(QString::number(point.disp1, 'f', 3));
+            row.append(QString::number(point.disp1, 'f', displacement_display_decimals()));
         } else if (col == "F2(N)") {
-            row.append(QString::number(point.force2, 'f', 3));
+            row.append(QString::number(point.force2, 'f', force_calib_csv_decimals()));
         } else if (col == "D2(mm)") {
-            row.append(QString::number(point.disp2, 'f', 3));
+            row.append(QString::number(point.disp2, 'f', displacement_display_decimals()));
+        } else if (col == "F1_raw") {
+            row.append(QString::number(point.f1_raw, 'f', force_raw_display_decimals()));
+        } else if (col == "F1_x") {
+            row.append(QString::number(point.f1_x, 'f', force_calib_csv_decimals()));
+        } else if (col == "F1_y") {
+            row.append(QString::number(point.f1_y, 'f', force_calib_csv_decimals()));
+        } else if (col == "F2_raw") {
+            row.append(QString::number(point.f2_raw, 'f', force_raw_display_decimals()));
+        } else if (col == "F2_x") {
+            row.append(QString::number(point.f2_x, 'f', force_calib_csv_decimals()));
+        } else if (col == "F2_y") {
+            row.append(QString::number(point.f2_y, 'f', force_calib_csv_decimals()));
         } else {
             // 附加字段：在 extraFields 中查找
             bool found = false;

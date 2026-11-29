@@ -18,7 +18,7 @@ public:
     virtual double rawAlarmLimit() const = 0;
 
 signals:
-    // 力值单位：牛顿(N)，寄存器原始值(克)已转换为 N
+    // EtherCAT AE0830：raw 为电流 mA，disp 为 N（10 mA=0 N，20 mA=500 kg×9.8=4900 N，软件置零后再减偏移）
     void forceRead(double rawCh1, double rawCh2,
                    double dispCh1, double dispCh2);
     void overloadAlarm(int channel, double rawValue);

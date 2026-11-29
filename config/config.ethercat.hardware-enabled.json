@@ -1,0 +1,169 @@
+{
+    "autoTest": {
+        "dwellTimeMs": 200,
+        "endPosition": 2,
+        "rounds": 3,
+        "stepInterval": 0.5
+    },
+    "axes": [
+        {
+            "alias": 1,
+            "allowMotion": true,
+            "countsPerUnit": 671088640,
+            "dc": {
+                "assignActivate": "0x0300",
+                "sync0CycleNs": 1000000,
+                "sync0ShiftNs": 0
+            },
+            "direction": 1,
+            "enabled": true,
+            "identity": {
+                "productCode": "0x000c010d",
+                "revision": "0x00010000",
+                "vendorId": "0x00100000"
+            },
+            "inputScaleFactor": 671088640,
+            "inputScaleOp": "multiply",
+            "maxAccel": 419430400,
+            "maxJerk": null,
+            "maxSpeed": 167772160,
+            "position": 0,
+            "softLimitForward": 3,
+            "softLimitReverse": -3,
+            "trajectoryMode": "none",
+            "unit": "mm",
+            "zeroCounts": 0
+        },
+        {
+            "alias": 2,
+            "allowMotion": true,
+            "countsPerUnit": 671088640,
+            "dc": {
+                "assignActivate": "0x0300",
+                "sync0CycleNs": 1000000,
+                "sync0ShiftNs": 0
+            },
+            "direction": 1,
+            "enabled": true,
+            "identity": {
+                "productCode": "0x000c010d",
+                "revision": "0x00010000",
+                "vendorId": "0x00100000"
+            },
+            "inputScaleFactor": 671088640,
+            "inputScaleOp": "multiply",
+            "maxAccel": 419430400,
+            "maxJerk": null,
+            "maxSpeed": 167772160,
+            "position": 0,
+            "softLimitForward": 3,
+            "softLimitReverse": -3,
+            "trajectoryMode": "none",
+            "unit": "mm",
+            "zeroCounts": 0
+        }
+    ],
+    "backend": "ethercat",
+    "displacement": {
+        "buses": [
+            {
+                "baudRate": 38400,
+                "dataBits": 8,
+                "enabled": true,
+                "frameGapMs": 30,
+                "parity": "none",
+                "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+                "responseTimeoutMs": 200,
+                "retries": 1,
+                "sensors": [
+                    {
+                        "enabled": true,
+                        "name": "DisplacementSensor_1",
+                        "station": 1
+                    },
+                    {
+                        "enabled": true,
+                        "name": "DisplacementSensor_2",
+                        "station": 2
+                    }
+                ],
+                "stopBits": 1
+            }
+        ]
+    },
+    "ethercat": {
+        "commandQueue": {
+            "capacity": 32,
+            "defaultDeadlineNs": 200000000
+        },
+        "cycleNs": 1000000,
+        "logDir": "logs/sessions",
+        "masterIndex": 0,
+        "realtime": {
+            "cpuAffinity": null,
+            "fifoPriority": 80,
+            "ifPermissionDenied": "diagnostic-exchange-only",
+            "mlock": true
+        }
+    },
+    "io": {
+        "alias": 0,
+        "channels": [
+            {
+                "a": 0,
+                "b": 0,
+                "c": 1,
+                "d": 0,
+                "scale": 1
+            },
+            {
+                "a": 0,
+                "b": 0,
+                "c": 1,
+                "d": 0,
+                "scale": 1
+            }
+        ],
+        "enabled": true,
+        "identity": {
+            "moduleIdent": "0x04110830",
+            "productCode": "0x0",
+            "revision": "0x01010116",
+            "vendorId": "0xB95"
+        },
+        "position": 2,
+        "slot": 0
+    },
+    "linearAxis": {
+        "enabled": false,
+        "displayName": "直线步进",
+        "alias": 3,
+        "position": null,
+        "identity": {
+            "vendorId": "0x4321",
+            "productCode": "0x0A00",
+            "revision": "0x0001"
+        },
+        "unit": "counts",
+        "inputScaleOp": "multiply",
+        "inputScaleFactor": 1.0,
+        "softLimitForward": 100000,
+        "softLimitReverse": -100000,
+        "zeroCounts": null,
+        "direction": 1,
+        "maxSpeed": 50000,
+        "maxAccel": 4000,
+        "maxDecel": 4000,
+        "jogSpeed": 10000,
+        "pulsesPerRev": 10000,
+        "peakCurrentA": 1.2,
+        "peakCurrent01A": 12,
+        "allowMotion": true,
+        "followMaster": false,
+        "includeInSystemEnable": true,
+        "includeInSystemQuickStop": true,
+        "dc": null,
+        "dcComment": "PP/PV 用 FreeRun，不配置 SYNC0。手册 6.8.1：FreeRun 适用于协议位置等非同步模式；ESI AssignActivate=0x0000。避免以后启用此轴时再叠加约 5 秒 DC 锁定。伺服轴 DC 仍为 0x0300。"
+    },
+    "version": 1
+}
