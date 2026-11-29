@@ -32,7 +32,7 @@
             "softLimitReverse": -3,
             "trajectoryMode": "none",
             "unit": "mm",
-            "zeroCounts": 134292569
+            "zeroCounts": 0
         },
         {
             "alias": 2,
@@ -60,7 +60,7 @@
             "softLimitReverse": -3,
             "trajectoryMode": "none",
             "unit": "mm",
-            "zeroCounts": 93954293
+            "zeroCounts": 0
         }
     ],
     "backend": "ethercat",
