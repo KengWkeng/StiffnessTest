@@ -78,6 +78,8 @@ private:
     void applyEmergencyButtonLook(QPushButton *btn);
     void applyManualMoveLock();
     void updateInputLimits();
+    void applySpinBoxUserRange(QDoubleSpinBox *box, double lo, double hi, const QString &unitSuffix, int decimals);
+    bool ethercatAxisUserRange(int axisIndex, double *lo, double *hi) const;
     void applyEthercatUnits();
     void updateAutoTestLabels();
     void setupAutoParamPanel();

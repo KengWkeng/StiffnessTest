@@ -27,6 +27,7 @@
 #include <QFontMetrics>
 #include <QGroupBox>
 #include <QDoubleSpinBox>
+#include <QDebug>
 #include <QSpinBox>
 #include <QSettings>
 #include <QApplication>
@@ -516,33 +517,86 @@ void MainWindow::updateManualZeroWarning()
     }
 }
 
+void MainWindow::applySpinBoxUserRange(QDoubleSpinBox *box, double lo, double hi, const QString &unitSuffix, int decimals)
+{
+    if (!box) return;
+    if (!std::isfinite(lo) || !std::isfinite(hi) || lo > hi)
+        return;
+    box->setKeyboardTracking(false);
+    box->setCorrectionMode(QAbstractSpinBox::CorrectToPreviousValue);
+    box->setRange(lo, hi);
+    const QString u = unitSuffix.trimmed().isEmpty() ? QStringLiteral("counts") : unitSuffix.trimmed();
+    box->setToolTip(QStringLiteral("输入范围按配置软限位：%1 ~ %2 %3")
+                        .arg(lo, 0, 'f', decimals)
+                        .arg(hi, 0, 'f', decimals)
+                        .arg(u));
+}
+
+bool MainWindow::ethercatAxisUserRange(int axisIndex, double *lo, double *hi) const
+{
+    if (!lo || !hi || !m_config || !m_config->isEthercatProfile()) return false;
+    const auto &axes = m_config->appJson().axes;
+    if (axisIndex < 0 || axisIndex >= axes.size()) return false;
+    const AxisJson &ax = axes[axisIndex];
+    *lo = axis_soft_limit_reverse(ax);
+    *hi = axis_soft_limit_forward(ax);
+    return std::isfinite(*lo) && std::isfinite(*hi) && *lo <= *hi;
+}
+
 void MainWindow::updateInputLimits()
 {
-    double maxMm = 60.0, minMm = -60.0;
-    if (m_config && m_config->isEthercatProfile()) {
-        for (const auto& ax : m_config->appJson().axes) {
-            if (!ax.enabled) continue;
-            maxMm = axis_soft_limit_forward(ax);
-            minMm = axis_soft_limit_reverse(ax);
-            break;
+    /* 目标/终点/步长输入框的可输入范围必须等于配置里的软限位（与界面同一用户单位）。
+       不再沿用 .ui 的 ±9999 或直线构造时的 ±100000 counts。电机1/2 各用自己那一轴；
+       同步移动和自动终点用两轴交集。未加载 EtherCAT 配置时保持原回退。 */
+    double lo0 = 60.0, hi0 = -60.0;
+    double lo1 = 60.0, hi1 = -60.0;
+    bool e0 = ethercatAxisUserRange(0, &lo0, &hi0);
+    bool e1 = ethercatAxisUserRange(1, &lo1, &hi1);
+
+    double fallbackLo = -60.0, fallbackHi = 60.0;
+    if (!e0 && !e1) {
+        if (m_runner && !m_runner->motors().isEmpty()) {
+            fallbackHi = m_runner->motors().first()->softLimitForwardMm();
+            fallbackLo = m_runner->motors().first()->softLimitReverseMm();
         }
-    } else if (!m_runner->motors().isEmpty()) {
-        maxMm = m_runner->motors().first()->softLimitForwardMm();
-        minMm = m_runner->motors().first()->softLimitReverseMm();
+        lo0 = lo1 = fallbackLo;
+        hi0 = hi1 = fallbackHi;
+        e0 = e1 = true;
+    } else {
+        if (!e0) { lo0 = lo1; hi0 = hi1; }
+        if (!e1) { lo1 = lo0; hi1 = hi0; }
     }
-    ui->m1TargetSpinBox->setRange(minMm, maxMm);
-    ui->m2TargetSpinBox->setRange(minMm, maxMm);
-    ui->syncTargetSpinBox->setRange(minMm, maxMm);
-    if (m_autoEndPosSpin)
-        m_autoEndPosSpin->setRange(minMm, maxMm);
+
+    applySpinBoxUserRange(ui->m1TargetSpinBox, lo0, hi0, m_posUnitSuffix, m_posDecimals);
+    applySpinBoxUserRange(ui->m2TargetSpinBox, lo1, hi1, m_posUnitSuffix, m_posDecimals);
+
+    const double syncLo = std::max(lo0, lo1);
+    const double syncHi = std::min(hi0, hi1);
+    applySpinBoxUserRange(ui->syncTargetSpinBox, syncLo, syncHi, m_posUnitSuffix, m_posDecimals);
+    applySpinBoxUserRange(m_autoEndPosSpin, syncLo, syncHi, m_posUnitSuffix, m_posDecimals);
     if (m_autoStepSpin) {
-        const double span = std::max(std::abs(maxMm), std::abs(minMm));
-        m_autoStepSpin->setRange(m_posDecimals <= 0 ? 1.0 : std::pow(10.0, -m_posDecimals), span);
+        const double span = std::max(std::abs(syncLo), std::abs(syncHi));
+        const double stepLo = (m_posDecimals <= 0) ? 1.0 : std::pow(10.0, -m_posDecimals);
+        applySpinBoxUserRange(m_autoStepSpin, stepLo, span, m_posUnitSuffix, m_posDecimals);
     }
+
     if (m_linearTargetSpin && m_config && m_config->hasLinearAxis()) {
         const AxisJson as = linear_as_axis(m_config->appJson().linear);
-        m_linearTargetSpin->setRange(axis_soft_limit_reverse(as), axis_soft_limit_forward(as));
+        applySpinBoxUserRange(m_linearTargetSpin,
+                              axis_soft_limit_reverse(as),
+                              axis_soft_limit_forward(as),
+                              m_linearUnitSuffix,
+                              m_linearDecimals);
     }
+
+    qInfo().nospace()
+        << "输入框软限位 m1=[" << lo0 << "," << hi0 << "] m2=[" << lo1 << "," << hi1
+        << "] sync/autoEnd=[" << syncLo << "," << syncHi << "]"
+        << (m_linearTargetSpin && m_config && m_config->hasLinearAxis()
+                ? QStringLiteral(" linear=[%1,%2]")
+                      .arg(m_linearTargetSpin->minimum(), 0, 'g', 12)
+                      .arg(m_linearTargetSpin->maximum(), 0, 'g', 12)
+                : QString());
 }
 
 // ==================== 监控更新 ====================
@@ -1091,6 +1145,8 @@ void MainWindow::setupLinearAxisPane()
     m_linearTargetSpin = new QDoubleSpinBox(m_linearPane);
     m_linearTargetSpin->setObjectName(QStringLiteral("linearTargetSpin"));
     m_linearTargetSpin->setDecimals(0);
+    m_linearTargetSpin->setKeyboardTracking(false);
+    m_linearTargetSpin->setCorrectionMode(QAbstractSpinBox::CorrectToPreviousValue);
     m_linearTargetSpin->setRange(-100000, 100000);
     m_linearTargetSpin->setSuffix(QStringLiteral(" counts"));
     m_linearMoveBtn = new QPushButton(QStringLiteral("移动"), m_linearPane);
@@ -1182,12 +1238,14 @@ void MainWindow::refreshLinearPane()
     const bool have = m_config && m_config->hasLinearAxis();
     const bool enabledCfg = have && m_config->appJson().linear.enabled;
     const bool connected = m_runner && m_runner->busConnected();
-    const bool allow = enabledCfg && connected && m_config->appJson().linear.allow_motion;
+    const bool allowMotionCfg = enabledCfg && m_config->appJson().linear.allow_motion;
+    const bool allow = allowMotionCfg && connected;
     if (m_linearPane)
         m_linearPane->setVisible(true);
     const bool motionOk = allow && m_linearEnabled;
     if (m_linearMoveBtn) m_linearMoveBtn->setEnabled(motionOk);
-    if (m_linearTargetSpin) m_linearTargetSpin->setEnabled(allow);
+    /* 加载配置后即可按软限位改目标数字；移动/点动仍要连接且使能。 */
+    if (m_linearTargetSpin) m_linearTargetSpin->setEnabled(allowMotionCfg);
     if (m_linearJogFwdBtn) m_linearJogFwdBtn->setEnabled(motionOk);
     if (m_linearJogRevBtn) m_linearJogRevBtn->setEnabled(motionOk);
     if (m_linearEnableBtn) m_linearEnableBtn->setEnabled(allow);
@@ -1390,6 +1448,8 @@ void MainWindow::applyLinearUnits()
     }
     if (m_linearPosLabel)
         m_linearPosLabel->setText(QString("%1%2").arg(0.0, 0, 'f', m_linearDecimals).arg(m_linearUnitSuffix));
+    if (m_config && m_config->isEthercatProfile())
+        updateInputLimits();
     refreshLinearPane();
 }
 
